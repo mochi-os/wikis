@@ -49,11 +49,6 @@ msgstr "(шумо)"
 msgid "[not set]"
 msgstr "[таъин нашудааст]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# нусха} other {# нусха}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Иҷозат додан, ки ҳар кас викиро ҷустуҷӯ 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Иҷозати ҷобаҷогузорӣ аз рӯи"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Инчунин нашр дар"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Нусхабардорӣ шуд"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Ба буфер нусхабардорӣ шуд"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Нусхаҳои дар он ҷо нашршуда: {0}. Онҳо то он даме ки нест накунед, боқӣ мемонанд."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Нусхабардорӣ"
 msgid "Copy embed link"
 msgstr "Нусхабардории пайванди ҷойгузин"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Нусхаҳоро нест кардан нашуд"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Нусхабардории пайванд"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Ин ҳуҷҷатро бор карда натавонист. Лутфан баъдтар такрор кунед."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Ҳисобҳоро нигоҳ доштан нашуд"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Нест кардани сутун"
 msgid "Delete comment"
 msgstr "Нест кардани шарҳ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Нест кардани нусхаҳо"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Нест кардани майдон"
@@ -1249,11 +1228,6 @@ msgstr "Нест кардани равонкунӣ {0}"
 msgid "Delete redirect?"
 msgstr "Равонкуниро нест кунем?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Нусхаҳо дар {0} нест карда шаванд?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Нест кардани намуд"
@@ -1271,11 +1245,6 @@ msgstr "Ҳисоби худро дар сервери кӯҳна нест кун
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Нест карда шуд"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} нусха нест карда шуд"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Илова кардани нишона ба анҷом нарасид"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Нусхабардорӣ ба анҷом нарасид"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Эҷоди пайванд ба анҷом нарасид"
 
@@ -1941,10 +1910,6 @@ msgstr "Тафсилоти ашё"
 msgid "Just now"
 msgstr "Ҳозир"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Нигоҳ доштан"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Миёнбурҳои клавиатура"
@@ -1969,12 +1934,6 @@ msgstr "Танҳо ҳарфҳо, рақамҳо, фосилаҳо, дефисҳ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Равшан"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Пайванд"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Лутфан, бори дигар кӯшиш кунед."
 msgid "Please wait a moment and try again."
 msgstr "Лутфан каме интизор шавед ва аз нав кӯшиш кунед."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Дар фид нашр кардан"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Постҳо"
@@ -2616,16 +2579,6 @@ msgstr "Дархост захира шуд"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Хусусиятҳо"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Нашр дар"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Нашр дар {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Бори дигар фиристодан"
 msgid "Send email"
 msgstr "Имейл фиристодан"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Дар чат фиристодан"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Танзимот захира шуд"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Мубодила"
 
@@ -3840,10 +3798,6 @@ msgstr "Викӣ нест карда шуд"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "ID-и викӣ талаб карда мешавад"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Пайванди вики"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

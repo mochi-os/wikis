@@ -49,11 +49,6 @@ msgstr "(તમે)"
 msgid "[not set]"
 msgstr "[સેટ નથી]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# નકલ} other {# નકલો}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "કોઈને પણ wiki શોધવાની મંજૂરી આ
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "આના દ્વારા સૉર્ટની મંજૂરી આપો"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "આ પર પણ પ્રકાશિત કરો"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "કૉપિ થયું"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ક્લિપબોર્ડ પર કૉપિ કર્યું"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "ત્યાં પ્રકાશિત નકલો: {0}. તમે કાઢી ન નાખો ત્યાં સુધી તે રહેશે."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "કૉપિ કરો"
 msgid "Copy embed link"
 msgstr "એમ્બેડ લિંક કૉપિ કરો"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "નકલો કાઢી શકાઈ નહીં"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "લિંક કૉપિ કરો"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "આ દસ્તાવેજ લોડ કરી શક્યા નહીં. કૃપા કરીને પછીથી ફરી પ્રયાસ કરો."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "એકાઉન્ટ્સ સાચવી શકાયા નહીં"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "કૉલમ કાઢી નાખો"
 msgid "Delete comment"
 msgstr "ટિપ્પણી કાઢી નાખો"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "નકલો કાઢી નાખો"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "ફીલ્ડ કાઢી નાખો"
@@ -1249,11 +1228,6 @@ msgstr "રીડાયરેક્ટ {0} કાઢી નાખો"
 msgid "Delete redirect?"
 msgstr "રીડાયરેક્ટ કાઢી નાખવું છે?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} પરની નકલો કાઢી નાખીએ?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "દૃશ્ય કાઢી નાખો"
@@ -1271,11 +1245,6 @@ msgstr "જૂના સર્વર પર તમારું ખાતું �
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "કાઢી નાખ્યું"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} નકલો કાઢી નાખી"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "ટેગ ઉમેરવામાં નિષ્ફળ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "કૉપિ કરવામાં નિષ્ફળ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "લિંક બનાવવામાં નિષ્ફળ"
 
@@ -1941,10 +1910,6 @@ msgstr "આઇટમ વિગતો"
 msgid "Just now"
 msgstr "હમણાં જ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "રાખો"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "કીબોર્ડ શૉર્ટકટ્સ"
@@ -1969,12 +1934,6 @@ msgstr "ફક્ત અક્ષરો, અંકો, જગ્યાઓ, હ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "લાઇટ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "લિંક"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "કૃપા કરીને ફરી પ્રયાસ કરો."
 msgid "Please wait a moment and try again."
 msgstr "કૃપા કરીને થોડી રાહ જુઓ અને ફરી પ્રયાસ કરો."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ફીડ પર પોસ્ટ કરો"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "પોસ્ટ્સ"
@@ -2616,16 +2579,6 @@ msgstr "પ્રોમ્પ્ટ સાચવ્યું"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "ગુણધર્મો"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "ક્યાં પ્રકાશિત કરવું"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "{0} પર પ્રકાશિત કરો"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "ફરી મોકલો"
 msgid "Send email"
 msgstr "ઇમેઇલ મોકલો"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ચેટમાં મોકલો"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "સેટિંગ્સ સાચવી"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "શેર કરો"
 
@@ -3840,10 +3798,6 @@ msgstr "વિકિ કાઢી નાખી"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "વિકિ ID આવશ્યક છે"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "વિકિ લિંક"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

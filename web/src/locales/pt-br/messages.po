@@ -49,11 +49,6 @@ msgstr "(você)"
 msgid "[not set]"
 msgstr "[não definido]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# cópia} other {# cópias}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Permitir que qualquer pessoa pesquise o wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Permitir ordenar por"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Publicar também em"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Copiado"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Copiado para a área de transferência"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Cópias publicadas lá: {0}. Elas permanecem, a menos que você as exclua."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Copiar"
 msgid "Copy embed link"
 msgstr "Copiar link de incorporação"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Não foi possível excluir as cópias"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Copiar link"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Não foi possível carregar este documento. Tente novamente mais tarde."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Não foi possível salvar as contas"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Excluir coluna"
 msgid "Delete comment"
 msgstr "Excluir comentário"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Excluir cópias"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Excluir campo"
@@ -1249,11 +1228,6 @@ msgstr "Excluir redirecionamento {0}"
 msgid "Delete redirect?"
 msgstr "Excluir redirecionamento?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Excluir as cópias em {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Excluir visualização"
@@ -1271,11 +1245,6 @@ msgstr "Exclua sua conta no servidor antigo"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Excluído"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} cópias excluídas"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Falha ao adicionar tag"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Falha ao copiar"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Falha ao criar link"
 
@@ -1941,10 +1910,6 @@ msgstr "Detalhes do item"
 msgid "Just now"
 msgstr "Agora mesmo"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Manter"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Atalhos de teclado"
@@ -1969,12 +1934,6 @@ msgstr "Apenas letras, números, espaços, hifens e barras"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Claro"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Link"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Tente novamente."
 msgid "Please wait a moment and try again."
 msgstr "Aguarde um momento e tente novamente."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Publicar em um feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Postagens"
@@ -2616,16 +2579,6 @@ msgstr "Prompt salvo"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Propriedades"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Publicar em"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Publicar em {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Enviar novamente"
 msgid "Send email"
 msgstr "Enviar e-mail"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Enviar em uma conversa"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Configurações salvas"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Compartilhar"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki excluído"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "O ID do wiki é obrigatório"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Link do wiki"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

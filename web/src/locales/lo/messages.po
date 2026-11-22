@@ -49,11 +49,6 @@ msgstr "(ທ່ານ)"
 msgid "[not set]"
 msgstr "[ບໍ່ໄດ້ຕັ້ງຄ່າ]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# ສຳເນົາ} other {# ສຳເນົາ}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "ອະນຸຍາດໃຫ້ໃຜກໍຕາມຊອກຫາ wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ອະນຸຍາດການຈັດລຽງຕາມ"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "ເຜີຍແຜ່ໄປທີ່ດ້ວຍ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "ສຳເນົາແລ້ວ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ສຳເນົາໄປຄລິບບອດແລ້ວ"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "ສຳເນົາທີ່ເຜີຍແຜ່ຢູ່ທີ່ນັ້ນ: {0}. ພວກມັນຈະຍັງຢູ່ ເວັ້ນເສຍແຕ່ທ່ານຈະລົບອອກ."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "ສຳເນົາ"
 msgid "Copy embed link"
 msgstr "ສຳເນົາລິ້ງຝັງ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "ບໍ່ສາມາດລົບສຳເນົາໄດ້"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "ສຳເນົາລິ້ງ"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ບໍ່ສາມາດໂຫລດເອກະສານນີ້ໄດ້. ກະລຸນາລອງອີກຄັ້ງໃນພາຍຫຼັງ."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "ບໍ່ສາມາດບັນທຶກບັນຊີໄດ້"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "ລົບຖັນ"
 msgid "Delete comment"
 msgstr "ລົບຄຳເຫັນ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "ລົບສຳເນົາ"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "ລົບຊ່ອງຂໍ້ມູນ"
@@ -1249,11 +1228,6 @@ msgstr "ລົບການປ່ຽນເສັ້ນທາງ {0}"
 msgid "Delete redirect?"
 msgstr "ລົບການປ່ຽນເສັ້ນທາງບໍ?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "ລົບສຳເນົາໃນ {0} ບໍ?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "ລົບມຸມມອງ"
@@ -1271,11 +1245,6 @@ msgstr "ລຶບບັນຊີຂອງທ່ານໃນເຊີຟເວີ
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ລຶບແລ້ວ"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "ລົບ {0} ສຳເນົາແລ້ວ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "ເພີ່ມແທັກລົ້ມເຫຼວ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "ສຳເນົາລົ້ມເຫຼວ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ສ້າງລິ້ງລົ້ມເຫຼວ"
 
@@ -1941,10 +1910,6 @@ msgstr "ລາຍລະອຽດລາຍການ"
 msgid "Just now"
 msgstr "ຫາກໍ່ດຽວນີ້"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "ເກັບໄວ້"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "ປຸ່ມລັດແປ້ນພິມ"
@@ -1969,12 +1934,6 @@ msgstr "ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ ຕົ�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ສະຫວ່າງ"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "ລິ້ງ"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "ກະລຸນາລອງໃໝ່."
 msgid "Please wait a moment and try again."
 msgstr "ກະລຸນາລໍຖ້າຈັກໜ້ອຍ ແລ້ວລອງໃໝ່ອີກຄັ້ງ."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ໂພສໄປທີ່ຟີດ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "ໂພສ"
@@ -2616,16 +2579,6 @@ msgstr "ບັນທຶກພຣອມທ໌ແລ້ວ"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "ຄຸນສົມບັດ"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "ເຜີຍແຜ່ໄປທີ່"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "ເຜີຍແຜ່ໄປທີ່ {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "ສົ່ງອີກຄັ້ງ"
 msgid "Send email"
 msgstr "ສົ່ງອີເມວ"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ສົ່ງໃນການສົນທະນາ"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "ການຕັ້ງຄ່າຖືກບັນທຶກແລ້ວ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "ແບ່ງປັນ"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki ຖືກລົບ"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "ຕ້ອງມີ Wiki ID"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "ລິ້ງວິກິ"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

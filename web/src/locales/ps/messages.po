@@ -49,11 +49,6 @@ msgstr "(تاسو)"
 msgid "[not set]"
 msgstr "[نه دی ټاکل شوی]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# کاپي} other {# کاپيانې}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "هر چا ته اجازه ورکړئ چې د ویکي لټون وکړي"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "د ترتیب اجازه"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "همدارنګه خپرول په"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "کاپي شو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "په کلیپ بورډ کاپي شو"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "هلته خپرې شوې کاپيانې: {0}. هغه به پاتې وي، مګر دا چې تاسو یې ړنګې کړئ."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "کاپي کړئ"
 msgid "Copy embed link"
 msgstr "د ځای پر ځای کیدو لینک کاپي کړئ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "کاپيانې ړنګې نه شوې"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "لینک کاپي کړئ"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "دا سند نشي پورته کیدلی. مهرباني وکړئ وروسته بیا هڅه وکړئ."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "حسابونه خوندي نه شول"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "کالم ړنګ کړئ"
 msgid "Delete comment"
 msgstr "تبصره ړنګه کړئ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "کاپيانې ړنګې کړئ"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "ساحه ړنګه کړئ"
@@ -1249,11 +1228,6 @@ msgstr "بیاهدایت {0} ړنګ کړئ"
 msgid "Delete redirect?"
 msgstr "بیاهدایت ړنګ کړئ؟"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "په {0} کې کاپيانې ړنګې کړئ؟"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "لید ړنګ کړئ"
@@ -1271,11 +1245,6 @@ msgstr "د پخوانی سرور پر سر خپل حساب ړنګ کړئ"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ړنګ شو"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} کاپيانې ړنګې شوې"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "د ټګ اضافه کولو پاتې راغلل"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "د کاپي کولو پاتې راغلل"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "د لینک جوړولو پاتې راغلل"
 
@@ -1941,10 +1910,6 @@ msgstr "د توکي جزئیات"
 msgid "Just now"
 msgstr "همدا اوس"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "وساتئ"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "د کیبورډ شارټ کټونه"
@@ -1969,12 +1934,6 @@ msgstr "یوازې توري، شمېرې، تشې، منډکې کرښې او ک�
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "روښانه"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "لینک"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "مهرباني وکړئ بیا هڅه وکړئ."
 msgid "Please wait a moment and try again."
 msgstr "مهرباني وکړئ یوه شېبه انتظار وکړئ او بیا هڅه وکړئ."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "په فیډ کې خپور کړئ"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "لیکنې"
@@ -2616,16 +2579,6 @@ msgstr "پرامپټ خوندي شو"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "ځانګړتیاوې"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "د خپرولو ځایونه"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "په {0} کې خپرول"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "بیا ولیږئ"
 msgid "Send email"
 msgstr "بریښنالیک ولېږئ"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "په چټ کې ولېږئ"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "ترتیبات خوندي شول"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "شریکه کړئ"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki حذف شو"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "د Wiki ID ته اړتیا ده"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "د ویکي لینک"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

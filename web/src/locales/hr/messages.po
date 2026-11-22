@@ -49,11 +49,6 @@ msgstr "(vi)"
 msgid "[not set]"
 msgstr "[nije postavljeno]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kopija} few {# kopije} other {# kopija}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Dopusti svima pretraživanje wikija"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Dopusti sortiranje po"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Objavi i na"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Kopirano"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopirano u međuspremnik"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Kopije objavljene ondje: {0}. Ostaju dok ih ne obrišete."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Kopiraj"
 msgid "Copy embed link"
 msgstr "Kopiraj poveznicu za ugradnju"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Nije moguće obrisati kopije"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopiraj poveznicu"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Nije moguće učitati ovaj dokument. Pokušajte ponovno kasnije."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Nije moguće spremiti račune"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Obriši stupac"
 msgid "Delete comment"
 msgstr "Obriši komentar"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Obriši kopije"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Obriši polje"
@@ -1249,11 +1228,6 @@ msgstr "Obriši preusmjeravanje {0}"
 msgid "Delete redirect?"
 msgstr "Obrisati preusmjeravanje?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Obrisati kopije na {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Obriši prikaz"
@@ -1271,11 +1245,6 @@ msgstr "Izbrišite svoj račun na starom poslužitelju"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Izbrisano"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Obrisano kopija: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Dodavanje oznake nije uspjelo"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Kopiranje nije uspjelo"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Stvaranje veze nije uspjelo"
 
@@ -1941,10 +1910,6 @@ msgstr "Detalji stavke"
 msgid "Just now"
 msgstr "Upravo sada"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Zadrži"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Tipkovnički prečaci"
@@ -1969,12 +1934,6 @@ msgstr "Samo slova, brojevi, razmaci, crtice i kose crte"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Svijetlo"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Poveznica"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Pokušajte ponovno."
 msgid "Please wait a moment and try again."
 msgstr "Pričekajte trenutak i pokušajte ponovno."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Objavi u feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Objave"
@@ -2616,16 +2579,6 @@ msgstr "Prompt spremljen"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Svojstva"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Objavljuj na"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Objavljuj na {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Pošalji ponovno"
 msgid "Send email"
 msgstr "Pošalji e-poštu"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Pošalji u razgovoru"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Postavke spremljene"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Podijeli"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki izbrisan"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "Wiki ID je obavezan"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Poveznica wikija"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

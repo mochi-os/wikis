@@ -49,11 +49,6 @@ msgstr "(sina)"
 msgid "[not set]"
 msgstr "[määramata]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# koopia} other {# koopiat}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Luba kõigil otsida wikit"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Luba sortimine"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Avalda ka"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Kopeeritud"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopeeritud lõikelauale"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Sinna avaldatud koopiaid: {0}. Need jäävad alles, kui sa neid ei kustuta."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Kopeeri"
 msgid "Copy embed link"
 msgstr "Kopeeri manustamise link"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Koopiaid ei õnnestunud kustutada"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopeeri link"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Selle dokumendi laadimine ebaõnnestus. Palun proovi hiljem uuesti."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Kontosid ei õnnestunud salvestada"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Kustuta veerg"
 msgid "Delete comment"
 msgstr "Kustuta kommentaar"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Kustuta koopiad"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Kustuta väli"
@@ -1249,11 +1228,6 @@ msgstr "Kustuta ümbersuunamine {0}"
 msgid "Delete redirect?"
 msgstr "Kustutada ümbersuunamine?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Kas kustutada koopiad kontol {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Kustuta vaade"
@@ -1271,11 +1245,6 @@ msgstr "Kustuta konto vanalt serverilt"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Kustutatud"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kustutatud koopiaid: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Sildi lisamine ebaõnnestus"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Kopeerimine ebaõnnestus"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Lingi loomine ebaõnnestus"
 
@@ -1941,10 +1910,6 @@ msgstr "Elemendi üksikasjad"
 msgid "Just now"
 msgstr "Just praegu"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Säilita"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Klahvikombinatsioonid"
@@ -1969,12 +1934,6 @@ msgstr "Ainult tähed, numbrid, tühikud, sidekriipsud ja kaldkriipsud"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Hele"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Link"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Proovi uuesti."
 msgid "Please wait a moment and try again."
 msgstr "Palun oota hetk ja proovi uuesti."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Postita voogu"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Postitused"
@@ -2616,16 +2579,6 @@ msgstr "Viip salvestatud"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Atribuudid"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Kuhu avaldada"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Avalda kontole {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Saada uuesti"
 msgid "Send email"
 msgstr "Saada e-kiri"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Saada vestlusesse"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Seaded salvestatud"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Jaga"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki kustutatud"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "Wiki ID on nõutav"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Viki link"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

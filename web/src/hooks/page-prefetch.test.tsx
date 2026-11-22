@@ -42,8 +42,16 @@ vi.mock('@/features/wiki/delete-page', () => ({ DeletePageDialog: () => null }))
 vi.mock('@/features/wiki/rename-page-dialog', () => ({
   RenamePageDialog: () => null,
 }))
-vi.mock('@/components/link-dialog', () => ({
-  useWikiLinkDialog: () => ({ openLinkDialog: vi.fn(), linkDialog: null }),
+// The page and wiki each render handed Share for the page.
+const shared = vi.hoisted(() => ({
+  pages: [] as { page?: { slug: string }; wiki?: string }[],
+}))
+vi.mock('@/features/wiki/share', () => ({
+  usePageShare: (page?: { slug: string }, wiki?: string) => {
+    shared.pages.push({ page, wiki })
+    return undefined
+  },
+  useWikiShare: () => undefined,
 }))
 vi.mock('@/hooks/use-rss-copy', () => ({ useRssCopy: () => null }))
 
@@ -183,5 +191,58 @@ describe('domain page loader', () => {
     await waitFor(() => expect(view.result.current.data).toEqual(page))
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(get).toHaveBeenCalledTimes(1)
+  })
+})
+
+// Share on a page is for whoever reads it, owner or not, on the wiki or on a
+// replica; usePageShare itself leaves out an anonymous visitor.
+describe('page Share', () => {
+  beforeEach(() => {
+    get.mockReset()
+    get.mockResolvedValue(page)
+    shared.pages = []
+    window.history.replaceState(null, '', '/wikis/yUVSR7upX/perf-10')
+  })
+
+  async function handed(owner: boolean, source?: string) {
+    i18n.load('en', {})
+    i18n.activate('en')
+    render(
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={client()}>
+          <WikiBaseURLProvider
+            baseURL='/wikis/yUVSR7upX/-/'
+            wiki={{
+              id: 'w1',
+              fingerprint: 'yUVSR7upX',
+              name: 'Docs',
+              home: 'home',
+              source,
+            }}
+            permissions={{ ...permissions, owner }}
+          >
+            <WikiPageContent wikiId='yUVSR7upX' slug='perf-10' />
+          </WikiBaseURLProvider>
+        </QueryClientProvider>
+      </I18nProvider>
+    )
+    await screen.findByText('page')
+    return shared.pages[shared.pages.length - 1]
+  }
+
+  it("is handed the page shown, under the wiki's fingerprint", async () => {
+    const last = await handed(true)
+    expect(last.page?.slug).toBe('perf-10')
+    expect(last.wiki).toBe('yUVSR7upX')
+  })
+
+  it('is handed the page for a reader who does not own the wiki', async () => {
+    expect((await handed(false)).page?.slug).toBe('perf-10')
+  })
+
+  it('is handed the page on a replica too', async () => {
+    expect(
+      (await handed(false, 'https://other.example/wikis/docs')).page?.slug
+    ).toBe('perf-10')
   })
 })

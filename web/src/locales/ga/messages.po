@@ -49,11 +49,6 @@ msgstr "(tusa)"
 msgid "[not set]"
 msgstr "[gan socrú]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# chóip} two {# chóip} few {# chóip} many {# gcóip} other {# cóip}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Ceadaigh d'aon duine cuardach do wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Ceadaigh sórtáil de réir"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Foilsigh freisin chuig"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Cóipeáilte"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Cóipeáilte chuig an ngearrthaisce"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Cóipeanna a foilsíodh ansin: {0}. Fanann siad mura scriosann tú iad."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Cóipeáil"
 msgid "Copy embed link"
 msgstr "Cóipeáil nasc leabaithe"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Níorbh fhéidir na cóipeanna a scriosadh"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Cóipeáil an nasc"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Níorbh fhéidir an cháipéis seo a luchtú. Bain triail eile as ar ball."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Níorbh fhéidir na cuntais a shábháil"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Scrios colún"
 msgid "Delete comment"
 msgstr "Scrios nóta tráchta"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Scrios cóipeanna"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Scrios réimse"
@@ -1249,11 +1228,6 @@ msgstr "Scrios atreorú {0}"
 msgid "Delete redirect?"
 msgstr "Scrios atreorú?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Scrios na cóipeanna ar {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Scrios radharc"
@@ -1271,11 +1245,6 @@ msgstr "Scrios do chuntas ar an sean-fhreastalaí"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Scriosta"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Cóipeanna scriosta: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Theip ar chlib a chur leis"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Theip ar chóipeáil"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Theip ar nasc a chruthú"
 
@@ -1941,10 +1910,6 @@ msgstr "Sonraí na míre"
 msgid "Just now"
 msgstr "Anois beag"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Coinnigh"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Aicearraí méarchláir"
@@ -1969,12 +1934,6 @@ msgstr "Litreacha, uimhreacha, spásanna, fleiscíní agus slaiseanna amháin"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Geal"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Nasc"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Bain triail eile as."
 msgid "Please wait a moment and try again."
 msgstr "Fan nóiméad agus bain triail eile as, le do thoil."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Postáil chuig fotha"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Postálacha"
@@ -2616,16 +2579,6 @@ msgstr "Leid sábháilte"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Airíonna"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Foilsigh chuig"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Foilsigh chuig {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Seol arís"
 msgid "Send email"
 msgstr "Seol ríomhphost"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Seol i gcomhrá"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Socruithe sábháilte"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Comhroinn"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki scriosta"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "Aitheantas wiki de dhíth"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Nasc an vicí"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

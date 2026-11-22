@@ -18,13 +18,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+  ShareSubmenu,
 } from '@mochi/web'
 import {
   Ellipsis,
   FileEdit,
   FilePlus,
   History,
-  Link as LinkIcon,
   LogOut,
   MessageSquare,
   Pencil,
@@ -34,6 +34,8 @@ import {
   Tags,
   Trash2,
 } from 'lucide-react'
+import { useShareLabels } from '@/lib/share-labels'
+import type { ShareTarget } from '@/features/wiki/share'
 
 // The page overflow menu, written once. It used to be inlined in all three
 // page screens and had drifted apart: only one carried Delete, only one
@@ -127,10 +129,11 @@ interface PageActionsMenuProps {
   unsubscribing: boolean
   onRename: () => void
   onDelete: () => void
-  onLink: () => void
   onUnsubscribe: () => void
   onRss: (mode: 'changes' | 'comments' | 'all') => void
   onRevoke: () => void
+  /** Share the page and the whole wiki, each offered where given. */
+  share: { page?: ShareTarget; wiki?: ShareTarget }
 }
 
 export function PageActionsMenu({
@@ -142,12 +145,13 @@ export function PageActionsMenu({
   unsubscribing,
   onRename,
   onDelete,
-  onLink,
   onUnsubscribe,
   onRss,
   onRevoke,
+  share,
 }: PageActionsMenuProps) {
   const { t } = useLingui()
+  const labels = useShareLabels()
   const to = targets(slug, wiki)
 
   return (
@@ -177,6 +181,7 @@ export function PageActionsMenu({
           <MessageSquare className='size-4' />
           {plural(comments, { one: '# comment', other: '# comments' })}
         </MenuLink>
+        {share.page && <ShareSubmenu {...share.page} labels={labels} />}
         {permissions.delete && (
           <DropdownMenuItem onSelect={onDelete}>
             <Trash2 className='size-4' />
@@ -225,11 +230,8 @@ export function PageActionsMenu({
             <Trans>New page</Trans>
           </MenuLink>
         )}
-        {permissions.manage && (
-          <DropdownMenuItem onSelect={onLink}>
-            <LinkIcon className='size-4' />
-            <Trans>Link</Trans>
-          </DropdownMenuItem>
+        {permissions.manage && share.wiki && (
+          <ShareSubmenu {...share.wiki} labels={labels} />
         )}
         {permissions.manage && (
           <MenuLink target={to.settings}>
@@ -255,7 +257,8 @@ interface PageMissingMenuProps {
   slug: string
   wiki?: string
   permissions: WikiPermissions
-  onLink: () => void
+  /** Share the whole wiki, offered where given. */
+  share?: ShareTarget
 }
 
 // The menu shown when the slug names no page. Same two contexts, same
@@ -264,8 +267,9 @@ export function PageMissingMenu({
   slug,
   wiki,
   permissions,
-  onLink,
+  share,
 }: PageMissingMenuProps) {
+  const labels = useShareLabels()
   const to = targets(slug, wiki)
   return (
     <DropdownMenu>
@@ -286,10 +290,7 @@ export function PageMissingMenu({
         {permissions.manage && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onLink}>
-              <LinkIcon className='size-4' />
-              <Trans>Link</Trans>
-            </DropdownMenuItem>
+            {share && <ShareSubmenu {...share} labels={labels} />}
             <MenuLink target={to.settings}>
               <Settings className='size-4' />
               <Trans>Wiki settings</Trans>

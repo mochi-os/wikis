@@ -49,11 +49,6 @@ msgstr "(تۆ)"
 msgid "[not set]"
 msgstr "[دانەنراوە]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# کۆپی} other {# کۆپی}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "ڕێگە بدە بە هەرکەسێک بگەڕێت بۆ wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ڕێگە بدە بە ڕیزکردن بەپێی"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "هەروەها بڵاوبکەرەوە بۆ"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "کۆپی کرا"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "کۆپی کرا بۆ کلیپبۆرد"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "کۆپییە بڵاوکراوەکان لەوێ: {0}. دەمێننەوە مەگەر بیانسڕیتەوە."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "کۆپیکردن"
 msgid "Copy embed link"
 msgstr "کۆپیکردنی بەستەری جێگیرکراو"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "نەتوانرا کۆپییەکان بسڕدرێنەوە"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "کۆپیکردنی بەستەر"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ئەم دۆکومێنتە نەخوێنرایەوە. تکایە دواتر هەوڵ بدە."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "نەتوانرا هەژمارەکان پاشەکەوت بکرێن"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "سڕینەوەی ستوون"
 msgid "Delete comment"
 msgstr "سڕینەوەی لێدوان"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "سڕینەوەی کۆپییەکان"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "سڕینەوەی خانە"
@@ -1249,11 +1228,6 @@ msgstr "سڕینەوەی ڕەوانەکردنەوەی {0}"
 msgid "Delete redirect?"
 msgstr "ڕەوانەکردنەوە بسڕەوە؟"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "کۆپییەکانی سەر {0} بسڕدرێنەوە؟"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "سڕینەوەی ڕوانگە"
@@ -1271,11 +1245,6 @@ msgstr "هەژمارەکەت لە سێرڤەری کۆنەکەوە بسڕەوە"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "سڕایەوە"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} کۆپی سڕانەوە"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "زیادکردنی تاگ سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "لەبەرگیرایەوە سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "دروستکردنی بەستەر سەرکەوتوو نەبوو"
 
@@ -1941,10 +1910,6 @@ msgstr "وردەکارییەکانی بڕگە"
 msgid "Just now"
 msgstr "هەر ئێستا"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "هێشتنەوە"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "کورتە کلیلەکان"
@@ -1969,12 +1934,6 @@ msgstr "تەنها پیت، ژمارە، بۆشایی، هێڵی بچووک و �
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "ڕووناک"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "بەستەر"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "تکایە دووبارە هەوڵ بدەرەوە."
 msgid "Please wait a moment and try again."
 msgstr "تکایە کەمێک چاوەڕوان بە و دووبارە هەوڵ بدەوە."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "لە فیدێکدا بڵاوی بکەرەوە"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "پۆستەکان"
@@ -2616,16 +2579,6 @@ msgstr "پرۆمپت پاشەکەوت کرا"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "تایبەتمەندییەکان"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "بڵاوکردنەوە بۆ"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "بڵاوکردنەوە بۆ {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "دیسان بنێرە"
 msgid "Send email"
 msgstr "ئیمەیڵ بنێرە"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "لە گفتوگۆیەکدا بینێرە"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "ڕێکخستنەکان پاشەکەوتکران"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "هاوبەش بکە"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki سڕایەوە"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "ID-ی Wiki داواکراوە"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "بەستەری ویکی"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

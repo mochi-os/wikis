@@ -49,11 +49,6 @@ msgstr "(nde)"
 msgid "[not set]"
 msgstr "[noñemoĩva]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kópia} other {# kópia}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -413,10 +408,6 @@ msgstr "Eipysyrõ opavavépe oheka wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Eipysyrõ emoĩporã ko'ã rupive"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Emoherakuã avei"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -987,14 +978,10 @@ msgid "Copied"
 msgstr "Oñekopiáma"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Oñekopiáma clipboard-pe"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Kópia oñemoherakuãva upépe: {0}. Opytáta rehundi peve."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1014,17 +1001,13 @@ msgstr "Kopia"
 msgid "Copy embed link"
 msgstr "Kopia embed juajuha"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Ndaikatúi oñembogue kópiakuéra"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopia juajuha"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Ndaikatúi oñemyanyhẽ ko documento. Eha'ã jeýta upéi."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Ndaikatúi oñeñongatu mba'ete"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1204,10 +1187,6 @@ msgstr "Hundi columna"
 msgid "Delete comment"
 msgstr "Hundi comentario"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Embogue kópiakuéra"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Hundi campo"
@@ -1249,11 +1228,6 @@ msgstr "Hundi redirect {0}"
 msgid "Delete redirect?"
 msgstr "Hundi redirect?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "¿Embogue kópiakuéra {0}-pegua?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Hundi jehecha"
@@ -1271,11 +1245,6 @@ msgstr "Emboguete nde mba'ete mohendaha ymaguarépe"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Oñemboguete"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} kópia oñembogue"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1525,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Ndaikatúi oñembojuaju teramoĩ"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1532,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Ndaikatúi oñekopia"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Ndaikatúi oñemoheñói juajuha"
 
@@ -1941,10 +1910,6 @@ msgstr "Artículo detalles"
 msgid "Just now"
 msgstr "Ko'ág̃aite"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Eñongatu"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Teclado atajo"
@@ -1969,12 +1934,6 @@ msgstr "Achegety, papapy, pa'ũ, guión ha barra añoite"
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Light"
 msgstr "Hesakã"
-
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Juajuha"
 
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
@@ -2575,6 +2534,10 @@ msgstr "Eha'ãjey angána."
 msgid "Please wait a moment and try again."
 msgstr "Eha'arõmi sapy'aite ha eha'ã jey."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Emoherakuã peteĩ marandu syry-pe"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Marandu"
@@ -2616,16 +2579,6 @@ msgstr "Prompt oñeñongatu"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Propiedadkuéra"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Moõpe emoherakuã"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Emoherakuã {0}-pe"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -3108,6 +3061,10 @@ msgstr "Emondo jey"
 msgid "Send email"
 msgstr "Emondo email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Emondo peteĩ chat-pe"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3153,6 +3110,7 @@ msgstr "Ñemboheko oñeñongatúma"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Emboja'o"
 
@@ -3840,10 +3798,6 @@ msgstr "Wiki oñembogue"
 #: src/routes/_authenticated/$wikiId/route.tsx
 msgid "Wiki ID is required"
 msgstr "Wiki ID tekotevẽ"
-
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Wiki juajuha"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"

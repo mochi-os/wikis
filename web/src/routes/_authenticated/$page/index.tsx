@@ -19,7 +19,6 @@ import { useWikiContext, usePermissions } from '@/context/wiki-context'
 import { useRssCopy } from '@/hooks/use-rss-copy'
 import { usePage, useUnsubscribeWiki, pageQuery } from '@/hooks/use-wiki'
 import { setLastLocation } from '@/hooks/use-wiki-storage'
-import { useWikiLinkDialog } from '@/components/link-dialog'
 import { DeletePageDialog } from '@/features/wiki/delete-page'
 import {
   PageActionsMenu,
@@ -32,6 +31,7 @@ import {
   PageViewSkeleton,
 } from '@/features/wiki/page-view'
 import { RenamePageDialog } from '@/features/wiki/rename-page-dialog'
+import { usePageShare, useWikiShare } from '@/features/wiki/share'
 import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
 
 export const Route = createFileRoute('/_authenticated/$page/')({
@@ -56,7 +56,7 @@ function WikiPageRoute() {
   const permissions = usePermissions()
   const unsubscribeWiki = useUnsubscribeWiki()
   const wikiEntity = info?.wiki?.fingerprint ?? info?.wiki?.id
-  const { openLinkDialog, linkDialog } = useWikiLinkDialog(wikiEntity)
+  const wikiShare = useWikiShare(wikiEntity, info?.wiki?.name ?? '')
   const rss = useRssCopy(wikiEntity ?? '')
   const pageTitle =
     data && 'page' in data && typeof data.page === 'object' && data.page?.title
@@ -106,6 +106,12 @@ function WikiPageRoute() {
 
   // Can unsubscribe if viewing a subscribed wiki (has source)
   const canUnsubscribe = !!info?.wiki?.source
+  const pageShare = usePageShare(
+    data && 'page' in data && typeof data.page === 'object'
+      ? data.page
+      : undefined,
+    wikiEntity
+  )
 
   if (!slug) {
     return <Navigate to='/' />
@@ -145,7 +151,7 @@ function WikiPageRoute() {
       <PageMissingMenu
         slug={slug}
         permissions={permissions}
-        onLink={() => void openLinkDialog()}
+        share={wikiShare}
       />
     )
 
@@ -177,10 +183,10 @@ function WikiPageRoute() {
         unsubscribing={unsubscribeWiki.isPending}
         onRename={() => setRenameDialogOpen(true)}
         onDelete={() => setDeleteDialogOpen(true)}
-        onLink={() => void openLinkDialog()}
         onUnsubscribe={() => setUnsubscribeConfirmOpen(true)}
         onRss={(mode) => void rss.copy(mode)}
         onRevoke={() => void rss.revoke()}
+        share={{ page: pageShare, wiki: wikiShare }}
       />
     )
 
@@ -197,7 +203,6 @@ function WikiPageRoute() {
             missingLinks={'links' in data ? data.links?.missing : undefined}
           />
         </Main>
-        {linkDialog}
         <ConfirmDialog
           open={unsubscribeConfirmOpen}
           onOpenChange={setUnsubscribeConfirmOpen}

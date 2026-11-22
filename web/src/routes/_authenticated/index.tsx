@@ -59,7 +59,6 @@ import {
   getLastLocation,
   clearLastLocation,
 } from '@/hooks/use-wiki-storage'
-import { useWikiLinkDialog } from '@/components/link-dialog'
 import { DeletePageDialog } from '@/features/wiki/delete-page'
 import { InlineWikiSearch } from '@/features/wiki/inline-wiki-search'
 import { PageActionsMenu } from '@/features/wiki/page-actions-menu'
@@ -70,6 +69,7 @@ import {
   PageViewSkeleton,
 } from '@/features/wiki/page-view'
 import { RenamePageDialog } from '@/features/wiki/rename-page-dialog'
+import { usePageShare, useWikiShare } from '@/features/wiki/share'
 import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
 
 interface IndexRouteData extends InfoResponse {
@@ -220,7 +220,6 @@ function WikiHomePage({
   const { data, isLoading, error, refetch } = usePage(homeSlug)
   const permissions = usePermissions()
   const unsubscribeWiki = useUnsubscribeWiki()
-  const { openLinkDialog, linkDialog } = useWikiLinkDialog(wikiId)
   const pageTitle =
     data && 'page' in data && typeof data.page === 'object' && data.page?.title
       ? data.page.title
@@ -264,6 +263,13 @@ function WikiHomePage({
   // Can unsubscribe if viewing a subscribed wiki (has source)
   const { info } = useWikiContext()
   const canUnsubscribe = !!info?.wiki?.source
+  const pageShare = usePageShare(
+    data && 'page' in data && typeof data.page === 'object'
+      ? data.page
+      : undefined,
+    wikiId
+  )
+  const wikiShare = useWikiShare(wikiId, info?.wiki?.name ?? '')
 
   const rss = useRssCopy(wikiId)
 
@@ -315,17 +321,16 @@ function WikiHomePage({
         unsubscribing={unsubscribeWiki.isPending}
         onRename={() => setRenameDialogOpen(true)}
         onDelete={() => setDeleteDialogOpen(true)}
-        onLink={() => void openLinkDialog()}
         onUnsubscribe={() => setUnsubscribeConfirmOpen(true)}
         onRss={(mode) => void rss.copy(mode)}
         onRevoke={() => void rss.revoke()}
+        share={{ page: pageShare, wiki: wikiShare }}
       />
     )
 
     return (
       <>
         <PageHeader page={data.page} menuAction={actionsMenu} />
-        {linkDialog}
         {infoErrorBanner}
         <Main className='pt-2'>
           <PageView
