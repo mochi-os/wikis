@@ -1503,6 +1503,7 @@ msgstr "ನಕಲಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ಲಿಂಕ್ ರಚಿಸಲು ವಿಫಲವಾಗಿದೆ"
 
@@ -2746,7 +2747,7 @@ msgstr "ಐಟಂ ತೆಗೆದುಹಾಕಿ"
 msgid "Remove link"
 msgstr "ಲಿಂಕ್ ತೆಗೆದುಹಾಕಿ"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "ಈ ಆವೃತ್ತಿಗೆ ಹಿಂಪಡೆಯಿರಿ"
 msgid "Revert: {slug}"
 msgstr "ಹಿಂದಿರುಗಿಸಿ: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "ಆವೃತ್ತಿ {version} ಗೆ ಹಿಂದಿರುಗಿಸಲಾಗಿದೆ"
@@ -3420,7 +3420,7 @@ msgstr "ಇದು «{0}» ನಿಂದ «{1}» ಗೆ ಮರುನಿರ್ದ�
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "ಇದು «{0}» ನಿಂದ «{1}» ಗೆ ಮರುನಿರ್ದೇಶನವನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಮೂಲ URL ಗೆ ಭೇಟಿ ನೀಡುವ ಬಳಕೆದಾರರು ಇನ್ನು ಮುಂದೆ ಮರುನಿರ್ದೇಶಿಸಲ್ಪಡುವುದಿಲ್ಲ."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "ಇದು «{0}» ಗೆ ನವೀಕರಣಗಳನ್ನು ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ. ಬೇಕಾದರೆ ಅವರು ಮತ್ತೆ ನಕಲು ಮಾಡಬಹುದು."
@@ -3559,8 +3559,15 @@ msgstr "ಯುನೈಟೆಡ್ ಸ್ಟೇಟ್ಸ್"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "ಅಜ್ಞಾತ"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "ಅಜ್ಞಾತ"
 

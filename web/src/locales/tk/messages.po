@@ -1503,6 +1503,7 @@ msgstr "Göçürilmedi"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Baglanyşyk döredilmedi"
 
@@ -2746,7 +2747,7 @@ msgstr "Elementi aýyr"
 msgid "Remove link"
 msgstr "Baglanyşygy aýyr"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "Bu wersiýa yzyna gaýtar"
 msgid "Revert: {slug}"
 msgstr "Yzyna gaýtar: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "{version} wersiýasyna yzyna gaýtaryldy"
@@ -3420,7 +3420,7 @@ msgstr "Bu \"{0}\" -dan \"{1}\" -e ugratmany aýrar."
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "Bu \"{0}\" -dan \"{1}\" -e ugratmany aýrar. Çeşme URL-iň zyýaratçylary indi ugradylmaýar."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Bu \"{0}\" -a täzelikleri ibermegi bes eder. Olar islese gaýtadan köpeldip bilerler."
@@ -3559,8 +3559,15 @@ msgstr "Birleşen Ştatlar"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "Näbelli"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "Näbelli"
 

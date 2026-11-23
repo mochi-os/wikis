@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { Revision } from '@/types/wiki'
 import { useLingui } from '@lingui/react/macro'
 import { GeneralError, Main, usePageTitle } from '@mochi/web'
 import { wikiBaseURL } from '@/lib/wiki-base-url'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
+import { useLoadMore } from '@/hooks/use-load-more'
 import {
   pageHistoryQuery,
   pageQuery,
@@ -54,28 +54,14 @@ function PageHistoryRoute() {
       : slug
   usePageTitle(t`History: ${pageTitle}`)
 
-  const [offset, setOffset] = useState(0)
-  const [allRevisions, setAllRevisions] = useState<Revision[]>([])
-  const { data, isLoading, error, refetch } = usePageHistory(slug, {
+  const pages = useLoadMore<Revision>(LIMIT)
+  const offset = pages.offset
+  const { data, isLoading, isFetching, error, refetch } = usePageHistory(slug, {
     limit: LIMIT,
     offset,
   })
-
-  const currentPage = data?.revisions ?? []
-  const revisions =
-    offset === 0
-      ? currentPage
-      : [
-          ...allRevisions,
-          ...currentPage.filter(
-            (r) => !allRevisions.some((a) => a.id === r.id)
-          ),
-        ]
-
-  const handleLoadMore = () => {
-    setAllRevisions(revisions)
-    setOffset(offset + LIMIT)
-  }
+  const list = pages.shown(data?.revisions, data?.total)
+  const revisions = list.items
 
   if (isLoading && offset === 0) {
     return (
@@ -128,9 +114,12 @@ function PageHistoryRoute() {
             revisions={revisions}
             currentVersion={currentVersion}
             wikiId={wikiId}
-            total={data?.total}
-            offset={offset}
-            onLoadMore={handleLoadMore}
+            total={list.total}
+            onLoadMore={list.more}
+            loading={offset > 0 && isLoading}
+            failure={offset > 0 ? error : null}
+            retry={() => void refetch()}
+            retrying={isFetching}
           />
         </Main>
       </>

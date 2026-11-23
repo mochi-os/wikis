@@ -1503,6 +1503,7 @@ msgstr "បរាជ័យក្នុងការចម្លង"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "បរាជ័យក្នុងការបង្កើតតំណ"
 
@@ -2746,7 +2747,7 @@ msgstr "យកធាតុចេញ"
 msgid "Remove link"
 msgstr "លុបតំណ"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "ត្រឡប់ទៅកំណែនេះ"
 msgid "Revert: {slug}"
 msgstr "ត្រឡប់៖ {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "បានត្រឡប់ទៅកំណែ {version}"
@@ -3420,7 +3420,7 @@ msgstr "នេះនឹងដកការប្តូរទិសពី \"{0}\" 
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "នេះនឹងដកការប្តូរទិសពី \"{0}\" ទៅ \"{1}\"។ អ្នកប្រើប្រាស់ដែលចូលមើល URL ប្រភពនឹងលែងត្រូវបានប្តូរទិសទៀតទេ។"
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "នេះនឹងឈប់ផ្ញើការធ្វើបច្ចុប្បន្នភាពទៅ \"{0}\"។ ពួកគេអាចចម្លងម្តងទៀតប្រសិនបើពួកគេចង់។"
@@ -3559,8 +3559,15 @@ msgstr "សហរដ្ឋអាមេរិក"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "មិនស្គាល់"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "មិនស្គាល់"
 

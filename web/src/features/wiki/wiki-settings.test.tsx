@@ -5,6 +5,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
+import { toast } from '@mochi/web'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
@@ -168,6 +169,39 @@ describe('WikiSettings redirects and held pages', () => {
     await waitFor(() =>
       expect(client.getQueryState(held)?.isInvalidated).toBe(true)
     )
+  })
+})
+
+// A replica the server could not name reads as unknown wherever it is named,
+// never as a cut of its entity id.
+describe('WikiSettings replica with no name', () => {
+  const id = '1QmZxWvUtSrQpOnMlKjIhGfEdCbA9876543210zyxwvutsrq'
+
+  beforeEach(() => {
+    get.mockReset()
+    post.mockReset().mockResolvedValue({})
+    get.mockResolvedValue({
+      replicas: [{ id, name: '', subscribed: 1, seen: 1, synced: 0 }],
+    })
+  })
+
+  it('is named unknown in the table, the confirmation and the toast', async () => {
+    const success = vi.spyOn(toast, 'success')
+    renderTab('replicas')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Remove replica Unknown' })
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.textContent).toContain('updates to "Unknown"')
+    expect(dialog.textContent).not.toContain(id.slice(0, 12))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() =>
+      expect(success).toHaveBeenCalledWith(
+        'Replica "Unknown" removed',
+        undefined
+      )
+    )
+    expect(document.body.textContent).not.toContain(id.slice(0, 12))
   })
 })
 

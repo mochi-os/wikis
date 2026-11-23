@@ -1503,6 +1503,7 @@ msgstr "Неуспешно копиране"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Неуспешно създаване на връзка"
 
@@ -2746,7 +2747,7 @@ msgstr "Премахни елемент"
 msgid "Remove link"
 msgstr "Премахване на връзката"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "Върни към тази версия"
 msgid "Revert: {slug}"
 msgstr "Върни: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Върнато към версия {version}"
@@ -3420,7 +3420,7 @@ msgstr "Това ще премахне пренасочването от „{0}�
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "Това ще премахне пренасочването от „{0}“ към „{1}“. Потребителите, посещаващи URL на източника, повече няма да бъдат пренасочвани."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Това ще спре изпращането на обновления към „{0}“. Те могат да репликират отново, ако желаят."
@@ -3559,10 +3559,17 @@ msgstr "Съединени щати"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
-#: src/features/wiki/wiki-settings.tsx
 msgid "Unknown"
 msgstr "Неизвестно"
+
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
+msgid "Unknown"
+msgstr "Неизвестна"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx

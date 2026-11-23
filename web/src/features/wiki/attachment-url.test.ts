@@ -3,13 +3,44 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it, vi } from 'vitest'
-import { attachmentAddress } from './attachment-url'
+import { attachmentAddress, attachmentMarkdown } from './attachment-url'
 
 // In the shell's frame authenticatedUrl adds the asset token as a query.
 vi.mock('@mochi/web', async () => ({
   ...(await import('@mochi/web/lib/request-path.ts')),
+  isImage: (await import('@mochi/web/lib/attachment-utils.ts')).isImage,
   authenticatedUrl: (url: string) => `${url}?token=asset`,
 }))
+
+// The snippet the editor inserts and the attachments page copies. A bracket
+// in a name ended the link text early, so the page showed neither the image
+// nor its name; a backslash escaped whatever followed it.
+describe('attachmentMarkdown', () => {
+  it('escapes brackets and backslashes in an image name', () => {
+    expect(
+      attachmentMarkdown({ id: 'a1', name: 'plan [v2].png', type: 'image/png' })
+    ).toBe('![plan \\[v2\\].png](attachments/a1/thumbnail)')
+    expect(
+      attachmentMarkdown({ id: 'a1', name: 'c:\\x].png', type: 'image/png' })
+    ).toBe('![c:\\\\x\\].png](attachments/a1/thumbnail)')
+  })
+
+  it('escapes them in a file name', () => {
+    expect(
+      attachmentMarkdown({
+        id: 'a 2',
+        name: '[draft] notes.pdf',
+        type: 'application/pdf',
+      })
+    ).toBe('[\\[draft\\] notes.pdf](attachments/a%202)')
+  })
+
+  it('leaves a plain name as it is', () => {
+    expect(
+      attachmentMarkdown({ id: 'a1', name: 'photo.png', type: 'image/png' })
+    ).toBe('![photo.png](attachments/a1/thumbnail)')
+  })
+})
 
 describe('attachmentAddress', () => {
   it('puts a variant on the path, before the token', () => {

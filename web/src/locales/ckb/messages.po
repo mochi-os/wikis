@@ -1503,6 +1503,7 @@ msgstr "لەبەرگیرایەوە سەرکەوتوو نەبوو"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "دروستکردنی بەستەر سەرکەوتوو نەبوو"
 
@@ -2746,7 +2747,7 @@ msgstr "لابردنی بڕگە"
 msgid "Remove link"
 msgstr "بەستەر بسڕەوە"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "گەڕاندنەوە بۆ ئەم وەشانە"
 msgid "Revert: {slug}"
 msgstr "گەڕاندنەوە: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "گەڕێنرایەوە بۆ وەشانی {version}"
@@ -3420,7 +3420,7 @@ msgstr "ئەمە ڕووکردنەوە لە \"{0}\" بۆ \"{1}\" لادەبات."
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "ئەمە ڕووکردنەوە لە \"{0}\" بۆ \"{1}\" لادەبات. بەکارهێنەرانی سەردانی URL-ی سەرچاوە چیتر ڕووی تێناکرێت."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "ئەمە ناردنی نوێکارییەکان بۆ \"{0}\" ڕادەگرێت. ئەگەر بیانەوێت دەتوانن دیسان لەبەری بکەنەوە."
@@ -3559,8 +3559,15 @@ msgstr "ویلایەتە یەکگرتووەکان"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "نەناسراو"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "نەناسراو"
 

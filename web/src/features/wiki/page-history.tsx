@@ -11,6 +11,7 @@ import {
   Button,
   EntityAvatar,
   EmptyState,
+  GeneralError,
   useFormat,
   Separator,
   Skeleton,
@@ -29,12 +30,18 @@ import { asset, revisionAssets, revisionAvatars } from './author-assets'
 
 interface PageHistoryProps {
   slug: string
+  // Every revision read so far, earlier pages first
   revisions: Revision[]
   currentVersion: number
   wikiId?: string
   total?: number
-  offset?: number
   onLoadMore?: () => void
+  // The next page is being read
+  loading?: boolean
+  // Why the next page could not be read, and how to ask for it again
+  failure?: unknown
+  retry?: () => void
+  retrying?: boolean
 }
 
 export function PageHistory({
@@ -43,8 +50,11 @@ export function PageHistory({
   currentVersion,
   wikiId,
   total,
-  offset = 0,
   onLoadMore,
+  loading,
+  failure,
+  retry,
+  retrying,
 }: PageHistoryProps) {
   const { formatTimestamp } = useFormat()
   // One avatar address per author across the list (revisionAvatars).
@@ -53,7 +63,7 @@ export function PageHistory({
       wikiId ? revisionAvatars(wikiId, revisions) : new Map<string, string>(),
     [wikiId, revisions]
   )
-  const hasMore = total !== undefined && offset + revisions.length < total
+  const hasMore = total !== undefined && revisions.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>
@@ -98,7 +108,9 @@ export function PageHistory({
           </TableHeader>
           <TableBody>
             {revisions.map((revision) => {
-              const authorLabel = revision.name
+              // A name the server could not resolve reads as unknown, never
+              // as the author's entity id.
+              const authorLabel = revision.name || t`Unknown`
               return (
                 <TableRow key={revision.id}>
                   <TableCell className='font-mono'>
@@ -276,12 +288,28 @@ export function PageHistory({
           </TableBody>
         </Table>
       )}
-      {hasMore && onLoadMore && (
-        <div className='flex justify-center pt-4'>
-          <Button variant='outline' size='sm' onClick={onLoadMore}>
-            <Trans>Load more</Trans>
-          </Button>
-        </div>
+      {failure ? (
+        <GeneralError
+          error={failure}
+          minimal
+          mode='inline'
+          reset={retry}
+          retrying={retrying}
+        />
+      ) : (
+        hasMore &&
+        onLoadMore && (
+          <div className='flex justify-center pt-4'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onLoadMore}
+              loading={loading}
+            >
+              <Trans>Load more</Trans>
+            </Button>
+          </div>
+        )
       )}
     </div>
   )

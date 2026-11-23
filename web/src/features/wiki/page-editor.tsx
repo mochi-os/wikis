@@ -52,6 +52,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { useWikiBaseURLOptional } from '@/context/wiki-base-url-context'
+import { usePermissions } from '@/context/wiki-context'
 import {
   useEditPage,
   useCreatePage,
@@ -63,7 +64,7 @@ import {
   ATTACHMENT_ACCEPT,
   useAttachmentUploadMessages,
 } from './attachment-upload'
-import { attachmentAddress } from './attachment-url'
+import { attachmentAddress, attachmentMarkdown } from './attachment-url'
 import { MarkdownContent } from './markdown-content'
 
 interface PageEditorProps {
@@ -93,6 +94,9 @@ export function PageEditor({
   const editPage = useEditPage()
   const createPage = useCreatePage()
   const wikiContext = useWikiBaseURLOptional()
+  // Deleting an attachment takes the wiki's delete permission, not edit.
+  const shellPermissions = usePermissions()
+  const deletable = (wikiContext?.permissions ?? shellPermissions).delete
 
   // Determine wikiId from multiple sources for robust routing:
   // 1. Explicit prop (from route params)
@@ -139,7 +143,11 @@ export function PageEditor({
   const uploadMutation = useUploadAttachment()
   const deleteMutation = useDeleteAttachment()
   const attachments = attachmentsData?.attachments || []
-  const attachmentPageSlug = (isNew ? newSlug : slug).trim()
+  // The slug the loaded page has, which differs from the route's when the
+  // route's is a redirect's source. Saves and every way back use it, so an
+  // edit is never written under the redirect's name.
+  const pageSlug = page?.slug || slug
+  const attachmentPageSlug = (isNew ? newSlug : pageSlug).trim()
 
   const isPending = editPage.isPending || createPage.isPending
 
@@ -186,10 +194,7 @@ export function PageEditor({
 
   // Insert markdown at saved cursor position
   const insertMarkdown = (attachment: Attachment) => {
-    const url = `attachments/${encodeURIComponent(attachment.id)}`
-    const markdown = isImage(attachment.type)
-      ? `![${attachment.name}](${url}/thumbnail)`
-      : `[${attachment.name}](${url})`
+    const markdown = attachmentMarkdown(attachment)
 
     const pos = cursorPositionRef.current
     const newContent = content.slice(0, pos) + markdown + content.slice(pos)
@@ -298,7 +303,7 @@ export function PageEditor({
       }
       editPage.mutate(
         {
-          slug,
+          slug: pageSlug,
           title: title.trim(),
           content,
           comment: comment.trim(),
@@ -309,10 +314,15 @@ export function PageEditor({
             if (isMutationSkipped(result)) return
             toast.success(t`Page saved`)
             leaving.release()
+            // The page the server saved, as it names it
+            const saved = result.slug || pageSlug
             if (wikiId) {
-              navigate({ to: '/$wikiId/$page', params: { wikiId, page: slug } })
+              navigate({
+                to: '/$wikiId/$page',
+                params: { wikiId, page: saved },
+              })
             } else {
-              navigate({ to: '/$page', params: { page: slug } })
+              navigate({ to: '/$page', params: { page: saved } })
             }
           },
           onError: (error) => {
@@ -332,9 +342,9 @@ export function PageEditor({
         navigate({ to: '/' })
       }
     } else if (wikiId) {
-      navigate({ to: '/$wikiId/$page', params: { wikiId, page: slug } })
+      navigate({ to: '/$wikiId/$page', params: { wikiId, page: pageSlug } })
     } else {
-      navigate({ to: '/$page', params: { page: slug } })
+      navigate({ to: '/$page', params: { page: pageSlug } })
     }
   }
 
@@ -574,23 +584,25 @@ export function PageEditor({
                     key={attachment.id}
                     className='group hover:bg-hover relative rounded-lg border p-2 text-start transition-colors'
                   >
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant='ghost'
-                          size='icon'
-                          className='bg-background/90 absolute top-3 right-3 z-10 h-7 w-7 shadow-sm'
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleDeleteAttachment(attachment)
-                          }}
-                          loading={isDeleting}
-                          icon={<Trash2 className='h-3.5 w-3.5' />}
-                          aria-label={t`Delete attachment`}
-                        ></Button>
-                      </TooltipTrigger>
-                      <TooltipContent>{t`Delete attachment`}</TooltipContent>
-                    </Tooltip>
+                    {deletable && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant='ghost'
+                            size='icon'
+                            className='bg-background/90 absolute top-3 right-3 z-10 h-7 w-7 shadow-sm'
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleDeleteAttachment(attachment)
+                            }}
+                            loading={isDeleting}
+                            icon={<Trash2 className='h-3.5 w-3.5' />}
+                            aria-label={t`Delete attachment`}
+                          ></Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{t`Delete attachment`}</TooltipContent>
+                      </Tooltip>
+                    )}
                     <button
                       type='button'
                       onClick={() => insertMarkdown(attachment)}

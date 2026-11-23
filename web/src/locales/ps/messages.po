@@ -1503,6 +1503,7 @@ msgstr "د کاپي کولو پاتې راغلل"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "د لینک جوړولو پاتې راغلل"
 
@@ -2746,7 +2747,7 @@ msgstr "توکی لرې کړئ"
 msgid "Remove link"
 msgstr "لینک لرې کړئ"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "دې نسخې ته بیرته راګرځول"
 msgid "Revert: {slug}"
 msgstr "بیرته راګرځول: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "نسخه {version} ته بیرته راګرځیدلی"
@@ -3420,7 +3420,7 @@ msgstr "دا به \"{0}\" څخه \"{1}\" ته لارښوونه لرې کړي."
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "دا به \"{0}\" څخه \"{1}\" ته لارښوونه لرې کړي. هغه کاروونکي چې د سرچینې URL ته ګوري نور به ولېږدول نشي."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "دا به \"{0}\" ته د تازه معلوماتو لېږل ودروي. هغوی که وغواړي بیا کولی شي نقل کړي."
@@ -3559,8 +3559,15 @@ msgstr "متحده ایالات"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "نامعلوم"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "نامعلوم"
 

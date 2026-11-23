@@ -110,7 +110,9 @@ export function RevisionView({
   const { isMobile } = useScreenSize()
   const [savedStyle, setSavedStyle] = useDiffStyle()
   const viewStyle = isMobile ? 'unified' : savedStyle
-  const authorLabel = revision.name
+  // The server resolves the author's name; one it could not resolve reads as
+  // unknown, never as the entity id.
+  const authorLabel = revision.name || t`Unknown`
 
   // A page past its first version has an earlier one to compare with.
   const canCompare = currentVersion > 1

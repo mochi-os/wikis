@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import type { WikiPage } from '@/types/wiki'
+import type { Attachment, WikiPage } from '@/types/wiki'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -30,6 +30,22 @@ const state = vi.hoisted(() => ({
   held: [] as boolean[],
   edit: vi.fn(),
   create: vi.fn(),
+  attachments: [] as Attachment[],
+  permissions: {
+    view: true,
+    edit: true,
+    delete: true,
+    manage: false,
+    owner: false,
+  },
+}))
+
+vi.mock('@/context/wiki-base-url-context', () => ({
+  useWikiBaseURLOptional: () => ({
+    baseURL: '/wikis/w1/-/',
+    wiki: { id: 'w1', name: 'Docs', home: 'home' },
+    permissions: state.permissions,
+  }),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -50,7 +66,7 @@ vi.mock('@/hooks/use-wiki', () => ({
   useEditPage: () => ({ mutate: state.edit, isPending: false }),
   useCreatePage: () => ({ mutate: state.create, isPending: false }),
   useAttachments: () => ({
-    data: { attachments: [] },
+    data: { attachments: state.attachments },
     isLoading: false,
     error: null,
     refetch: vi.fn(),
@@ -111,6 +127,83 @@ beforeEach(() => {
   state.held = []
   state.edit.mockReset()
   state.create.mockReset()
+  state.attachments = []
+  state.permissions = { ...state.permissions, edit: true, delete: true }
+})
+
+// The route's slug is a redirect's source when the page was reached through
+// one; the page itself has its own. A save under the source made a second
+// page there that the redirect then hid.
+describe('Page editor slug', () => {
+  function showAt(slug: string) {
+    render(
+      <I18nProvider i18n={i18n}>
+        <PageEditor page={page} slug={slug} wikiId='w1' />
+      </I18nProvider>
+    )
+  }
+
+  it('saves a page reached through a redirect under its own slug', () => {
+    showAt('old')
+    type('Content', 'Welcome back.')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(state.edit.mock.lastCall?.[0]).toMatchObject({ slug: 'home' })
+  })
+
+  it('goes to the page the server saved', () => {
+    showAt('old')
+    type('Content', 'Welcome back.')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    answer(state.edit, { id: 'p1', slug: 'home', version: 2, created: false })
+    expect(state.navigate).toHaveBeenCalledWith({
+      to: '/$wikiId/$page',
+      params: { wikiId: 'w1', page: 'home' },
+    })
+  })
+
+  it('cancels back to the page, not the redirect', () => {
+    showAt('old')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(state.navigate).toHaveBeenCalledWith({
+      to: '/$wikiId/$page',
+      params: { wikiId: 'w1', page: 'home' },
+    })
+  })
+})
+
+// The insert dialog's delete is refused by the server without the wiki's
+// delete permission, which editing does not imply.
+describe('Page editor attachment delete', () => {
+  const photo: Attachment = {
+    id: 'a1',
+    name: 'photo.png',
+    type: 'image/png',
+    size: 10,
+    created: 1,
+  }
+
+  function openInsert() {
+    show()
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }))
+  }
+
+  it('is offered with the delete permission', () => {
+    state.attachments = [photo]
+    openInsert()
+    expect(
+      screen.getByRole('button', { name: 'Delete attachment' })
+    ).toBeInTheDocument()
+  })
+
+  it('is not offered without it', () => {
+    state.attachments = [photo]
+    state.permissions = { ...state.permissions, delete: false }
+    openInsert()
+    expect(screen.getByText('photo.png')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete attachment' })
+    ).toBeNull()
+  })
 })
 
 describe('Page editor leaving', () => {

@@ -1503,6 +1503,7 @@ msgstr "Копирање није успело"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Креирање везе није успело"
 
@@ -2746,7 +2747,7 @@ msgstr "Уклони ставку"
 msgid "Remove link"
 msgstr "Уклони везу"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "Врати на ову верзију"
 msgid "Revert: {slug}"
 msgstr "Поништи: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Враћено на верзију {version}"
@@ -3420,7 +3420,7 @@ msgstr "Ово ће уклонити преусмерење са „{0}“ на 
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "Ово ће уклонити преусмерење са „{0}“ на „{1}“. Корисници који посете изворни URL више неће бити преусмерени."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Ово ће зауставити слање ажурирања за „{0}“. Они могу поново да реплицирају ако желе."
@@ -3559,10 +3559,17 @@ msgstr "Сједињене Америчке Државе"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
-#: src/features/wiki/wiki-settings.tsx
 msgid "Unknown"
 msgstr "Непознато"
+
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
+msgid "Unknown"
+msgstr "Непозната"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx

@@ -1503,6 +1503,7 @@ msgstr "No s'ha pogut copiar"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "No s'ha pogut crear l'enllaç"
 
@@ -2746,7 +2747,7 @@ msgstr "Elimina l'element"
 msgid "Remove link"
 msgstr "Elimina l'enllaç"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "Reverteix a aquesta versió"
 msgid "Revert: {slug}"
 msgstr "Reverteix: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Revertit a la versió {version}"
@@ -3420,7 +3420,7 @@ msgstr "Això eliminarà la redirecció de \"{0}\" a \"{1}\"."
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "Això eliminarà la redirecció de \"{0}\" a \"{1}\". Els usuaris que visitin l'URL d'origen ja no seran redirigits."
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Això aturarà l'enviament d'actualitzacions a \"{0}\". Poden tornar a replicar si volen."
@@ -3559,10 +3559,17 @@ msgstr "Estats Units"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
-#: src/features/wiki/wiki-settings.tsx
 msgid "Unknown"
 msgstr "Desconegut"
+
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
+msgid "Unknown"
+msgstr "Desconeguda"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx

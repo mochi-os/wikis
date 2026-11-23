@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { useEffect } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useLingui } from '@lingui/react/macro'
 import { GeneralError, usePageTitle, Main, useAuthStore } from '@mochi/web'
@@ -36,6 +37,21 @@ function WikiPageEditRoute() {
       ? data.page.title
       : slug
   usePageTitle(t`Edit: ${pageTitle}`)
+
+  // A page reached through a redirect is edited at its own slug, as the page
+  // view moves to it: the address then names the page a save writes.
+  const canonical =
+    data && 'page' in data && typeof data.page === 'object'
+      ? data.page?.slug
+      : undefined
+  useEffect(() => {
+    if (!canonical || canonical === slug) return
+    void navigate({
+      to: '/$page/edit',
+      params: { page: canonical },
+      replace: true,
+    })
+  }, [canonical, slug, navigate])
 
   if (isLoading) {
     return (

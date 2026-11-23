@@ -86,6 +86,22 @@ const WIKI_ROUTES = [
   '/$wikiId/new',
 ]
 
+// An attachment whose name holds brackets is embedded with them escaped, as
+// the editor and the attachments page write it. The renderer reads the
+// escapes; the lightbox's own reading of the source must too, or the image
+// shows but does not open.
+describe('Wiki page images', () => {
+  it.each([
+    ['plain', '![photo.png](attachments/a1/thumbnail)'],
+    ['escaped', '![plan \\[v2\\].png](attachments/a1/thumbnail)'],
+  ])('open a %s image name in the lightbox', async (_kind, content) => {
+    renderAt('/w1/home', WIKI_ROUTES, <MarkdownContent content={content} />)
+    await waitFor(() =>
+      expect(document.querySelector('button > img')).not.toBeNull()
+    )
+  })
+})
+
 describe('Wiki page links', () => {
   afterEach(() => {
     document.querySelector('meta[name="mochi:domain"]')?.remove()

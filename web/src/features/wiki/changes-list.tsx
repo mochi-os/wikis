@@ -13,6 +13,7 @@ import {
   Separator,
   Skeleton,
   EmptyState,
+  GeneralError,
   Table,
   TableBody,
   TableCell,
@@ -25,19 +26,28 @@ import { History } from 'lucide-react'
 import { asset, revisionAssets, revisionAvatars } from './author-assets'
 
 interface ChangesListProps {
+  // Every change read so far, earlier pages first
   changes: Change[]
   wikiId?: string
   total?: number
-  offset?: number
   onLoadMore?: () => void
+  // The next page is being read
+  loading?: boolean
+  // Why the next page could not be read, and how to ask for it again
+  failure?: unknown
+  retry?: () => void
+  retrying?: boolean
 }
 
 export function ChangesList({
   changes,
   wikiId,
   total,
-  offset = 0,
   onLoadMore,
+  loading,
+  failure,
+  retry,
+  retrying,
 }: ChangesListProps) {
   const { formatTimestamp } = useFormat()
   // One avatar address per author across the list (revisionAvatars).
@@ -46,7 +56,7 @@ export function ChangesList({
       wikiId ? revisionAvatars(wikiId, changes) : new Map<string, string>(),
     [wikiId, changes]
   )
-  const hasMore = total !== undefined && offset + changes.length < total
+  const hasMore = total !== undefined && changes.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>
@@ -87,7 +97,9 @@ export function ChangesList({
           </TableHeader>
           <TableBody>
             {changes.map((change) => {
-              const authorLabel = change.name
+              // A name the server could not resolve reads as unknown, never
+              // as the author's entity id.
+              const authorLabel = change.name || t`Unknown`
               return (
                 <TableRow key={change.id}>
                   <TableCell>
@@ -153,12 +165,28 @@ export function ChangesList({
           </TableBody>
         </Table>
       )}
-      {hasMore && onLoadMore && (
-        <div className='flex justify-center pt-4'>
-          <Button variant='outline' size='sm' onClick={onLoadMore}>
-            <Trans>Load more</Trans>
-          </Button>
-        </div>
+      {failure ? (
+        <GeneralError
+          error={failure}
+          minimal
+          mode='inline'
+          reset={retry}
+          retrying={retrying}
+        />
+      ) : (
+        hasMore &&
+        onLoadMore && (
+          <div className='flex justify-center pt-4'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onLoadMore}
+              loading={loading}
+            >
+              <Trans>Load more</Trans>
+            </Button>
+          </div>
+        )
       )}
     </div>
   )

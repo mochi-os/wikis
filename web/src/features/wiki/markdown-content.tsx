@@ -80,13 +80,17 @@ function attachmentResourceUrl(baseURL: string, url: string): string {
 // building the lightbox from an unfiltered regex handed that fetch straight
 // back: the lightbox preloads its neighbours and opens itself from an
 // #attachment-N hash.
+//
+// The alt text admits backslash escapes, as the renderer reads them: an
+// attachment named "plan [v2].png" is embedded as `![plan \[v2\].png](...)`,
+// and an alt text that stopped at the first `]` left that image out.
 function extractImageUrls(
   content: string,
   allowed: (url: string) => boolean
 ): string[] {
   const urls: string[] = []
   const regex =
-    /!\[[^\]]*\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g
+    /!\[(?:\\.|[^\\\]])*\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g
   let fenced = false
   for (const line of content.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) {

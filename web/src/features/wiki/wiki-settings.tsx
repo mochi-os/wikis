@@ -677,9 +677,13 @@ function ReplicasTab() {
     void loadReplicas()
   }, [loadReplicas])
 
+  // A replica the server could not name reads as unknown, never as its id.
+  const replicaName = (name: string) =>
+    name || t({ message: 'Unknown', context: 'replica' })
+
   const handleRemove = async (replicaId: string, name: string) => {
     setIsRemoving(true)
-    const displayName = name || `${replicaId.slice(0, 12)}...`
+    const displayName = replicaName(name)
     try {
       await toastAction(
         requestHelpers.post(apiUrl(endpoints.wiki.replicaRemove), {
@@ -787,7 +791,7 @@ function ReplicasTab() {
                 {replicas.map((replica) => (
                   <TableRow key={replica.id}>
                     <TableCell>
-                      <DataChip value={replica.name || t`Unknown`} />
+                      <DataChip value={replicaName(replica.name)} />
                     </TableCell>
                     <TableCell className='text-muted-foreground'>
                       {formatTimestamp(replica.subscribed)}
@@ -803,7 +807,7 @@ function ReplicasTab() {
                             size='icon'
                             className='h-8 w-8'
                             disabled={isRemoving}
-                            aria-label={t`Remove replica ${replica.name || replica.id}`}
+                            aria-label={t`Remove replica ${replicaName(replica.name)}`}
                             onClick={() =>
                               setRemoveReplica({
                                 id: replica.id,
@@ -814,7 +818,7 @@ function ReplicasTab() {
                             <X className='h-4 w-4' />
                           </Button>
                         </TooltipTrigger>
-                        <TooltipContent>{t`Remove replica ${replica.name || replica.id}`}</TooltipContent>
+                        <TooltipContent>{t`Remove replica ${replicaName(replica.name)}`}</TooltipContent>
                       </Tooltip>
                     </TableCell>
                   </TableRow>
@@ -841,8 +845,8 @@ function ReplicasTab() {
         desc={
           <Trans>
             This will stop sending updates to "
-            {removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`}".
-            They can replicate again if they want.
+            {replicaName(removeReplica?.name ?? '')}". They can replicate again
+            if they want.
           </Trans>
         }
         confirmText={<Trans>Remove</Trans>}

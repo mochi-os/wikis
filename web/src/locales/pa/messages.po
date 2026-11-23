@@ -1503,6 +1503,7 @@ msgstr "ਕਾਪੀ ਕਰਨ ਵਿੱਚ ਅਸਫਲ"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ਲਿੰਕ ਬਣਾਉਣ ਵਿੱਚ ਅਸਫਲ"
 
@@ -2746,7 +2747,7 @@ msgstr "ਆਈਟਮ ਹਟਾਓ"
 msgid "Remove link"
 msgstr "ਲਿੰਕ ਹਟਾਓ"
 
-#. placeholder {0}: replica.name || replica.id
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2871,7 +2872,6 @@ msgstr "ਇਸ ਸੰਸਕਰਣ 'ਤੇ ਵਾਪਸ ਜਾਓ"
 msgid "Revert: {slug}"
 msgstr "ਵਾਪਸ ਕਰੋ: {slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "ਸੰਸਕਰਣ {version} ਉੱਤੇ ਵਾਪਸ ਕੀਤਾ"
@@ -3420,7 +3420,7 @@ msgstr "ਇਹ «{0}» ਤੋਂ «{1}» ਦੇ ਰੀਡਾਇਰੈਕਟ ਨ�
 msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
 msgstr "ਇਹ «{0}» ਤੋਂ «{1}» ਦੇ ਰੀਡਾਇਰੈਕਟ ਨੂੰ ਹਟਾ ਦੇਵੇਗਾ। ਸਰੋਤ URL ਉੱਤੇ ਆਉਣ ਵਾਲੇ ਵਰਤੋਂਕਾਰਾਂ ਨੂੰ ਹੁਣ ਰੀਡਾਇਰੈਕਟ ਨਹੀਂ ਕੀਤਾ ਜਾਵੇਗਾ।"
 
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "ਇਹ «{0}» ਨੂੰ ਅੱਪਡੇਟ ਭੇਜਣਾ ਬੰਦ ਕਰ ਦੇਵੇਗਾ। ਜੇ ਉਹ ਚਾਹੁਣ ਤਾਂ ਦੁਬਾਰਾ ਪ੍ਰਤੀਕਿਰਤੀ ਕਰ ਸਕਦੇ ਹਨ।"
@@ -3559,8 +3559,15 @@ msgstr "ਸੰਯੁਕਤ ਰਾਜ"
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "ਅਣਜਾਣ"
+
 #: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "ਅਣਜਾਣ"
 

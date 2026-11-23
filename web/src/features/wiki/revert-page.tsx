@@ -32,11 +32,14 @@ export function RevertPage({ slug, version, wikiId }: RevertPageProps) {
   const { t } = useLingui()
   const revertPage = useRevertPage()
   const navigate = useNavigate()
-  const [comment, setComment] = useState(t`Reverted to version ${version}`)
+  // Empty unless the reverter writes one: the server then stores its own
+  // note, which each reader sees in their own language, where a sentence put
+  // here would reach every reader and replica in the reverter's.
+  const [comment, setComment] = useState('')
 
   const handleRevert = () => {
     revertPage.mutate(
-      { slug, version, comment },
+      { slug, version, comment: comment.trim() },
       {
         onSuccess: () => {
           toast.success(t`Reverted to version ${version}`)

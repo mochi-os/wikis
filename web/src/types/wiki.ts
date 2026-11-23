@@ -98,7 +98,9 @@ export interface PageHistoryResponse {
 export interface PageRevisionResponse {
   page: string
   revision: RevisionDetail
-  version: { current: number }
+  // `previous` is the highest version below this one that has a revision,
+  // 0 for the first
+  version: { current: number; previous?: number }
 }
 
 // Recent changes

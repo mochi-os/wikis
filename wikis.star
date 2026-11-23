@@ -585,15 +585,19 @@ def remove_attachment_references(content, attachment_id):
 
     return "\n".join(result)
 
-# Helper: Get page by slug, following redirects
-def get_page(wiki, slug):
-    # Check for redirect first
+# The slug a page is read and written at: a redirect's target where the slug
+# is a redirect's source, else the slug itself. Reads and writes both resolve
+# through it, so a name that shows one page saves and deletes that page and
+# not a second one the redirect would then hide.
+def canonical(wiki, slug):
     redirect = mochi.db.row("select target from redirects where wiki=? and source=?", wiki, slug)
     if redirect:
-        slug = redirect["target"]
+        return redirect["target"]
+    return slug
 
-    page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki, slug)
-    return page
+# Helper: Get page by slug, following redirects
+def get_page(wiki, slug):
+    return mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki, canonical(wiki, slug))
 
 # Most internal links one page's missing-link check considers; beyond this the
 # highlighting is truncated rather than costing an anonymous reader a worker.
@@ -1404,8 +1408,9 @@ def action_page(a):
     # Find links to non-existent pages (for red link styling)
     missing_links = find_missing_links(wiki["id"], page["content"])
 
-    # Comment count for this page
-    comment_count = page_comment_count(wiki["id"], slug)
+    # Comment count for this page, under its own slug: comments are kept by
+    # the page's slug, and the one asked for may be a redirect's source.
+    comment_count = page_comment_count(wiki["id"], page["page"])
 
     return {"data": {
         "comments": {"count": comment_count},
@@ -1446,6 +1451,9 @@ def action_page_edit(a):
     if problem:
         a.error.label(400, problem, name=slug)
         return
+    # The page this slug shows, as action_page reads it. Saving under a
+    # redirect's source made a second page there that the redirect then hid.
+    slug = canonical(wiki["id"], slug)
 
     title = a.input("title")
     content = a.input("content")
@@ -1578,6 +1586,9 @@ def action_new(a):
     if problem:
         a.error.label(400, problem, name=slug)
         return
+    # As action_page_edit: a page made under a redirect's source is one no
+    # read of that slug ever shows.
+    slug = canonical(wiki["id"], slug)
 
     if not title:
         a.error.label(400, "errors.title_is_required")
@@ -1728,6 +1739,10 @@ def action_page_revision(a):
     stored_name = revision["name"] if revision["name"] else None
     resolved_name = stored_name or mochi.entity.name(revision["author"]) or ""
 
+    # The revision this one follows, which a comparison is made against. Not
+    # version-1: a delete takes a version number and saves no revision.
+    previous = mochi.db.row("select max(version) as version from revisions where page=? and version<?", page["id"], revision["version"])
+
     return {"data": {
         "page": slug,
         "revision": {
@@ -1740,7 +1755,7 @@ def action_page_revision(a):
             "version": revision["version"],
             "comment": revision_comment(revision["comment"])
         },
-        "version": {"current": page["version"]}
+        "version": {"current": page["version"], "previous": (previous["version"] if previous else None) or 0}
     }}
 
 # Revert to a previous revision
@@ -1778,6 +1793,9 @@ def action_page_revert(a):
 
     source = wiki.get("source")
 
+    # The page this slug shows, as action_page reads it: a revert at a
+    # redirect's source restored a deleted page under it that the redirect hid.
+    slug = canonical(wiki["id"], slug)
     page = mochi.db.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
     if not page:
         a.error.label(404, "errors.page_not_found")
@@ -1852,6 +1870,9 @@ def action_page_delete(a):
 
     source = wiki.get("source")
 
+    # The page this slug shows, as action_page reads it, so a delete at a
+    # redirect's source removes the page the reader confirmed.
+    slug = canonical(wiki["id"], slug)
     page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki["id"], slug)
     if not page:
         a.error.label(404, "errors.page_not_found")
@@ -1954,6 +1975,27 @@ def action_page_rename(a):
                 a.error.label(400, "errors.page_with_slug_already_exists", slug=child_new_slug)
                 return
             pages_to_rename.append({"page": child, "old_slug": child["page"], "new_slug": child_new_slug})
+
+    # A new name that is a redirect's source already leads to a page, and a
+    # page renamed there is one no read of the name shows. Renaming a page back
+    # to a name it left is the exception: that redirect leads to the page
+    # itself, and goes with the rename.
+    dropped = []
+    for item in pages_to_rename:
+        redirect = mochi.db.row("select target from redirects where wiki=? and source=?", wiki["id"], item["new_slug"])
+        if not redirect:
+            continue
+        if redirect["target"] != item["old_slug"]:
+            a.error.label(400, "errors.page_name_redirects", name=item["new_slug"])
+            return
+        dropped.append(item["new_slug"])
+
+    for slug in dropped:
+        mochi.db.execute("delete from redirects where wiki=? and source=?", wiki["id"], slug)
+        if source:
+            source_send(wiki, "redirect/delete", {"source": slug})
+        else:
+            broadcast_event(wiki["id"], "redirect/delete", {"source": slug})
 
     # Rename all pages
     renamed = []

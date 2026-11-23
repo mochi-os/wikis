@@ -244,3 +244,21 @@ describe('Wiki version comparison', () => {
     expect(screen.queryByRole('button', { name: 'Compare changes' })).toBeNull()
   })
 })
+
+// The server resolves the author's name; one it could not resolve reads as
+// unknown, as a comment's author does, not as a blank or the entity id.
+describe('Wiki version author', () => {
+  it('reads as unknown when the server has no name', () => {
+    hooks.usePageVersions.mockReturnValue({ data: [1], isLoading: false })
+    render(
+      <I18nProvider i18n={i18n}>
+        <RevisionView
+          slug='install'
+          revision={{ ...revision(1, 'text\n'), name: '' }}
+          currentVersion={1}
+        />
+      </I18nProvider>
+    )
+    expect(screen.getByText('Unknown')).toBeInTheDocument()
+  })
+})

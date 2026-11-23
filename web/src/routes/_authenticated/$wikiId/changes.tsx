@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import type { Change } from '@/types/wiki'
 import { useLingui } from '@lingui/react/macro'
 import { GeneralError, usePageTitle, Main } from '@mochi/web'
 import { wikiBaseURL } from '@/lib/wiki-base-url'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
+import { useLoadMore } from '@/hooks/use-load-more'
 import { changesQuery, useChanges } from '@/hooks/use-wiki'
 import { ChangesList, ChangesListSkeleton } from '@/features/wiki/changes-list'
 import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
@@ -38,30 +39,14 @@ function WikiChangesRoute() {
     })
   usePageTitle(t`Recent changes`)
 
-  const [offset, setOffset] = useState(0)
-  const [allChanges, setAllChanges] = useState<import('@/types/wiki').Change[]>(
-    []
-  )
-
-  const { data, isLoading, error, refetch } = useChanges({
+  // Accumulate pages as user loads more
+  const pages = useLoadMore<Change>(LIMIT)
+  const offset = pages.offset
+  const { data, isLoading, isFetching, error, refetch } = useChanges({
     limit: LIMIT,
     offset,
   })
-
-  // Accumulate pages as user loads more
-  const currentPage = data?.changes ?? []
-  const changes =
-    offset === 0
-      ? currentPage
-      : [
-          ...allChanges,
-          ...currentPage.filter((c) => !allChanges.some((a) => a.id === c.id)),
-        ]
-
-  const handleLoadMore = () => {
-    setAllChanges(changes)
-    setOffset(offset + LIMIT)
-  }
+  const list = pages.shown(data?.changes, data?.total)
 
   if (isLoading && offset === 0) {
     return (
@@ -99,11 +84,14 @@ function WikiChangesRoute() {
       />
       <Main>
         <ChangesList
-          changes={changes}
+          changes={list.items}
           wikiId={wikiId}
-          total={data?.total}
-          offset={offset}
-          onLoadMore={handleLoadMore}
+          total={list.total}
+          onLoadMore={list.more}
+          loading={offset > 0 && isLoading}
+          failure={offset > 0 ? error : null}
+          retry={() => void refetch()}
+          retrying={isFetching}
         />
       </Main>
     </>
