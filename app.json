@@ -16,7 +16,7 @@
 	"require": {"version": {"minimum": "2.0.19"}},
 
 	"database": {
-		"schema": 16,
+		"schema": 18,
 		"file": "wikis.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -111,6 +111,7 @@
 		"information": {"function": "event_information"},
 		"replicate": {"function": "event_replicate"},
 		"unreplicate": {"function": "event_unreplicate"},
+		"refused": {"function": "event_refused"},
 		"rename": {"function": "event_rename"},
 		"sync": {"function": "event_sync"},
 		"page/create": {"function": "event_page_create"},

@@ -33,6 +33,7 @@ import {
   AssetImage,
   AttachmentCaptionDialog,
   shellClipboardWrite,
+  shellDownload,
   naturalCompare,
   Tooltip,
   TooltipTrigger,
@@ -293,9 +294,10 @@ export function AttachmentsPage() {
     if (index !== undefined) {
       openLightbox(index)
     } else {
-      // Non-image: open in new tab
+      // Non-image: saved through the shell, which fetches it with the token
+      // in a header. Opened in a tab, the address carried the asset token.
       const address = attachmentAddress(baseURL, attachment.id)
-      if (address) window.open(address, '_blank')
+      if (address) void shellDownload(address, attachment.name) // method-ok: an attachment's address, an asset route
     }
   }
 
@@ -593,7 +595,7 @@ function AttachmentGridItem({
 
   return (
     <div className='group bg-card hover:bg-hover relative overflow-hidden rounded-lg border transition-colors'>
-      {/* Preview - clickable to open lightbox (images) or new tab (files) */}
+      {/* Preview - clickable to open lightbox (images) or save (files) */}
       <button
         type='button'
         onClick={() => onOpen(attachment)}

@@ -38,7 +38,9 @@ def notify(topic, object="", title="", body="", url="", name="", event_id=""):
 
 def database_create():
     # Wikis table - source is the upstream wiki entity ID for joined wikis, server is the remote server URL
-    mochi.db.execute("create table if not exists wikis (id text primary key, name text not null, home text not null default 'home', source text not null default '', server text not null default '', created integer not null, synced integer not null default 0)")
+    # edit: on a replica, whether the source's last sync reply accepts this
+    # person's edits (replica_editable); unused on a source.
+    mochi.db.execute("create table if not exists wikis (id text primary key, name text not null, home text not null default 'home', source text not null default '', server text not null default '', created integer not null, synced integer not null default 0, edit integer not null default 1)")
 
     # Pages table
     mochi.db.execute("create table if not exists pages (id text primary key, wiki text not null references wikis(id), page text not null, title text not null, content text not null, author text not null, created integer not null, updated integer not null, version integer not null default 1, deleted integer not null default 0)")
@@ -186,6 +188,22 @@ def database_upgrade(version):
     if version == 16:
         mochi.db.execute("drop table if exists copies")
         mochi.db.execute("drop table if exists publications")
+    # Schema 17: a replica keeps the source's edit permission (wikis.edit), and
+    # an access level is a ceiling: every level stored as a single allow is
+    # written again with a deny above it, and a replica loses the + edit grant
+    # its join wrote. Each replica resyncs soon after, which sets edit and the
+    # * view grant from what its source answers.
+    if version == 17:
+        if not any([c["name"] == "edit" for c in mochi.db.table("wikis")]):
+            mochi.db.execute("alter table wikis add column edit integer not null default 1")
+        access_rewrite()
+        for row in mochi.db.rows("select id from wikis where source!=''") or []:
+            resync_defer(row["id"], 60)
+    # Schema 18: a group's "No access" is one "*" deny, which core takes as a
+    # veto over every group's grant on the wiki (access_ceiling): a group given
+    # none before, a deny of each level, is written so again.
+    if version == 18:
+        access_veto()
 
 # Has this outbound operation run within `seconds`? Records the attempt when
 # not. Core rate-limits inbound P2P and outbound HTTP but not outbound
@@ -222,6 +240,125 @@ def get_wiki(a):
 # never grantable here (owner only).
 ACCESS_LEVELS = ["view", "edit"]
 
+# access_ceiling sets a subject's level on a resource as a ceiling: an allow
+# for every operation the level includes and a deny for every one above it, so
+# "none" denies both. A single allow view left edit to broader rules - the
+# + edit grant of a public wiki, a group - and "View only" kept editing.
+# action_access_set and the step that rewrites levels stored before this share
+# it. A group's "none" is a single "*" deny instead: core takes a group's "*"
+# deny as a veto over every group's grant on the resource, where its denies of
+# both levels lost to another of the member's groups allowing one.
+def access_ceiling(subject, resource, level, granter):
+    if subject.startswith("@") and level == "none":
+        # In one write where core offers it, so a failure part way cannot
+        # leave the group with some of its rules or none.
+        if hasattr(mochi.access, "replace"):
+            mochi.access.replace(subject, resource, {"*": False}, granter)
+            return
+        for op in ACCESS_LEVELS + ["*"]:
+            mochi.access.revoke(subject, resource, op)
+        mochi.access.deny(subject, resource, "*", granter)
+        return
+    for op in ACCESS_LEVELS + ["*"]:
+        mochi.access.revoke(subject, resource, op)
+    top = ACCESS_LEVELS.index(level) if level in ACCESS_LEVELS else -1
+    for i in range(len(ACCESS_LEVELS)):
+        if i <= top:
+            mochi.access.allow(subject, resource, ACCESS_LEVELS[i], granter)
+        else:
+            mochi.access.deny(subject, resource, ACCESS_LEVELS[i], granter)
+
+# access_fold turns a resource's rules into one row per subject, the row the
+# access list shows: the subject's widest allow (* above manage above the
+# levels, highest level first), or "none" with grant 0 when it holds no allow,
+# a group's single "*" deny among them. A ceiling is several rows, and the
+# clients show the first row they get for a subject.
+def access_fold(rules):
+    ranks = {"*": 100, "manage": 50}
+    for i in range(len(ACCESS_LEVELS)):
+        ranks[ACCESS_LEVELS[i]] = i
+    chosen = {}
+    order = []
+    for rule in rules or []:
+        subject = rule.get("subject", "")
+        if subject not in chosen:
+            chosen[subject] = rule
+            order.append(subject)
+            continue
+        best = chosen[subject]
+        if not rule.get("grant"):
+            continue
+        if not best.get("grant") or ranks.get(rule.get("operation"), -1) > ranks.get(best.get("operation"), -1):
+            chosen[subject] = rule
+    folded = []
+    for subject in order:
+        rule = chosen[subject]
+        if not rule.get("grant"):
+            rule = dict(rule)
+            rule["operation"] = "none"
+            rule["grant"] = 0
+        folded.append(rule)
+    return folded
+
+# access_veto gives each group holding no allow on a wiki this user owns the
+# single "*" deny a group's "none" is (access_ceiling), for the none stored
+# before as a deny of each level.
+def access_veto():
+    for row in mochi.db.rows("select id from wikis") or []:
+        if len(mochi.entity.get(row["id"])) == 0:
+            continue
+        resource = "wiki/" + row["id"]
+        groups = {}
+        for rule in mochi.access.list.resource(resource) or []:
+            subject = rule.get("subject", "")
+            if subject.startswith("@"):
+                groups.setdefault(subject, []).append(rule)
+        for subject, rules in groups.items():
+            if any([rule.get("grant") for rule in rules]):
+                continue
+            if len(rules) == 1 and rules[0].get("operation") == "*":
+                continue
+            access_ceiling(subject, resource, "none", rules[0].get("granter", ""))
+
+# access_rewrite re-sets every subject holding an allow on a wiki this user
+# owns as a ceiling at the highest level it is allowed, for the levels stored
+# as a single allow before levels were ceilings. A subject holding a * row (the
+# owner) keeps its rules, and so does one holding only denies (already "none").
+# On a replica the + edit grant its join wrote goes first: the source accepts
+# no edit on its strength, and as a ceiling it would let anyone signed in here
+# view a replica the source no longer shows to everyone.
+def access_rewrite():
+    for row in mochi.db.rows("select id, source from wikis") or []:
+        if len(mochi.entity.get(row["id"])) == 0:
+            continue
+        resource = "wiki/" + row["id"]
+        rules = mochi.access.list.resource(resource) or []
+        if row["source"]:
+            for rule in rules:
+                if rule.get("subject") == "+" and rule.get("operation") == "edit" and rule.get("grant"):
+                    mochi.access.revoke("+", resource, "edit")
+            rules = mochi.access.list.resource(resource) or []
+        subjects = {}
+        order = []
+        for rule in rules:
+            subject = rule.get("subject", "")
+            if subject not in subjects:
+                subjects[subject] = []
+                order.append(subject)
+            subjects[subject].append(rule)
+        for subject in order:
+            rules = subjects[subject]
+            if any([rule.get("operation") == "*" for rule in rules]):
+                continue
+            top = None
+            for rule in rules:
+                if rule.get("grant") and rule.get("operation") in ACCESS_LEVELS:
+                    if top == None or ACCESS_LEVELS.index(rule["operation"]) > ACCESS_LEVELS.index(top["operation"]):
+                        top = rule
+            if top == None:
+                continue
+            access_ceiling(subject, resource, top["operation"], top.get("granter", ""))
+
 # Ceiling on replicas per wiki. Generous enough that no real subscriber base
 # reaches it, low enough that the row count cannot be driven to the database's
 # page cap by an attacker minting sender entities.
@@ -237,6 +374,12 @@ def check_access(a, wiki_id, operation):
     user = None
     if a.user and a.user.identity:
         user = a.user.identity.id
+
+    # A write on a replica goes to its source, which decides: without the
+    # source's edit permission no local rule, the replica owner's * included,
+    # lets it start.
+    if operation in ("edit", "delete") and not replica_editable(wiki_id):
+        return False
 
     # Owner has full access. Gate on a real authenticated user: mochi.entity.get
     # keys on the thread-local effective user, which for an anonymous request to a
@@ -311,22 +454,51 @@ def validate_event_sender(wikirow, wiki, sender):
 
 # Authorise a replica-originated mutation. validate_event_sender proves only
 # that the sender is a registered replica; on the source it must also hold
-# `operation` access. Source -> replica is always allowed.
-def replica_can(wikirow, wiki, sender, operation):
+# `operation` access. Source -> replica is always allowed. Given the event, a
+# refusal is answered (replica_refuse), so the replica does not keep a change
+# the source never took.
+def replica_can(wikirow, wiki, sender, operation, e=None):
     # access-ok: source -> replica propagation; validate_event_sender already
     # proved sender == our recorded source.
     if wikirow.get("source"):
         return True
+    allowed = replica_permits(wiki, sender, operation)
+    if not allowed and e != None:
+        replica_refuse(e, wiki, sender, operation)
+    return allowed
+
+# replica_refuse tells a registered replica that the source refused its event,
+# with the event's name and the ids it named, so the replica discards the
+# change it applied locally and resyncs (event_refused). Without an answer the
+# replica kept text nobody else has: its version ran ahead of the source's, so
+# later resyncs skipped the page. One answer per refused event, to a sender
+# validate_event_sender has already found among the replicas.
+def replica_refuse(e, wiki, sender, operation):
+    content = {"event": e.header("event"), "operation": operation}
+    for field in ["id", "page", "tag", "source"]:
+        value = e.content(field)
+        if type(value) == "string" and value and len(value) <= SYNC_KEY:
+            content[field] = value
+    mochi.message.send({"from": wiki, "to": sender, "service": "wikis", "event": "refused"}, content)
+
+# replica_permits is replica_can's question on a source: may this registered
+# replica do `operation`.
+def replica_permits(wiki, sender, operation):
     # The replica entity is an address, never the subject of an access rule:
     # grants go to person identities and to the * / + wildcards. Check the
     # identity the replica proved when it registered, exactly as broadcast_event
     # and event_author already do - checking the entity refused every
     # replica-originated edit to a private wiki, silently, after the replica had
-    # applied it locally. A row predating that binding falls back to the entity,
-    # which only a public wiki's wildcard satisfies.
+    # applied it locally. A replica with no proved identity is nobody: it may
+    # take what anyone may (a public wiki's fan-out), never write - asked as
+    # its entity, the + edit grant counted it as someone signed in, and a
+    # person the owner had denied edited on through a fresh unsigned entity.
     row = mochi.db.row("select identity from replicas where wiki=? and id=?", wiki, sender)
-    subject = row["identity"] if row and row["identity"] else sender
-    return check_event_access(subject, wiki, operation)
+    if row and row["identity"]:
+        return check_event_access(row["identity"], wiki, operation)
+    if operation != "view":
+        return False
+    return mochi.access.check(None, "wiki/" + wiki, "view")
 
 # error_message_timeout: core calls this when a fan-out to a replica aged out
 # undelivered. Remove them only when the directory shows no host left
@@ -492,11 +664,41 @@ def broadcast_event(wiki, event, data, exclude=None):
 # replica_allowed reports whether a replica may receive the wiki's fan-out. The
 # replica entity is an address, never the subject of an access rule: grants go
 # to person identities and to the * / + wildcards. Check the identity the
-# replica proved when it registered; a row predating that binding falls back to
-# the entity, which only a public wiki's wildcard can satisfy - which is exactly
-# how private wikis lost their fan-out.
+# replica proved when it registered; one with none is asked about as nobody
+# (None), so only a wiki anyone may view reaches it - asked as its entity, a
+# + grant counted it as someone signed in.
 def replica_allowed(replica, resource):
-    return mochi.access.check(replica["identity"] or replica["id"], resource, "view")
+    return mochi.access.check(replica["identity"] or None, resource, "view")
+
+# sync_public mirrors onto a replica whether its source lets anyone read: the
+# * view grant as a ceiling when it does, no * rule at all when it does not or
+# does not say (a source predating the field). Written only when it differs,
+# since every part of every sync carries it.
+def sync_public(wiki, public):
+    resource = "wiki/" + wiki
+    held = {}
+    for rule in mochi.access.list.resource(resource) or []:
+        if rule.get("subject") == "*":
+            held[rule.get("operation")] = 1 if rule.get("grant") else 0
+    if public:
+        if held == {"view": 1, "edit": 0}:
+            return
+        info = mochi.entity.info(wiki)
+        access_ceiling("*", resource, "view", info.get("creator", "") if info else "")
+    elif held:
+        for op in ACCESS_LEVELS + ["*"]:
+            mochi.access.revoke("*", resource, op)
+
+# replica_editable reports whether a wiki's writes may go ahead as far as its
+# source is concerned: always on a source, and on a replica only while the
+# source's last sync reply said it accepts this person's edits. Without it a
+# view-only reader's edits succeeded here, went upstream, were refused without
+# an answer, and left the replica holding text nobody else has.
+def replica_editable(wiki_id):
+    row = mochi.db.row("select source, edit from wikis where id=?", wiki_id)
+    if not row or not row["source"]:
+        return True
+    return row["edit"] == 1
 
 # replicas_revalidate revokes the broadcast replay record of every replica that
 # no longer passes the view check. broadcast_event leaves such a replica out of
@@ -1033,15 +1235,12 @@ def action_join(a):
 
     # Set up access rules, and below them the registration, before the pull:
     # a join whose pull stops short still leaves a replica its creator holds
-    # and the source updates, never an orphan. The wildcard grants only apply
-    # when the SOURCE wiki is public - a private wiki's local replica must not
-    # become world-viewable on the subscriber's server just because it was
-    # joined by link.
+    # and the source updates, never an orphan. Whether anyone may read the
+    # replica is the source's answer, which each part's import mirrors
+    # (sync_public), not the entity's privacy. No + edit: an edit made here
+    # goes to the source, which accepts it on the person's own access alone.
     creator = a.user.identity.id
     resource = "wiki/" + entity
-    if dump.get("privacy", "public") == "public":
-        mochi.access.allow("*", resource, "view", creator)
-        mochi.access.allow("+", resource, "edit", creator)
     mochi.access.allow(creator, resource, "*", creator)
 
     # Register as a replica with the source wiki to receive updates. A private
@@ -1342,10 +1541,13 @@ def action_info_entity(a):
         # access-ok: inside the "if a.user" branch - an anonymous caller
         # takes the else branch below, which reports owner false.
         owner = True if mochi.entity.get(wiki["id"]) else False
+        # On a replica the source's edit permission bounds manage too, so the
+        # client hides the controls whose writes the source would refuse.
+        editable = replica_editable(wiki["id"])
         permissions = {
             "view": can_manage or check_access(a, wiki["id"], "view"),
-            "edit": can_manage or check_access(a, wiki["id"], "edit"),
-            "delete": can_manage or check_access(a, wiki["id"], "delete"),
+            "edit": editable and (can_manage or check_access(a, wiki["id"], "edit")),
+            "delete": editable and (can_manage or check_access(a, wiki["id"], "delete")),
             "manage": can_manage,
             "owner": owner,
         }
@@ -2576,20 +2778,12 @@ def action_replica_remove(a):
         a.error.label(400, "errors.replica_id_is_required")
         return
 
-    # Revoke on the identity the replica proved, not on the replica entity: per
-    # the schema comment the entity is never the subject of a rule, so revoking
-    # it removed nothing. The identity is what broadcast_event checks before
-    # fanning out and what event_replicate now checks before re-registering, so
-    # revoking it is what actually ends the subscription.
-    row = mochi.db.row("select identity from replicas where wiki=? and id=?", wiki["id"], replica_id)
-    subject = row["identity"] if row and row["identity"] else replica_id
-
+    # Removing a replica removes the replica: its row and its broadcast replay
+    # record. The access rules naming the person stay as the access actions
+    # wrote them - revoking them deleted a "none" too, so removing a blocked
+    # reader's replica unblocked them.
     mochi.db.execute("delete from replicas where wiki=? and id=?", wiki["id"], replica_id)
     mochi.broadcast.subscriber.remove(wiki["id"], replica_id)
-
-    resource = "wiki/" + wiki["id"]
-    for op in ACCESS_LEVELS + ["*"]:
-        mochi.access.revoke(subject, resource, op)
 
     return {"data": {"ok": True}}
 
@@ -2664,7 +2858,7 @@ def action_access_list(a):
             owner = {"id": a.user.identity.id, "name": a.user.identity.name}
 
     resource = "wiki/" + wiki["id"]
-    rules = mochi.access.list.resource(resource)
+    rules = access_fold(mochi.access.list.resource(resource))
 
     # Resolve names for rules and mark owner
     filtered_rules = []
@@ -2735,18 +2929,10 @@ def action_access_set(a):
     resource = "wiki/" + wiki["id"]
     granter = a.user.identity.id
 
-    # First, revoke all existing rules for this subject (including wildcard)
-    for op in ACCESS_LEVELS + ["*"]:
-        mochi.access.revoke(subject, resource, op)
-
-    # Then set the new level
-    if level == "none":
-        # Store deny rules for all levels to block access
-        for op in ACCESS_LEVELS:
-            mochi.access.deny(subject, resource, op, granter)
-    else:
-        # Store a single allow rule for the level
-        mochi.access.allow(subject, resource, level, granter)
+    # The level as a ceiling: view allows view and denies edit, edit allows
+    # both, none denies both. A specific rule then overrides a broader one
+    # either way, which is what the three labels promise.
+    access_ceiling(subject, resource, level, granter)
 
     # A level of "none", or replacing a broader rule, narrows access.
     replicas_revalidate(wiki["id"])
@@ -2884,7 +3070,7 @@ def event_page_create(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -3003,7 +3189,7 @@ def event_page_update(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -3130,7 +3316,7 @@ def event_page_delete(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -3204,7 +3390,7 @@ def event_redirect_set(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     source = content_text(e, "source")
@@ -3289,7 +3475,7 @@ def event_redirect_delete(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     source = content_text(e, "source")
@@ -3341,7 +3527,7 @@ def event_tag_add(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     if not pagerow:
@@ -3389,7 +3575,7 @@ def event_tag_remove(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     mochi.db.execute("delete from tags where page=? and tag=?", page, tag)
@@ -3416,7 +3602,7 @@ def event_setting_set(e):
     if not validate_event_sender(wikirow, wiki, sender):
         return
     # Settings (e.g. home) are owner-level, matching action_settings_set.
-    if not replica_can(wikirow, wiki, sender, "manage"):
+    if not replica_can(wikirow, wiki, sender, "manage", e):
         return
 
     name = e.content("name")
@@ -3569,7 +3755,9 @@ def event_replicate(e):
             identity=case when excluded.identity='' then replicas.identity else excluded.identity end""",
         wiki, replica, name, identity, now)
 
-# Handle unreplication notification - remove replica and revoke access
+# Handle unreplication notification - remove the replica. Unsubscribing is the
+# replica's to ask for; the access rules are the owner's alone, and revoking
+# the sender's let a blocked person delete their own deny rows with one event.
 def event_unreplicate(e):
     wiki = e.header("to")
     if not wiki:
@@ -3580,14 +3768,66 @@ def event_unreplicate(e):
     if not replica:
         return
 
+    # Only a registered replica has a registration to end.
+    if not mochi.db.exists("select 1 from replicas where wiki=? and id=?", wiki, replica):
+        return
+
     # Remove from replicas table, and from the broadcast replay record
     mochi.db.execute("delete from replicas where wiki=? and id=?", wiki, replica)
     mochi.broadcast.subscriber.remove(wiki, replica)
 
-    # Revoke all access permissions
-    resource = "wiki/" + wiki
-    for op in ACCESS_LEVELS + ["*"]:
-        mochi.access.revoke(replica, resource, op)
+# Handle refused - the source refused an event this replica sent
+# (replica_refuse). The change is already applied here, so discard the local
+# copy of what it touched and resync: the import restores what the source
+# holds, and a page, tag, redirect or comment it never took goes. A page goes
+# whole, since the import keeps any local version at or above the source's.
+def event_refused(e):
+    wiki = e.header("to")
+    if not wiki:
+        return
+    wikirow = mochi.db.row("select * from wikis where id=?", wiki)
+    if not wikirow or not wikirow["source"]:
+        return
+    if not validate_event_sender(wikirow, wiki, e.header("from")):
+        return
+
+    event = e.content("event")
+    if event in ("page/create", "page/update", "page/delete"):
+        id = e.content("id")
+        if type(id) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", id, wiki):
+            mochi.db.execute("delete from tags where page=?", id)
+            mochi.db.execute("delete from revisions where page=?", id)
+            mochi.db.execute("delete from pages where id=? and wiki=?", id, wiki)
+    elif event == "tag/add":
+        page = e.content("page")
+        tag = e.content("tag")
+        if type(page) == "string" and type(tag) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", page, wiki):
+            mochi.db.execute("delete from tags where page=? and tag=?", page, tag)
+    elif event == "redirect/set":
+        source = e.content("source")
+        if type(source) == "string":
+            mochi.db.execute("delete from redirects where wiki=? and source=?", wiki, source)
+    elif event == "comment/create":
+        id = e.content("id")
+        if type(id) == "string" and mochi.db.exists("select 1 from comments where id=? and wiki=?", id, wiki):
+            delete_comment_tree(id, wiki)
+    elif event in ("attachment/create", "attachment/update"):
+        # An upload the source never took goes; an annotation it refused goes
+        # with its row, which the resync files again as the source holds it -
+        # the import annotates only rows whose provenance is the source, so a
+        # row this replica uploaded would keep the refused caption. A refused
+        # delete needs nothing here: the resync files the row again.
+        id = e.content("id")
+        row = attachment_row(id) if type(id) == "string" else None
+        if row and (row["object"] == wiki or (row["kind"] == "comment" and mochi.db.exists("select 1 from comments where id=? and wiki=?", row["object"], wiki))):
+            attachment_delete(id)
+
+    # A refused edit means the source no longer takes this person's edits:
+    # the controls hide now rather than at the resync, which sets it again.
+    if e.content("operation") == "edit":
+        mochi.db.execute("update wikis set edit=0 where id=?", wiki)
+    request_resync(wiki)
+    notify_websocket(wiki)
 
 # INITIAL SYNC
 
@@ -3811,16 +4051,21 @@ def event_sync(e):
         e.write({"error": "errors.access_denied", "code": 403})
         return
 
-    # Determine requester's permissions
+    # Determine requester's permissions, and whether anyone may read: what the
+    # rules grant, never the entity's privacy, which only decides the
+    # directory listing and stays "public" when an owner restricts the wiki
+    # later. The replica mirrors both on every sync. privacy follows public
+    # for a replica that still reads it at its join.
     can_edit = check_event_access(requester, wiki, "edit")
+    public = mochi.access.check(None, "wiki/" + wiki, "view")
     wikirow = mochi.db.row("select name, home from wikis where id=?", wiki)
-    source_entity = mochi.entity.info(wiki)
     reply = {
         "status": "200",
         "source": wiki,  # Source wiki entity ID for attachment fetching
         "name": wikirow["name"] if wikirow else "",
         "home": wikirow["home"] if wikirow else "home",
-        "privacy": source_entity.get("privacy", "public") if source_entity else "public",
+        "public": public,
+        "privacy": "public" if public else "private",
         "permissions": {"view": True, "edit": can_edit},
     }
 
@@ -3908,7 +4153,7 @@ def event_attachment_create(e):
     if not validate_event_sender(wikirow, wiki, sender):
         mochi.log.debug("attachment/create: sender %s not valid", sender)
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         mochi.log.debug("attachment/create: sender %s lacks edit access", sender)
         return
 
@@ -4020,7 +4265,7 @@ def event_attachment_delete(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     attachment_id = e.content("id")
@@ -4064,7 +4309,7 @@ def event_attachment_update(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     attachment_id = e.content("id")
@@ -4112,7 +4357,7 @@ def event_attachment_add(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     attachments = e.content("attachments") or []
@@ -4135,7 +4380,7 @@ def event_attachment_remove(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     attachment_id = e.content("id")
@@ -4439,7 +4684,18 @@ def import_sync_dump(wiki, dump, notify=True):
     if home:
         handle.execute("update wikis set home=? where id=?", home, wiki)
 
+    # Whether the source accepts this person's edits, from every reply: the
+    # write actions here require it as well as the local rules. A reply
+    # without it is a refusal.
+    if wikirow_local.get("source"):
+        permissions = dump.get("permissions")
+        editable = 1 if type(permissions) == "dict" and permissions.get("edit") == True else 0
+        handle.execute("update wikis set edit=? where id=?", editable, wiki)
+
     handle.commit()
+
+    if wikirow_local.get("source"):
+        sync_public(wiki, dump.get("public") == True)
 
     # Attachment metadata lives in app.db, on a different connection, so it is
     # not covered by the transaction above - store it only once those rows are
@@ -4938,7 +5194,7 @@ def event_comment_create(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -5067,7 +5323,7 @@ def event_comment_edit(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -5110,7 +5366,7 @@ def event_comment_edit(e):
     # A replica may only edit a comment it submitted: replica_can proves general
     # edit access, which on a public wiki is everyone. Locally-authored comments
     # (origin='') are never remotely editable.
-    if local["origin"] != sender and not replica_can(wikirow, wiki, sender, "manage"):
+    if local["origin"] != sender and not replica_can(wikirow, wiki, sender, "manage", e):
         return
     if local["edited"] >= edited:
         return
@@ -5143,7 +5399,7 @@ def event_comment_delete(e):
     sender = e.header("from")
     if not validate_event_sender(wikirow, wiki, sender):
         return
-    if not replica_can(wikirow, wiki, sender, "edit"):
+    if not replica_can(wikirow, wiki, sender, "edit", e):
         return
 
     id = e.content("id")
@@ -5158,7 +5414,7 @@ def event_comment_delete(e):
     # submitted. delete_comment_tree is a HARD delete of the subtree and its
     # attachments, so without this any edit-capable sender could destroy another
     # user's comment thread irrecoverably.
-    if comment.get("origin", "") != sender and not replica_can(wikirow, wiki, sender, "manage"):
+    if comment.get("origin", "") != sender and not replica_can(wikirow, wiki, sender, "manage", e):
         return
 
     delete_comment_tree(id, wiki)
