@@ -49,11 +49,6 @@ msgstr "(dig)"
 msgid "[not set]"
 msgstr "[ikke angivet]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kopi} other {# kopier}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "Tillad alle at søge efter wiki"
 msgid "Allow sort by"
 msgstr "Tillad sortering efter"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Udgiv også til"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Der opstod en fejl"
@@ -643,6 +634,7 @@ msgstr "Binær fil vises ikke"
 msgid "Block {name}"
 msgstr "Bloker {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "Blokeret af"
 msgid "Blocked navigation to untrusted link"
 msgstr "Blokerede navigation til upålideligt link"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blokerer"
@@ -759,6 +752,10 @@ msgstr "Ændret"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} ændret"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klasse ændret"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "Kopieret"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Kopieret til udklipsholder"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Kopier udgivet der: {0}. De forbliver, medmindre du sletter dem."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "Kopier"
 msgid "Copy embed link"
 msgstr "Kopier indlejringslink"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Kunne ikke slette kopierne"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Kopier link"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Kunne ikke indlæse dette dokument. Prøv igen senere."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Kunne ikke gemme kontiene"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "Slet kolonne"
 msgid "Delete comment"
 msgstr "Slet kommentar"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Slet kopier"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Slet felt"
@@ -1243,11 +1228,6 @@ msgstr "Slet omdirigering {0}"
 msgid "Delete redirect?"
 msgstr "Slet omdirigering?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Slet kopierne på {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Slet visning"
@@ -1265,11 +1245,6 @@ msgstr "Slet din konto på den gamle server"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Slettet"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} kopier slettet"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "Download mislykkedes"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Træk og slip filer her, eller klik på «Upload filer» for at komme i gang."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplikerer"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Kunne ikke tilføje tag"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Kunne ikke kopiere"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Kunne ikke oprette link"
 
@@ -1934,10 +1910,6 @@ msgstr "Elementdetaljer"
 msgid "Just now"
 msgstr "Lige nu"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Behold"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Tastaturgenveje"
@@ -1963,16 +1935,11 @@ msgstr "Kun bogstaver, tal, mellemrum, bindestreger og skråstreger"
 msgid "Light"
 msgstr "Lys"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Link"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "Link til {headingText}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Links"
@@ -2102,10 +2069,6 @@ msgstr "Flere muligheder"
 msgid "Moved"
 msgstr "Flyttet"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} flyttet"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "Næste måned"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Næste år"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Nej"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "Prøv igen."
 msgid "Please wait a moment and try again."
 msgstr "Vent et øjeblik, og prøv igen."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Slå op i et feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Indlæg"
@@ -2608,16 +2579,6 @@ msgstr "Prompt gemt"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Egenskaber"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Udgiv til"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Udgiv til {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "Omdirigeringer"
 msgid "Reduce interest"
 msgstr "Reducér interesse"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Relaterer"
@@ -3103,6 +3065,10 @@ msgstr "Send igen"
 msgid "Send email"
 msgstr "Send e-mail"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Send i en chat"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "Indstillinger gemt"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Del"
 
@@ -3509,6 +3476,10 @@ msgstr "For mange anmodninger"
 msgid "Top"
 msgstr "Top"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Topniveau"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Rejser"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "USA"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki slettet"
 msgid "Wiki ID is required"
 msgstr "Wiki-ID er påkrævet"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Wiki-link"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "Wiki-navn er påkrævet"
@@ -3872,6 +3844,10 @@ msgstr "Skriv dit indhold her ved hjælp af Markdown"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "År"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Ja"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

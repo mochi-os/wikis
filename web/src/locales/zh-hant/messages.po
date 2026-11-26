@@ -49,11 +49,6 @@ msgstr "(你)"
 msgid "[not set]"
 msgstr "[未設定]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# 個副本} other {# 個副本}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "允許任何人搜尋維基"
 msgid "Allow sort by"
 msgstr "允許排序依據"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "同時發布到"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "發生錯誤"
@@ -643,6 +634,7 @@ msgstr "未顯示二進位檔案"
 msgid "Block {name}"
 msgstr "封鎖{name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "被以下阻擋"
 msgid "Blocked navigation to untrusted link"
 msgstr "已封鎖前往不受信任連結的導航"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "阻擋"
@@ -759,6 +752,10 @@ msgstr "已變更"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "已變更{field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "已變更類別"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "已複製"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "已複製到剪貼簿"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "在該處發布的副本：{0} 份。除非你刪除，否則它們會保留。"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "複製"
 msgid "Copy embed link"
 msgstr "複製嵌入連結"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "無法刪除副本"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "複製連結"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "無法載入此文件,請稍後再試。"
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "無法儲存帳號"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "刪除欄位"
 msgid "Delete comment"
 msgstr "刪除留言"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "刪除副本"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "刪除欄位"
@@ -1243,11 +1228,6 @@ msgstr "刪除重新導向 {0}"
 msgid "Delete redirect?"
 msgstr "刪除重新導向?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "要刪除 {0} 上的副本嗎？"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "刪除檢視"
@@ -1265,11 +1245,6 @@ msgstr "刪除您在舊伺服器上的帳號"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "已刪除"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "已刪除 {0} 個副本"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "下載失敗"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "將檔案拖曳到這裡,或點擊「上傳檔案」開始。"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "重複"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "新增標籤失敗"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "複製失敗"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "建立連結失敗"
 
@@ -1934,10 +1910,6 @@ msgstr "項目詳情"
 msgid "Just now"
 msgstr "剛剛"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "保留"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "鍵盤快速鍵"
@@ -1963,16 +1935,11 @@ msgstr "僅限字母、數字、空格、連字號和斜線"
 msgid "Light"
 msgstr "淺色"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "連結"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "連結到 {headingText}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "連結"
@@ -2102,10 +2069,6 @@ msgstr "更多選項"
 msgid "Moved"
 msgstr "已移動"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "已移動{field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "下個月"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "下一年"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "否"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "請再試一次。"
 msgid "Please wait a moment and try again."
 msgstr "請稍候片刻，然後再試一次。"
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "發布到資訊流"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "貼文"
@@ -2608,16 +2579,6 @@ msgstr "已儲存提示"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "屬性"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "發布到"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "發布到 {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "重新導向"
 msgid "Reduce interest"
 msgstr "降低興趣"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "關聯"
@@ -3103,6 +3065,10 @@ msgstr "重新傳送"
 msgid "Send email"
 msgstr "傳送郵件"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "傳送到聊天"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "設定已儲存"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "分享"
 
@@ -3509,6 +3476,10 @@ msgstr "要求次數過多"
 msgid "Top"
 msgstr "最佳"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "頂層"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "行進中"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "美國"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki 已刪除"
 msgid "Wiki ID is required"
 msgstr "Wiki ID 為必填"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Wiki 連結"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "需要填寫 wiki 名稱"
@@ -3872,6 +3844,10 @@ msgstr "在此使用 Markdown 撰寫您的內容"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "年"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "是"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

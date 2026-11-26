@@ -49,11 +49,6 @@ msgstr "(നിങ്ങൾ)"
 msgid "[not set]"
 msgstr "[സജ്ജമാക്കിയിട്ടില്ല]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# പകർപ്പ്} other {# പകർപ്പുകൾ}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "ആർക്കും വിക്കി തിരയാൻ അനുവ
 msgid "Allow sort by"
 msgstr "സോർട്ട് ചെയ്യാൻ അനുവദിക്കുക"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "ഇവിടെയും പ്രസിദ്ധീകരിക്കുക"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "ഒരു പിശക് സംഭവിച്ചു"
@@ -643,6 +634,7 @@ msgstr "ബൈനറി ഫയൽ കാണിച്ചിട്ടില്ല"
 msgid "Block {name}"
 msgstr "{name} ബ്ലോക്ക് ചെയ്യുക"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "തടഞ്ഞത്"
 msgid "Blocked navigation to untrusted link"
 msgstr "വിശ്വസനീയമല്ലാത്ത ലിങ്കിലേക്കുള്ള നാവിഗേഷൻ തടഞ്ഞു"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "തടയുന്നു"
@@ -759,6 +752,10 @@ msgstr "മാറ്റി"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} മാറ്റി"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "ക്ലാസ് മാറ്റി"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "പകർത്തി"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "അവിടെ പ്രസിദ്ധീകരിച്ച പകർപ്പുകൾ: {0}. നിങ്ങൾ ഇല്ലാതാക്കിയില്ലെങ്കിൽ അവ നിലനിൽക്കും."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "പകർത്തുക"
 msgid "Copy embed link"
 msgstr "എംബെഡ് ലിങ്ക് പകർത്തുക"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "പകർപ്പുകൾ ഇല്ലാതാക്കാൻ കഴിഞ്ഞില്ല"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "ലിങ്ക് പകർത്തുക"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ഈ ഡോക്യുമെന്റ് ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "അക്കൗണ്ടുകൾ സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "കോളം ഇല്ലാതാക്കുക"
 msgid "Delete comment"
 msgstr "അഭിപ്രായം ഇല്ലാതാക്കുക"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "പകർപ്പുകൾ ഇല്ലാതാക്കുക"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "ഫീൽഡ് ഇല്ലാതാക്കുക"
@@ -1243,11 +1228,6 @@ msgstr "റീഡയറക്ട് {0} ഇല്ലാതാക്കുക"
 msgid "Delete redirect?"
 msgstr "റീഡയറക്ട് ഇല്ലാതാക്കണോ?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0}-ലെ പകർപ്പുകൾ ഇല്ലാതാക്കണോ?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "കാഴ്ച ഇല്ലാതാക്കുക"
@@ -1265,11 +1245,6 @@ msgstr "പഴയ സെർവറിൽ നിങ്ങളുടെ അക്ക
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "ഇല്ലാതാക്കി"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} പകർപ്പുകൾ ഇല്ലാതാക്കി"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "ഡൗൺലോഡ് പരാജയപ്പെട്ടു"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "ഇവിടെ ഫയലുകൾ വലിച്ചിടുക, അല്ലെങ്കിൽ ആരംഭിക്കാൻ «ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യുക» ക്ലിക്ക് ചെയ്യുക."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "ഡ്യൂപ്ലിക്കേറ്റ്"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "ടാഗ് ചേർക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "പകർത്തുന്നതിൽ പരാജയപ്പെട്ടു"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ലിങ്ക് സൃഷ്ടിക്കുന്നതിൽ പരാജയപ്പെട്ടു"
 
@@ -1934,10 +1910,6 @@ msgstr "ഇനം വിശദാംശങ്ങൾ"
 msgid "Just now"
 msgstr "ഇപ്പോൾ"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "നിലനിർത്തുക"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "കീബോർഡ് കുറുക്കുവഴികൾ"
@@ -1963,16 +1935,11 @@ msgstr "അക്ഷരങ്ങൾ, അക്കങ്ങൾ, സ്പേസ�
 msgid "Light"
 msgstr "ലൈറ്റ്"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "ലിങ്ക്"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "{headingText} ലേക്കുള്ള ലിങ്ക്"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "ലിങ്കുകൾ"
@@ -2102,10 +2069,6 @@ msgstr "കൂടുതൽ ഓപ്ഷനുകൾ"
 msgid "Moved"
 msgstr "നീക്കി"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} നീക്കി"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "അടുത്ത മാസം"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "അടുത്ത വർഷം"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "ഇല്ല"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "ദയവായി വീണ്ടും ശ്രമിക്കുക.
 msgid "Please wait a moment and try again."
 msgstr "അൽപ്പനേരം കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "ഫീഡിലേക്ക് പോസ്റ്റ് ചെയ്യുക"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "പോസ്റ്റുകൾ"
@@ -2608,16 +2579,6 @@ msgstr "പ്രോംപ്റ്റ് സേവ് ചെയ്തു"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "സവിശേഷതകൾ"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "പ്രസിദ്ധീകരിക്കേണ്ട ഇടം"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "{0}-ലേക്ക് പ്രസിദ്ധീകരിക്കുക"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "റീഡയറക്ടുകൾ"
 msgid "Reduce interest"
 msgstr "താൽപ്പര്യം കുറയ്ക്കുക"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "ബന്ധപ്പെട്ടത്"
@@ -3103,6 +3065,10 @@ msgstr "വീണ്ടും അയയ്ക്കുക"
 msgid "Send email"
 msgstr "ഇമെയിൽ അയയ്ക്കുക"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ചാറ്റിൽ അയയ്ക്കുക"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "ക്രമീകരണങ്ങൾ സേവ് ചെയ്തു"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "പങ്കിടുക"
 
@@ -3509,6 +3476,10 @@ msgstr "വളരെയധികം അഭ്യർത്ഥനകൾ"
 msgid "Top"
 msgstr "മികച്ചവ"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ഏറ്റവും മുകളിലുള്ള ലെവൽ"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "യാത്ര ചെയ്യുന്നു"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "യുണൈറ്റഡ് സ്റ്റേറ്റ്സ്"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "വിക്കി ഇല്ലാതാക്കി"
 msgid "Wiki ID is required"
 msgstr "വിക്കി ID ആവശ്യമാണ്"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "വിക്കി ലിങ്ക്"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "വിക്കി പേര് ആവശ്യമാണ്"
@@ -3872,6 +3844,10 @@ msgstr "Markdown ഉപയോഗിച്ച് നിങ്ങളുടെ ഉ�
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "വർഷം"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "അതെ"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

@@ -49,11 +49,6 @@ msgstr "(du)"
 msgid "[not set]"
 msgstr "[nicht gesetzt]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# Kopie} other {# Kopien}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "Allen erlauben, nach Wiki zu suchen"
 msgid "Allow sort by"
 msgstr "Sortierung erlauben nach"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Auch veröffentlichen auf"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Ein Fehler ist aufgetreten"
@@ -643,6 +634,7 @@ msgstr "Binärdatei wird nicht angezeigt"
 msgid "Block {name}"
 msgstr "{name} blockieren"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "Blockiert von"
 msgid "Blocked navigation to untrusted link"
 msgstr "Navigation zu nicht vertrauenswürdigem Link blockiert"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Blockiert"
@@ -759,6 +752,10 @@ msgstr "Geändert"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} geändert"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klasse geändert"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "Kopiert"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "In die Zwischenablage kopiert"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Dort veröffentlichte Kopien: {0}. Sie bleiben, bis du sie löschst."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "Kopieren"
 msgid "Copy embed link"
 msgstr "Einbettungs-Link kopieren"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Kopien konnten nicht gelöscht werden"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Link kopieren"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Dieses Dokument konnte nicht geladen werden. Bitte versuchen Sie es später erneut."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Die Konten konnten nicht gespeichert werden"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "Spalte löschen"
 msgid "Delete comment"
 msgstr "Kommentar löschen"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Kopien löschen"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Feld löschen"
@@ -1243,11 +1228,6 @@ msgstr "Weiterleitung {0} löschen"
 msgid "Delete redirect?"
 msgstr "Weiterleitung löschen?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Kopien auf {0} löschen?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Ansicht löschen"
@@ -1265,11 +1245,6 @@ msgstr "Konto auf dem alten Server löschen"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Gelöscht"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} Kopien gelöscht"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "Download fehlgeschlagen"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Dateien hierher ziehen oder „Dateien hochladen\" anklicken, um zu beginnen."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Dupliziert"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Tag konnte nicht hinzugefügt werden"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Kopieren fehlgeschlagen"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Link konnte nicht erstellt werden"
 
@@ -1934,10 +1910,6 @@ msgstr "Elementdetails"
 msgid "Just now"
 msgstr "Gerade eben"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Behalten"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
@@ -1963,16 +1935,11 @@ msgstr "Nur Buchstaben, Zahlen, Leerzeichen, Bindestriche und Schrägstriche"
 msgid "Light"
 msgstr "Hell"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Link"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "Link zu {headingText}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Verknüpfungen"
@@ -2102,10 +2069,6 @@ msgstr "Weitere Optionen"
 msgid "Moved"
 msgstr "Verschoben"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} verschoben"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "Nächster Monat"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Nächstes Jahr"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Nein"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "Bitte versuche es erneut."
 msgid "Please wait a moment and try again."
 msgstr "Bitte warten Sie einen Moment und versuchen Sie es erneut."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "In einem Feed posten"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Beiträge"
@@ -2608,16 +2579,6 @@ msgstr "Prompt gespeichert"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Eigenschaften"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Veröffentlichen auf"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Auf {0} veröffentlichen"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "Weiterleitungen"
 msgid "Reduce interest"
 msgstr "Interesse reduzieren"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Bezieht sich auf"
@@ -3103,6 +3065,10 @@ msgstr "Erneut senden"
 msgid "Send email"
 msgstr "E-Mail senden"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "In einem Chat senden"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "Einstellungen gespeichert"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Teilen"
 
@@ -3509,6 +3476,10 @@ msgstr "Zu viele Anfragen"
 msgid "Top"
 msgstr "Top"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Oberste Ebene"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Unterwegs"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "Vereinigte Staaten"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki gelöscht"
 msgid "Wiki ID is required"
 msgstr "Wiki-ID ist erforderlich"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Wiki-Link"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "Wiki-Name ist erforderlich"
@@ -3872,6 +3844,10 @@ msgstr "Schreiben Sie hier Ihren Inhalt mit Markdown"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Jahr"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Ja"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

@@ -49,11 +49,6 @@ msgstr "(int)"
 msgid "[not set]"
 msgstr "[mhux issettjat]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# kopja} two {# kopji} few {# kopji} many {# kopja} other {# kopja}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "Ippermetti lil kulħadd ifittex wiki"
 msgid "Allow sort by"
 msgstr "Ippermetti ssortjar bi"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Ippubblika wkoll fuq"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Seħħet żball"
@@ -643,6 +634,7 @@ msgstr "Il-fajl binarju mhux muri"
 msgid "Block {name}"
 msgstr "Imblokka lil {name}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "Imblokkat minn"
 msgid "Blocked navigation to untrusted link"
 msgstr "Navigazzjoni mblokkata lejn link mhux fdat"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Jimblokka"
@@ -759,6 +752,10 @@ msgstr "Inbidel"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "Inbidel {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Klassi mibdula"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "Ikkupjat"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Ikkupjat fil-clipboard"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Kopji ppubblikati hemmhekk: {0}. Jibqgħu sakemm ma tħassarhomx."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "Ikkupja"
 msgid "Copy embed link"
 msgstr "Ikkupja l-link tal-embed"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Il-kopji ma setgħux jitħassru"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Ikkupja l-link"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Ma setax itella' dan id-dokument. Jekk jogħġbok ipprova mill-ġdid iktar tard."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Il-kontijiet ma setgħux jiġu ssejvjati"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "Ħassar kolonna"
 msgid "Delete comment"
 msgstr "Ħassar kumment"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Ħassar il-kopji"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Ħassar kamp"
@@ -1243,11 +1228,6 @@ msgstr "Ħassar redirect {0}"
 msgid "Delete redirect?"
 msgstr "Tħassar redirect?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "Tħassar il-kopji fuq {0}?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Ħassar view"
@@ -1265,11 +1245,6 @@ msgstr "Ħassar il-kont tiegħek fuq is-server il-qadim"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Tħassar"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "Kopji mħassra: {0}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "It-tniżżil falla"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Iġbed u itfa' fajls hawn, jew ikklikkja \"Tella' fajls\" biex tibda."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Duplikati"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Ma rnexxiex jiżdied it-tag"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Ma rnexxiex jiġi kkupjat"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Ma rnexxiex jinħoloq il-link"
 
@@ -1934,10 +1910,6 @@ msgstr "Dettalji tal-oġġett"
 msgid "Just now"
 msgstr "Issa"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Żomm"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Shortcuts tat-tastiera"
@@ -1963,16 +1935,11 @@ msgstr "Ittri, numri, spazji, sing u sing obliku biss"
 msgid "Light"
 msgstr "Ċar"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Ħolqa"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "Link għal {headingText}"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Ħoloq"
@@ -2102,10 +2069,6 @@ msgstr "Aktar għażliet"
 msgid "Moved"
 msgstr "Ġie mċaqlaq"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "Ġie mċaqlaq {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "Ix-xahar li ġej"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Is-sena li ġejja"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Le"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "Erġa' pprova."
 msgid "Please wait a moment and try again."
 msgstr "Jekk jogħġbok stenna ftit u erġa' pprova."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Ippubblika f'feed"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Posts"
@@ -2608,16 +2579,6 @@ msgstr "Prompt issejvjat"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Proprjetajiet"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Ippubblika fuq"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Ippubblika fuq {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "Ridirezzjonijiet"
 msgid "Reduce interest"
 msgstr "Naqqas l-interess"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Relatat"
@@ -3103,6 +3065,10 @@ msgstr "Ibgħat mill-ġdid"
 msgid "Send email"
 msgstr "Ibgħat email"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Ibgħat f'chat"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "Settings issejvjati"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Aqsam"
 
@@ -3509,6 +3476,10 @@ msgstr "Wisq talbiet"
 msgid "Top"
 msgstr "L-aqwa"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Livell ta' fuq"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Qed jivvjaġġa"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "Stati Uniti"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki mħassar"
 msgid "Wiki ID is required"
 msgstr "ID tal-wiki mitlub"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Ħolqa tal-wiki"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "Isem tal-wiki mitlub"
@@ -3872,6 +3844,10 @@ msgstr "Ikteb il-kontenut tiegħek hawn billi tuża Markdown"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Sena"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Iva"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

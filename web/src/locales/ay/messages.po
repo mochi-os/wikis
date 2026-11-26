@@ -49,11 +49,6 @@ msgstr "(juma)"
 msgid "[not set]"
 msgstr "[jan uskuta]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# copia} other {# copianaka}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "Khitirus wiki thaqhañ iyawsaña"
 msgid "Allow sort by"
 msgstr "Akhamat siqichañ iyawsaña"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Ukhamaraki kawkir yatiyaña"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Mä pantjasiwi utjawayi"
@@ -643,6 +634,7 @@ msgstr "Archivo binario janiw uñacht'ayatakiti"
 msgid "Block {name}"
 msgstr "{name} jark'ama"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "Jark'iri"
 msgid "Blocked navigation to untrusted link"
 msgstr "Jan iyawsat enlacer mantañ jark'ata"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Jark'i"
@@ -759,6 +752,10 @@ msgstr "Mayjt'ayata"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} mayjt'ayata"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Clase mayjt'ayata"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "Copiatawa"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Clipboard-ru copiata"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Ukan yatiyat copianaka: {0}. Jumax jan chhaqtaykasmaxa, ukankaskaniwa."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "Copiaña"
 msgid "Copy embed link"
 msgstr "Embed enlace copiaña"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Janiw copianak chhaqtayañjamäkiti"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Enlace copiaña"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Janiw aka documento apaqañjamäkiti. Qhipat wasitat yant'am."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Janiw cuentanak imañjamäkiti"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "Columna chhaqtayaña"
 msgid "Delete comment"
 msgstr "Comentario chhaqtayaña"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Copianak chhaqtayaña"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Campo chhaqtayaña"
@@ -1243,11 +1228,6 @@ msgstr "Redirección {0} chhaqtayaña"
 msgid "Delete redirect?"
 msgstr "Redirección chhaqtayaña?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "¿{0} ukan copianak chhaqtayañati?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Vista chhaqtayaña"
@@ -1265,11 +1245,6 @@ msgstr "Nayra servidoran cuentam chhaqtayaña"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Chhaqtayata"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} copianaka chhaqtayata"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "Apaqañax pantjatawa"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Archivonak akar qatatim, jan ukax qalltañatakix \"Archivonak apkataña\" klikam."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Paypachayatanaka"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Janiw chimpu yapxatañ atkiti"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Janiw copiañ atkiti"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Janiw enlace lurañ atkiti"
 
@@ -1934,10 +1910,6 @@ msgstr "Item detallenaka"
 msgid "Just now"
 msgstr "Jichhaki"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Imaña"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Teclado atajonaka"
@@ -1963,16 +1935,11 @@ msgstr "Qillqanaka, jakhunaka, ch'usanaka, jisk'a chimpunaka ukat k'umu chimpuna
 msgid "Light"
 msgstr "Qhana"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Enlace"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "{headingText} ukar enlace"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Enlacenaka"
@@ -2102,10 +2069,6 @@ msgstr "Juk'ampi ajlliñanaka"
 msgid "Moved"
 msgstr "Astata"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} astata"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "Arkiri phaxsi"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Arkiri mara"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Janiwa"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "Wasitat yant'am."
 msgid "Please wait a moment and try again."
 msgstr "Mä juk'a suyt'am, ukat wasitat yant'am."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Mä feed ukar qillqaña"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Qillqatanaka"
@@ -2608,16 +2579,6 @@ msgstr "Prompt imatawa"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Propiedadanaka"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Kawkir yatiyaña"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "{0} ukar yatiyaña"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "Redireccionanaka"
 msgid "Reduce interest"
 msgstr "Munaña juk'achaña"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Chikt'ata"
@@ -3103,6 +3065,10 @@ msgstr "Wasitata apayaña"
 msgid "Send email"
 msgstr "Email apayaña"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Mä chat ukar apayaña"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "Wakichäwinak imata"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Compartiña"
 
@@ -3509,6 +3476,10 @@ msgstr "Walja mayiwinaka"
 msgid "Top"
 msgstr "Wali suma"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Patxa nivel"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Sarnaqaskiwa"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "Estados Unidos"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki chhaqtayata"
 msgid "Wiki ID is required"
 msgstr "Wiki ID munasiwa"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Wiki enlace"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "Wiki suti munasiwa"
@@ -3872,6 +3844,10 @@ msgstr "Contenidoma akan Markdown apnaqasa qillqam"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Mara"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Jisa"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

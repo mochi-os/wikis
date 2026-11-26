@@ -49,11 +49,6 @@ msgstr "(თქვენ)"
 msgid "[not set]"
 msgstr "[არ არის მითითებული]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# ასლი} other {# ასლი}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "ნებისმიერს wiki-ის ძიების ნებ�
 msgid "Allow sort by"
 msgstr "დახარისხების დაშვება"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "ასევე გამოქვეყნდეს"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "მოხდა შეცდომა"
@@ -643,6 +634,7 @@ msgstr "ორობითი ფაილი არ არის ნაჩვ�
 msgid "Block {name}"
 msgstr "{name}-ის დაბლოკვა"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "დაბლოკილია"
 msgid "Blocked navigation to untrusted link"
 msgstr "დაბლოკილია უსანდო ბმულზე ნავიგაცია"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "ბლოკები"
@@ -759,6 +752,10 @@ msgstr "შეიცვალა"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "შეიცვალა {field}"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "კლასი შეიცვალა"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "დაკოპირდა"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "ბუფერში დაკოპირდა"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "იქ გამოქვეყნებული ასლები: {0}. ისინი დარჩება, თუ არ წაშლით."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "კოპირება"
 msgid "Copy embed link"
 msgstr "ჩასართავი ბმულის კოპირება"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "ასლების წაშლა ვერ მოხერხდა"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "ბმულის კოპირება"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "ამ დოკუმენტის ჩატვირთვა ვერ მოხერხდა. სცადეთ მოგვიანებით."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "ანგარიშების შენახვა ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "სვეტის წაშლა"
 msgid "Delete comment"
 msgstr "კომენტარის წაშლა"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "ასლების წაშლა"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "ველის წაშლა"
@@ -1243,11 +1228,6 @@ msgstr "გადამისამართების წაშლა {0}"
 msgid "Delete redirect?"
 msgstr "გადამისამართების წაშლა?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "წაიშალოს ასლები {0}-ზე?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "ხედის წაშლა"
@@ -1265,11 +1245,6 @@ msgstr "წაშალეთ თქვენი ანგარიში ძვ
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "წაიშალა"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "წაიშალა {0} ასლი"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "ჩამოტვირთვა ვერ მოხერხდა"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "ჩავლებით მოათავსეთ ფაილები აქ, ან დააწკაპუნეთ „ფაილების ატვირთვა“ დასაწყებად."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "დუბლიკატები"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "ტეგის დამატება ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "კოპირება ვერ მოხერხდა"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ბმულის შექმნა ვერ მოხერხდა"
 
@@ -1934,10 +1910,6 @@ msgstr "ელემენტის დეტალები"
 msgid "Just now"
 msgstr "ახლახან"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "შენარჩუნება"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "კლავიატურის მალსახმობები"
@@ -1963,16 +1935,11 @@ msgstr "მხოლოდ ასოები, ციფრები, ჰარ�
 msgid "Light"
 msgstr "ღია"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "ბმული"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "ბმული {headingText}-ზე"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "ბმულები"
@@ -2102,10 +2069,6 @@ msgstr "მეტი ვარიანტი"
 msgid "Moved"
 msgstr "გადაადგილდა"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "გადაადგილდა {field}"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "შემდეგი თვე"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "შემდეგი წელი"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "არა"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "გთხოვთ, კიდევ სცადეთ."
 msgid "Please wait a moment and try again."
 msgstr "გთხოვთ, ცოტა ხნით მოიცადოთ და ხელახლა სცადოთ."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "არხში გამოქვეყნება"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "პოსტები"
@@ -2608,16 +2579,6 @@ msgstr "მოთხოვნა შენახულია"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "თვისებები"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "სად გამოქვეყნდეს"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "გამოქვეყნება {0}-ზე"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "გადამისამართებები"
 msgid "Reduce interest"
 msgstr "ინტერესის შემცირება"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "ეხება"
@@ -3103,6 +3065,10 @@ msgstr "თავიდან გაგზავნა"
 msgid "Send email"
 msgstr "ელფოსტის გაგზავნა"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "ჩატში გაგზავნა"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "პარამეტრები შენახულია"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "გაზიარება"
 
@@ -3509,6 +3476,10 @@ msgstr "ზედმეტად ბევრი მოთხოვნა"
 msgid "Top"
 msgstr "საუკეთესო"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "ზედა დონე"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "მოგზაურობა"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "შეერთებული შტატები"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "ვიკი წაიშალა"
 msgid "Wiki ID is required"
 msgstr "ვიკის ID სავალდებულოა"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "ვიკის ბმული"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "ვიკის სახელი სავალდებულოა"
@@ -3872,6 +3844,10 @@ msgstr "დაწერეთ თქვენი შიგთავსი აქ
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "წელი"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "დიახ"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."

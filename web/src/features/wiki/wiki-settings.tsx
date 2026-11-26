@@ -74,7 +74,6 @@ import {
   Plus,
   RefreshCw,
   Settings,
-  Share2,
   Shield,
   Trash2,
   Users,
@@ -94,10 +93,8 @@ import {
   useGroups,
 } from '@/hooks/use-wiki'
 import { ValueLinkChip } from '@/components/value-link-chip'
-import { PublishingSection, usePublishOffered } from './publishing-section'
 
-export type WikiSettingsTabId =
-  'settings' | 'access' | 'redirects' | 'publish' | 'replicas'
+export type WikiSettingsTabId = 'settings' | 'access' | 'redirects' | 'replicas'
 
 interface Tab {
   id: WikiSettingsTabId
@@ -118,11 +115,6 @@ function useTabs(): Tab[] {
         id: 'redirects' as const,
         label: t`Redirects`,
         icon: <CornerDownRight className='h-4 w-4' />,
-      },
-      {
-        id: 'publish' as const,
-        label: t`Publish to`,
-        icon: <Share2 className='h-4 w-4' />,
       },
       {
         id: 'access' as const,
@@ -199,28 +191,16 @@ export function WikiSettings({
     },
   }
 
-  // Publish to is a tab of its own, shown only where the wiki has somewhere
-  // to publish; a replica publishes nothing. A link to it holds it while that
-  // is asked, and opens the settings once it is not so.
-  const settings = useWikiSettings()
-  const replica = settings.data?.settings?.source
-  const publishable = usePublishOffered(!!settings.data && !replica)
-  const offered = settings.isLoading ? undefined : publishable
-  const current =
-    activeTab === 'publish' && offered === false ? 'settings' : activeTab
-
   // Hide Replicas tab for replica wikis (they don't have replicas of their own)
-  const visibleTabs = tabs.filter(
-    (tab) =>
-      !(tab.id === 'replicas' && wiki?.source) &&
-      !(tab.id === 'publish' && !offered && current !== 'publish')
-  )
+  const visibleTabs = wiki?.source
+    ? tabs.filter((tab) => tab.id !== 'replicas')
+    : tabs
 
   return (
     <WikiSettingsContext.Provider value={contextValue}>
       <Tabs
         variant='underline'
-        value={current}
+        value={activeTab}
         onValueChange={(value) => onTabChange(value as WikiSettingsTabId)}
         className='space-y-6'
       >
@@ -235,9 +215,6 @@ export function WikiSettings({
 
         <TabsContent value='settings' className='pt-2'>
           <SettingsTab />
-        </TabsContent>
-        <TabsContent value='publish' className='pt-2'>
-          <PublishingSection />
         </TabsContent>
         <TabsContent value='access' className='pt-2'>
           <AccessTab />

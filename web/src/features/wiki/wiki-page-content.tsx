@@ -21,7 +21,6 @@ import { useWikiBaseURL } from '@/context/wiki-base-url-context'
 import { useRssCopy } from '@/hooks/use-rss-copy'
 import { pageQuery, scoped } from '@/hooks/use-wiki'
 import { setLastLocation } from '@/hooks/use-wiki-storage'
-import { useWikiLinkDialog } from '@/components/link-dialog'
 import { DeletePageDialog } from '@/features/wiki/delete-page'
 import {
   PageActionsMenu,
@@ -34,6 +33,7 @@ import {
   PageViewSkeleton,
 } from '@/features/wiki/page-view'
 import { RenamePageDialog } from '@/features/wiki/rename-page-dialog'
+import { usePageShare, useWikiShare } from '@/features/wiki/share'
 import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
 
 interface WikiPageContentProps {
@@ -56,9 +56,7 @@ export function WikiPageContent({
   const goBackToWikis = () => navigate({ to: '/' })
   const { baseURL, wiki, permissions } = useWikiBaseURL()
   const backLabel = wiki.name ?? t`Back to wikis`
-  const { openLinkDialog, linkDialog } = useWikiLinkDialog(
-    wiki.fingerprint ?? wiki.id
-  )
+  const wikiShare = useWikiShare(wiki.fingerprint ?? wiki.id, wiki.name)
 
   // Can unsubscribe if viewing a subscribed wiki (has source)
   const canUnsubscribe = !!wiki.source
@@ -148,6 +146,12 @@ export function WikiPageContent({
 
   // RSS feed handler
   const rss = useRssCopy(wikiId)
+  const pageShare = usePageShare(
+    isValidResponse && 'page' in data && typeof data.page === 'object'
+      ? data.page
+      : undefined,
+    wiki.fingerprint ?? wiki.id
+  )
 
   if (shouldRedirect) {
     return <Navigate to='/$wikiId' params={{ wikiId }} />
@@ -218,7 +222,7 @@ export function WikiPageContent({
         slug={slug}
         wiki={wikiId}
         permissions={permissions}
-        onLink={() => void openLinkDialog()}
+        share={wikiShare}
       />
     )
 
@@ -232,7 +236,6 @@ export function WikiPageContent({
         <Main>
           <PageNotFound slug={slug} wikiId={wikiId} />
         </Main>
-        {linkDialog}
       </>
     )
   }
@@ -252,10 +255,10 @@ export function WikiPageContent({
         unsubscribing={isUnsubscribing}
         onRename={() => setRenameDialogOpen(true)}
         onDelete={() => setDeleteDialogOpen(true)}
-        onLink={() => void openLinkDialog()}
         onUnsubscribe={() => setUnsubscribeConfirmOpen(true)}
         onRss={(mode) => void rss.copy(mode)}
         onRevoke={() => void rss.revoke()}
+        share={{ page: pageShare, wiki: wikiShare }}
       />
     )
 
@@ -298,7 +301,6 @@ export function WikiPageContent({
           open={renameDialogOpen}
           onOpenChange={setRenameDialogOpen}
         />
-        {linkDialog}
       </>
     )
   }

@@ -49,11 +49,6 @@ msgstr "(сиз)"
 msgid "[not set]"
 msgstr "[орнотулган эмес]"
 
-#. placeholder {0}: data.copies[account.id]
-#: src/features/wiki/publishing-section.tsx
-msgid "{0, plural, one {# copy} other {# copies}}"
-msgstr "{0, plural, one {# көчүрмө} other {# көчүрмө}}"
-
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
 msgid "{0, plural, one {# file changed} other {# files changed}}"
@@ -414,10 +409,6 @@ msgstr "Wikiди издөөгө ар кимге уруксат берүү"
 msgid "Allow sort by"
 msgstr "Иргөөгө уруксат"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Also post to"
-msgstr "Ошондой эле жарыялоо"
-
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
 msgstr "Ката кетти"
@@ -643,6 +634,7 @@ msgstr "Экилик файл көрсөтүлбөйт"
 msgid "Block {name}"
 msgstr "{name} бөгөттөө"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocked by"
@@ -653,6 +645,7 @@ msgstr "Тарабынан бөгөттөлгөн"
 msgid "Blocked navigation to untrusted link"
 msgstr "Ишенимсиз шилтемеге өтүү бөгөттөлдү"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Blocks"
 msgstr "Блоктор"
@@ -759,6 +752,10 @@ msgstr "Өзгөртүлдү"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Changed {field}"
 msgstr "{field} өзгөртүлдү"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Changed class"
+msgstr "Класс өзгөртүлдү"
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -981,14 +978,10 @@ msgid "Copied"
 msgstr "Көчүрүлдү"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 msgid "Copied to clipboard"
 msgstr "Алмашуу буферине көчүрүлдү"
-
-#. placeholder {0}: kept.count
-#: src/features/wiki/publishing-section.tsx
-msgid "Copies published there: {0}. They stay unless you delete them."
-msgstr "Ал жерде жарыяланган көчүрмөлөр: {0}. Аларды жок кылмайынча, алар сакталып калат."
 
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -1008,17 +1001,13 @@ msgstr "Көчүрүү"
 msgid "Copy embed link"
 msgstr "Камтуу шилтемесин көчүрүү"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not delete the copies"
-msgstr "Көчүрмөлөрдү жок кылуу мүмкүн болбоду"
+#: src/lib/share-labels.ts
+msgid "Copy link"
+msgstr "Шилтемени көчүрүү"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
 msgstr "Бул документти жүктөө мүмкүн болбоду. Кийинчерээк кайра аракет кылыңыз."
-
-#: src/features/wiki/publishing-section.tsx
-msgid "Could not save the accounts"
-msgstr "Аккаунттарды сактоо мүмкүн болбоду"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1198,10 +1187,6 @@ msgstr "Тилкени жок кылуу"
 msgid "Delete comment"
 msgstr "Комментарийди жок кылуу"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete copies"
-msgstr "Көчүрмөлөрдү жок кылуу"
-
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Талааны жок кылуу"
@@ -1243,11 +1228,6 @@ msgstr "{0} багытталуусун жок кылуу"
 msgid "Delete redirect?"
 msgstr "Багытталууну жок кылабызбы?"
 
-#. placeholder {0}: kept.account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Delete the copies on {0}?"
-msgstr "{0} ичиндеги көчүрмөлөр жок кылынсынбы?"
-
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Көрүнүштү жок кылуу"
@@ -1265,11 +1245,6 @@ msgstr "Эски серверден аккаунтуңузду жок кылың
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted"
 msgstr "Өчүрүлдү"
-
-#. placeholder {0}: answer.deleted
-#: src/features/wiki/publishing-section.tsx
-msgid "Deleted {0} copies"
-msgstr "{0} көчүрмө жок кылынды"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Deleted {field}"
@@ -1366,6 +1341,7 @@ msgstr "Жүктөп алуу ишке ашкан жок"
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Файлдарды бул жерге сүйрөп таштаңыз же баштоо үчүн \"Файлдарды жүктөө\" дегенди басыңыз."
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Duplicates"
 msgstr "Кайталоолор"
@@ -1518,6 +1494,7 @@ msgid "Failed to add tag"
 msgstr "Тег кошуу ишке ашкан жок"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/ui/copy-button.tsx
 #: ../../../lib/web/src/lib/toast-utils.ts
 #: src/features/wiki/attachments-page.tsx
@@ -1525,8 +1502,7 @@ msgid "Failed to copy"
 msgstr "Көчүрүү ишке ашкан жок"
 
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/components/link-dialog.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Шилтеме түзүү ишке ашкан жок"
 
@@ -1934,10 +1910,6 @@ msgstr "Нерсе чоо-жайы"
 msgid "Just now"
 msgstr "Азыр эле"
 
-#: src/features/wiki/publishing-section.tsx
-msgid "Keep"
-msgstr "Калтыруу"
-
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Keyboard shortcuts"
 msgstr "Баскычтоп жарлыктары"
@@ -1963,16 +1935,11 @@ msgstr "Тамгалар, сандар, боштуктар, дефистер ж�
 msgid "Light"
 msgstr "Жарык"
 
-#: ../../../lib/web/src/components/options-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-#: src/features/wiki/page-actions-menu.tsx
-msgid "Link"
-msgstr "Шилтеме"
-
 #: src/features/wiki/markdown-content.tsx
 msgid "Link to {headingText}"
 msgstr "{headingText} шилтемеси"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Шилтемелер"
@@ -2102,10 +2069,6 @@ msgstr "Кошумча параметрлер"
 msgid "Moved"
 msgstr "Жылдырылды"
 
-#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-msgid "Moved {field}"
-msgstr "{field} жылдырылды"
-
 #. placeholder {0}: dayName(dragging.day)
 #. placeholder {0}: dayName(opening(current, format.zonedDay))
 #: ../../../lib/web/src/components/calendar/month-grid.tsx
@@ -2214,6 +2177,10 @@ msgstr "Кийинки ай"
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Next year"
 msgstr "Кийинки жыл"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "No"
+msgstr "Жок"
 
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 msgid "No {parentClassNames} to add to"
@@ -2567,6 +2534,10 @@ msgstr "Кайра аракет кылыңыз."
 msgid "Please wait a moment and try again."
 msgstr "Бир аз күтүп, кайра аракет кылыңыз."
 
+#: src/lib/share-labels.ts
+msgid "Post to a feed"
+msgstr "Лентага жарыялоо"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Posts"
 msgstr "Посттор"
@@ -2608,16 +2579,6 @@ msgstr "Промпт сакталды"
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Касиеттер"
-
-#: src/features/wiki/publishing-section.tsx
-#: src/features/wiki/wiki-settings.tsx
-msgid "Publish to"
-msgstr "Жарыялоо орду"
-
-#. placeholder {0}: account.identifier
-#: src/features/wiki/publishing-section.tsx
-msgid "Publish to {0}"
-msgstr "Жарыялоо: {0}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Push notification"
@@ -2707,6 +2668,7 @@ msgstr "Кайра багыттоолор"
 msgid "Reduce interest"
 msgstr "Кызыгууну азайтуу"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Relates"
 msgstr "Тиешелүү"
@@ -3103,6 +3065,10 @@ msgstr "Кайра жөнөтүү"
 msgid "Send email"
 msgstr "Электрондук почта жөнөтүү"
 
+#: src/lib/share-labels.ts
+msgid "Send in a chat"
+msgstr "Чатта жөнөтүү"
+
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Send message"
@@ -3148,6 +3114,7 @@ msgstr "Жөндөөлөр сакталды"
 
 #: ../../../lib/web/src/components/comment-share-button.tsx
 #: ../../../lib/web/src/components/comment-share-button.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 msgid "Share"
 msgstr "Бөлүшүү"
 
@@ -3509,6 +3476,10 @@ msgstr "Суроо-талаптар өтө көп"
 msgid "Top"
 msgstr "Эң мыктылар"
 
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Top level"
+msgstr "Жогорку деңгээл"
+
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Travelling"
 msgstr "Саякаттоо"
@@ -3582,6 +3553,11 @@ msgid "United States"
 msgstr "Кошмо Штаттар"
 
 #: ../../../lib/web/src/components/audit-timeline.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
@@ -3827,10 +3803,6 @@ msgstr "Wiki өчүрүлдү"
 msgid "Wiki ID is required"
 msgstr "Wiki ID талап кылынат"
 
-#: src/components/link-dialog.tsx
-msgid "Wiki link"
-msgstr "Вики шилтемеси"
-
 #: src/features/wiki/wiki-settings.tsx
 msgid "Wiki name is required"
 msgstr "Wiki аты талап кылынат"
@@ -3872,6 +3844,10 @@ msgstr "Markdown колдонуп бул жерге мазмунуңузду ж�
 #: ../../../lib/web/src/components/calendar/date-header.tsx
 msgid "Year"
 msgstr "Жыл"
+
+#: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+msgid "Yes"
+msgstr "Ооба"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."
