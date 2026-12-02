@@ -105,6 +105,12 @@ def database_create():
     # (pull_finish).
     mochi.db.execute("create table if not exists stale (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
 
+    # On a replica, the rows an event from the source named while a pull is
+    # under way, by list and key. A part the source read before that event
+    # would put back what the event changed or removed, so the pull leaves
+    # these as the events left them (pull_touch).
+    mochi.db.execute("create table if not exists fresh (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
+
     # Attachments now live in this database, owned by the shared library, rather
     # than in core's managed store.
     attachment_schema_create()
@@ -235,6 +241,11 @@ def database_upgrade(version):
         if "pull" not in columns:
             mochi.db.execute("alter table wikis add column pull integer not null default 0")
         mochi.db.execute("create table if not exists stale (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
+    # Schema 20: a replica keeps the rows an event from its source named while
+    # a pull runs (fresh), which that pull's parts then leave as the events
+    # left them.
+    if version == 20:
+        mochi.db.execute("create table if not exists fresh (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
 
 # Has this outbound operation run within `seconds`? Records the attempt when
 # not. Core rate-limits inbound P2P and outbound HTTP but not outbound
@@ -697,12 +708,15 @@ def maybe_resubscribe(a, wiki_id):
 # whose view access has been revoked are filtered out client-side
 # before handing the recipient list to mochi.broadcast.send. A replica's own
 # change goes back to it too: what the source stored is the replica's copy
-# then, a version the source assigned included.
-def broadcast_event(wiki, event, data):
+# then, a version the source assigned included. Within a transaction (handle)
+# the replicas are read through it, and the event goes when it commits, so
+# the fan-out runs in the order the changes did; a core from before
+# transactions sent broadcasts sends it at once, still within the lock.
+def broadcast_event(wiki, event, data, handle=None):
     if not wiki:
         return
     resource = "wiki/" + wiki
-    replicas = mochi.db.rows("select id, identity from replicas where wiki=?", wiki)
+    replicas = (handle or mochi.db).rows("select id, identity from replicas where wiki=?", wiki) or []
     recipients = []
     for r in replicas:
         if not replica_allowed(r, resource):
@@ -716,7 +730,10 @@ def broadcast_event(wiki, event, data):
         # directory-listed; the core per-user directory carries the route
         # (learned when the replica registered), so no app-level peer pin.
         recipients.append(r["id"])
-    mochi.broadcast.send(wiki, wiki, recipients, "wikis", event, data)
+    if handle and hasattr(handle, "broadcast"):
+        handle.broadcast(wiki, wiki, recipients, "wikis", event, data)
+    else:
+        mochi.broadcast.send(wiki, wiki, recipients, "wikis", event, data)
 
 # replica_allowed reports whether a replica may receive the wiki's fan-out. The
 # replica entity is an address, never the subject of an access rule: grants go
@@ -1029,42 +1046,53 @@ def page_version(wikirow, existing, version):
         return version
     return existing["version"] + 1 if existing else 1
 
-# page_clash(e, wikirow, wiki, sender, id, page) -> whether another page of the
-# wiki holds the slug a page event names, answering it when it does: a source
-# refuses the replica's change (replica_refuse), which drops its copy; a
-# replica pulls from its source, which takes the slug back from the page the
-# source no longer has there. pages(wiki, page) is unique, so writing over the
-# clash would abort the handler and hold the stream behind it.
-def page_clash(e, wikirow, wiki, sender, id, page):
-    row = mochi.db.row("select id from pages where wiki=? and page=?", wiki, page)
-    if not row or row["id"] == id:
-        return False
+# page_clash(handle, wiki, id, page) -> whether another page of the wiki holds
+# the slug a page event names. pages(wiki, page) is unique, so writing over
+# the clash would abort the handler and hold the stream behind it. handle is
+# the event's transaction.
+def page_clash(handle, wiki, id, page):
+    row = handle.row("select id from pages where wiki=? and page=?", wiki, page)
+    return row != None and row["id"] != id
+
+# clash_answer(e, wikirow, wiki, sender) answers a page event whose slug
+# another page holds (page_clash), once the event's transaction has ended: a
+# source refuses the replica's change (replica_refuse), which drops its copy;
+# a replica pulls from its source, which takes the slug back from the page the
+# source no longer has there.
+def clash_answer(e, wikirow, wiki, sender):
     if wikirow.get("source"):
         request_resync(wiki)
     else:
         replica_refuse(e, wiki, sender, "slug")
-    return True
 
 # page_take(handle, wiki, id, slug): the source names page id at slug, so
 # another page this replica holds there no longer is: the source moved it, or
 # never had it. That page is set aside under a slug no page can be given
 # (slug_problem refuses "~"), until the pull names it at its own slug or, at
 # its end, removes it unnamed (pull_finish). pages(wiki, page) is unique, so
-# writing over the holder aborted the import, and every later one.
+# writing over the holder aborted the import, and every later one. Answers
+# whether page id may take the slug: not from a holder an event from the source
+# put there since the pull began (pull_fresh), which is newer than the part;
+# the events that move the two pages follow.
 def page_take(handle, wiki, id, slug):
     holder = handle.row("select id from pages where wiki=? and page=?", wiki, slug)
-    if holder and holder["id"] != id:
-        handle.execute("update pages set page=? where id=?", "~" + holder["id"], holder["id"])
+    if not holder or holder["id"] == id:
+        return True
+    if pull_fresh(handle, wiki, "pages", holder["id"]):
+        return False
+    handle.execute("update pages set page=? where id=?", "~" + holder["id"], holder["id"])
+    return True
 
-# revision_held(page, id, title, content): whether the revision an event names
-# is held here already: that id on the page, with the event's text. A second
-# delivery of an edit carries all of it; an edit naming an id an earlier
-# version holds carries other text, and is kept under an id derived from it
-# (revision_identifier), not dropped as a repeat.
-def revision_held(page, id, title, content):
+# revision_held(handle, page, id, title, content): whether the revision an
+# event names is held here already: that id on the page, with the event's
+# text. A second delivery of an edit carries all of it; an edit naming an id
+# an earlier version holds carries other text, and is kept under an id
+# derived from it (revision_identifier), not dropped as a repeat. handle is
+# the event's transaction.
+def revision_held(handle, page, id, title, content):
     if type(id) != "string" or not id:
         return False
-    return mochi.db.exists("select 1 from revisions where id=? and page=? and title=? and content=?", id, page, title, content)
+    return handle.exists("select 1 from revisions where id=? and page=? and title=? and content=?", id, page, title, content)
 
 # revision_adopt(handle, page, version, id): a revision this replica made, which
 # its source has stored under the version it assigned, is held here under that
@@ -1105,12 +1133,30 @@ def revision_comment(stored):
             return stored
     return mochi.app.label(key, **args)
 
-def create_revision(page, title, content, author, name, version, comment):
+# create_revision(page, title, content, author, name, version, comment, handle)
+# -> the id of a revision made here. handle is the change's transaction.
+def create_revision(page, title, content, author, name, version, comment, handle=None):
     id = mochi.uid()
     now = mochi.time.now()
-    mochi.db.execute("insert into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    (handle or mochi.db).execute("insert into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         id, page, content, title, author, name, now, version, comment)
     return id
+
+# page_send(wiki, handle, event, data, base): a page change made here in the
+# transaction handle, which read the page's version and wrote the next, goes
+# out. A source sends it to its replicas as the transaction commits
+# (broadcast_event), so the fan-out runs in the order the changes took their
+# versions, a replica's edit arriving meanwhile included; a replica sends it
+# upstream once it has committed, naming the base it was made from
+# (page_base).
+def page_send(wiki, handle, event, data, base):
+    if wiki.get("source"):
+        handle.commit()
+        data["base"] = base
+        source_send(wiki, event, data)
+    else:
+        broadcast_event(wiki["id"], event, data, handle)
+        handle.commit()
 
 # revision_identifier(lookup, page, version, id) -> the id a peer-named
 # revision of page at version is stored under. The peer's own is kept when this
@@ -1129,7 +1175,67 @@ def revision_identifier(lookup, page, version, id):
                 return id
         elif mochi.text.valid(id, "id"):
             return id
+    return revision_derived(page, version, id)
+
+# revision_derived(page, version, id) -> the id a peer's revision of page at
+# version is stored under when its own cannot be (revision_identifier).
+def revision_derived(page, version, id):
     return mochi.crypto.hash.sha256(str(page) + "/" + str(version) + "/" + str(id))[:32]
+
+# revision_key(lookup, page, version, id) -> the id a dump's revision is held
+# under here: its own where this page holds it, at whatever version, since
+# revision_adopt then moves it to the dump's; else the one
+# revision_identifier stores it under.
+def revision_key(lookup, page, version, id):
+    held = lookup("select page from revisions where id=?", id)
+    if held and held["page"] == page:
+        return id
+    return revision_identifier(lookup, page, version, id)
+
+# page_base(page, version, handle) -> what a replica's change to a page was
+# made from, sent upstream as the event's base: the version the replica held,
+# and the revision it held at that version ("" for none, as a delete leaves).
+# The source takes the change only where it still holds the page there
+# (base_current). handle is the change's transaction.
+def page_base(page, version, handle=None):
+    row = (handle or mochi.db).row("select id from revisions where page=? and version=? order by rowid desc limit 1", page, version)
+    return {"version": version, "revision": row["id"] if row else ""}
+
+# base_current(handle, e, existing) -> whether a replica's page event was made
+# from the page as this source holds it now: the base it names is the page's
+# version here, and the revision it held at that version is this source's
+# there, by its own id or by one derived from either side's
+# (revision_derived). An edit queued while the source was out of reach, made
+# from a version since overtaken, would otherwise write over every edit after
+# it; and the replica's own edit not yet stored here, under a version number
+# the source has since given another's, would pass for that one. A page the
+# source does not hold has no base but version 0.
+def base_current(handle, e, existing):
+    base = e.content("base")
+    if base == None:
+        # Compatibility allowance: a replica from before bases were sent names
+        # none, and its change is taken as it was. Drop this once replicas
+        # have had a release that sends one.
+        return True
+    if type(base) != "dict":
+        return False
+    version = base.get("version")
+    if type(version) == "float":
+        version = int(version)
+    revision = base.get("revision")
+    if type(version) != "int" or type(revision) != "string":
+        return False
+    if not existing:
+        return version == 0 and revision == ""
+    if version != existing["version"]:
+        return False
+    held = handle.rows("select id from revisions where page=? and version=?", existing["id"], version) or []
+    if not held:
+        return revision == ""
+    for row in held:
+        if revision == row["id"] or revision == revision_derived(existing["id"], version, row["id"]) or row["id"] == revision_derived(existing["id"], version, revision):
+            return True
+    return False
 
 # author_name(author) -> the name an author resolves to, or "" for a value the
 # lookup would refuse: mochi.entity.name raises on anything that is not an
@@ -1148,16 +1254,17 @@ def revision_note(comment):
         return ""
     return comment
 
-# event_revision(e, page, version) -> (id, comment): the revision a page event
-# carries, stored under the id its sender stored it under, so every holder keeps
-# one row that a resync's dump then finds held; and its comment. A sender from
-# before events carried them names neither: a fresh id, and no comment.
-def event_revision(e, page, version):
+# event_revision(e, lookup, page, version) -> (id, comment): the revision a
+# page event carries, stored under the id its sender stored it under, so every
+# holder keeps one row that a resync's dump then finds held; and its comment. A
+# sender from before events carried them names neither: a fresh id, and no
+# comment. lookup is the event's transaction's row.
+def event_revision(e, lookup, page, version):
     id = e.content("revision")
     if id == None or id == "":
         id = mochi.uid()
     else:
-        id = revision_identifier(mochi.db.row, page, version, id)
+        id = revision_identifier(lookup, page, version, id)
     return id, revision_note(e.content("comment"))
 
 _PERSON_ASSETS = ("avatar", "banner", "favicon", "style", "information")
@@ -1553,6 +1660,11 @@ def action_delete(a):
     # 5. Delete comments, and the attachments they own
     delete_wiki_comments(wiki_id)
 
+    # A pull's record of what it has not named yet, and of what events named
+    # meanwhile, on a replica.
+    mochi.db.execute("delete from stale where wiki=?", wiki_id)
+    mochi.db.execute("delete from fresh where wiki=?", wiki_id)
+
     # 6. Tell each replica the wiki is gone, so it keeps its copy read only
     # rather than pulling from a source that no longer answers, and drop its
     # record from the broadcast log. Sent as this entity, so before the entity
@@ -1880,19 +1992,25 @@ def action_page_edit(a):
     name = a.user.identity.name
 
     now = mochi.time.now()
-    source = wiki.get("source")
 
-    # Check if page exists
-    existing = mochi.db.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
+    # The page is read and written in one transaction, which holds the write
+    # lock from its start: the version the edit takes is one past the page's
+    # as it stands under the lock, never one a replica's edit took meanwhile,
+    # and the change goes out in that order (page_send).
+    handle = mochi.db.transaction()
+    existing = handle.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
 
     if existing:
+        # What the edit was made from, which a replica's source checks
+        # (base_current); read before the page moves on.
+        base = page_base(existing["id"], existing["version"], handle)
         # Update existing page
         if existing["deleted"]:
             # Restore deleted page
             version = existing["version"] + 1
-            mochi.db.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
+            handle.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
                 title, content, author, now, version, existing["id"])
-            revision = create_revision(existing["id"], title, content, author, name, version, comment)
+            revision = create_revision(existing["id"], title, content, author, name, version, comment, handle)
             # Notify: source broadcasts to replicas, replica notifies source
             event_data = {
                 "id": existing["id"],
@@ -1906,17 +2024,14 @@ def action_page_edit(a):
                 "revision": revision,
                 "comment": comment
             }
-            if source:
-                source_send(wiki, "page/create", event_data)
-            else:
-                broadcast_event(wiki["id"], "page/create", event_data)
+            page_send(wiki, handle, "page/create", event_data, base)
             return {"data": {"id": existing["id"], "slug": slug, "version": version, "created": False}}
         else:
             # Update page
             version = existing["version"] + 1
-            mochi.db.execute("update pages set title=?, content=?, author=?, updated=?, version=? where id=?",
+            handle.execute("update pages set title=?, content=?, author=?, updated=?, version=? where id=?",
                 title, content, author, now, version, existing["id"])
-            revision = create_revision(existing["id"], title, content, author, name, version, comment)
+            revision = create_revision(existing["id"], title, content, author, name, version, comment, handle)
             # Notify: source broadcasts to replicas, replica notifies source
             event_data = {
                 "id": existing["id"],
@@ -1930,17 +2045,14 @@ def action_page_edit(a):
                 "revision": revision,
                 "comment": comment
             }
-            if source:
-                source_send(wiki, "page/update", event_data)
-            else:
-                broadcast_event(wiki["id"], "page/update", event_data)
+            page_send(wiki, handle, "page/update", event_data, base)
             return {"data": {"id": existing["id"], "slug": slug, "version": version, "created": False}}
     else:
         # Create new page
         id = mochi.uid()
-        mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
+        handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
             id, wiki["id"], slug, title, content, author, now, now)
-        revision = create_revision(id, title, content, author, name, 1, comment)
+        revision = create_revision(id, title, content, author, name, 1, comment, handle)
         # Notify: source broadcasts to replicas, replica notifies source
         event_data = {
             "id": id,
@@ -1954,10 +2066,7 @@ def action_page_edit(a):
             "revision": revision,
             "comment": comment
         }
-        if source:
-            source_send(wiki, "page/create", event_data)
-        else:
-            broadcast_event(wiki["id"], "page/create", event_data)
+        page_send(wiki, handle, "page/create", event_data, {"version": 0, "revision": ""})
         return {"data": {"id": id, "slug": slug, "version": 1, "created": True}}
 
 # Create a new page (returns page slug for redirect)
@@ -2003,11 +2112,14 @@ def action_new(a):
 
     author = a.user.identity.id
     name = a.user.identity.name
-    source = wiki.get("source")
+
+    # Read and written in one transaction, as action_page_edit does.
+    handle = mochi.db.transaction()
 
     # Check if page already exists
-    existing = mochi.db.row("select id, deleted, version from pages where wiki=? and page=?", wiki["id"], slug)
+    existing = handle.row("select id, deleted, version from pages where wiki=? and page=?", wiki["id"], slug)
     if existing and not existing["deleted"]:
+        handle.rollback()
         a.error.label(409, "errors.page_already_exists")
         return
 
@@ -2015,20 +2127,23 @@ def action_new(a):
     now = mochi.time.now()
 
     if existing and existing["deleted"]:
-        # Restore deleted page with new content
+        # Restore deleted page with new content, from the tombstone held
+        # (page_base)
         id = existing["id"]
+        base = page_base(id, existing["version"], handle)
         version = existing["version"] + 1
-        mochi.db.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
+        handle.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
             title, content, author, now, version, id)
         comment = system_comment("revisions.restored")
     else:
         # Create new page
         id = mochi.uid()
+        base = {"version": 0, "revision": ""}
         version = 1
-        mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
+        handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
             id, wiki["id"], slug, title, content, author, now, now)
         comment = system_comment("revisions.created")
-    revision = create_revision(id, title, content, author, name, version, comment)
+    revision = create_revision(id, title, content, author, name, version, comment, handle)
 
     # Notify: source broadcasts to replicas, replica notifies source
     event_data = {
@@ -2043,10 +2158,7 @@ def action_new(a):
         "revision": revision,
         "comment": comment
     }
-    if source:
-        source_send(wiki, "page/create", event_data)
-    else:
-        broadcast_event(wiki["id"], "page/create", event_data)
+    page_send(wiki, handle, "page/create", event_data, base)
 
     return {"data": {"id": id, "slug": slug}}
 
@@ -2191,18 +2303,21 @@ def action_page_revert(a):
         a.error.label(400, "errors.version_is_required")
         return
 
-    source = wiki.get("source")
-
     # The page this slug shows, as action_page reads it: a revert at a
     # redirect's source restored a deleted page under it that the redirect hid.
     slug = canonical(wiki["id"], slug)
-    page = mochi.db.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
+
+    # Read and written in one transaction, as action_page_edit does.
+    handle = mochi.db.transaction()
+    page = handle.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
     if not page:
+        handle.rollback()
         a.error.label(404, "errors.page_not_found")
         return
 
-    target = mochi.db.row("select * from revisions where page=? and version=?", page["id"], int(version))
+    target = handle.row("select * from revisions where page=? and version=?", page["id"], int(version))
     if not target:
+        handle.rollback()
         a.error.label(404, "errors.revision_not_found")
         return
 
@@ -2215,9 +2330,10 @@ def action_page_revert(a):
     if not comment:
         comment = system_comment("revisions.reverted", version=version)
 
-    mochi.db.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
+    base = page_base(page["id"], page["version"], handle)
+    handle.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=?",
         target["title"], target["content"], author, now, newversion, page["id"])
-    revision = create_revision(page["id"], target["title"], target["content"], author, name, newversion, comment)
+    revision = create_revision(page["id"], target["title"], target["content"], author, name, newversion, comment, handle)
 
     # Notify: source broadcasts to replicas, replica notifies source
     event_data = {
@@ -2241,10 +2357,7 @@ def action_page_revert(a):
     if page["deleted"]:
         event = "page/create"
         event_data["created"] = now
-    if source:
-        source_send(wiki, event, event_data)
-    else:
-        broadcast_event(wiki["id"], event, event_data)
+    page_send(wiki, handle, event, event_data, base)
 
     return {"data": {"slug": slug, "version": newversion, "reverted": {"from": int(version)}}}
 
@@ -2268,20 +2381,23 @@ def action_page_delete(a):
         a.error.label(400, "errors.missing_page_parameter")
         return
 
-    source = wiki.get("source")
-
     # The page this slug shows, as action_page reads it, so a delete at a
     # redirect's source removes the page the reader confirmed.
     slug = canonical(wiki["id"], slug)
-    page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki["id"], slug)
+
+    # Read and written in one transaction, as action_page_edit does.
+    handle = mochi.db.transaction()
+    page = handle.row("select * from pages where wiki=? and page=? and deleted=0", wiki["id"], slug)
     if not page:
+        handle.rollback()
         a.error.label(404, "errors.page_not_found")
         return
 
     now = mochi.time.now()
     version = page["version"] + 1
 
-    mochi.db.execute("update pages set deleted=?, version=? where id=?", now, version, page["id"])
+    base = page_base(page["id"], page["version"], handle)
+    handle.execute("update pages set deleted=?, version=? where id=?", now, version, page["id"])
 
     # Notify: source broadcasts to replicas, replica notifies source
     event_data = {
@@ -2289,10 +2405,7 @@ def action_page_delete(a):
         "deleted": now,
         "version": version
     }
-    if source:
-        source_send(wiki, "page/delete", event_data)
-    else:
-        broadcast_event(wiki["id"], "page/delete", event_data)
+    page_send(wiki, handle, "page/delete", event_data, base)
 
     return {"data": {"ok": True, "slug": slug}}
 
@@ -2397,27 +2510,25 @@ def action_page_rename(a):
         else:
             broadcast_event(wiki["id"], "redirect/delete", {"source": slug})
 
-    # Rename all pages
+    # Rename all pages, each read again and written in a transaction of its
+    # own, as action_page_edit does, so it takes the next of the versions it
+    # holds then, with the text it holds then.
     renamed = []
     for item in pages_to_rename:
-        p = item["page"]
         o = item["old_slug"]
         n = item["new_slug"]
+        handle = mochi.db.transaction()
+        p = handle.row("select * from pages where id=?", item["page"]["id"])
+        if not p:
+            handle.rollback()
+            continue
         new_version = p["version"] + 1
 
-        mochi.db.execute("update pages set page=?, version=?, updated=? where id=?", n, new_version, now, p["id"])
+        base = page_base(p["id"], p["version"], handle)
+        handle.execute("update pages set page=?, version=?, updated=? where id=?", n, new_version, now, p["id"])
         comment = system_comment("revisions.renamed", old=o)
-        revision = create_revision(p["id"], p["title"], p["content"], author, name, new_version, comment)
+        revision = create_revision(p["id"], p["title"], p["content"], author, name, new_version, comment, handle)
         renamed.append({"old": o, "new": n})
-
-        # Create redirect if requested
-        if create_redirects:
-            mochi.db.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki["id"], o, n, now)
-            redirect_data = {"source": o, "target": n, "created": now}
-            if source:
-                source_send(wiki, "redirect/set", redirect_data)
-            else:
-                broadcast_event(wiki["id"], "redirect/set", redirect_data)
 
         # Broadcast page update
         event_data = {
@@ -2432,10 +2543,17 @@ def action_page_rename(a):
             "revision": revision,
             "comment": comment
         }
-        if source:
-            source_send(wiki, "page/update", event_data)
-        else:
-            broadcast_event(wiki["id"], "page/update", event_data)
+        page_send(wiki, handle, "page/update", event_data, base)
+
+        # Create redirect if requested, once the page is at the name it leads
+        # to: a peer takes a redirect only to a page it holds there.
+        if create_redirects:
+            mochi.db.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki["id"], o, n, now)
+            redirect_data = {"source": o, "target": n, "created": now}
+            if source:
+                source_send(wiki, "redirect/set", redirect_data)
+            else:
+                broadcast_event(wiki["id"], "redirect/set", redirect_data)
 
     # Update links in other pages
     # Build a map of old -> new slugs for replacement
@@ -2451,38 +2569,46 @@ def action_page_rename(a):
         pattern = "](" + old + ")"
         pages_with_links = mochi.db.rows("select * from pages where wiki=? and deleted=0 and content like ?", wiki["id"], "%" + pattern + "%")
 
-        for p in pages_with_links:
+        for found in pages_with_links:
             # Skip pages we already renamed (they might link to themselves)
-            if p["id"] in renamed_ids:
+            if found["id"] in renamed_ids:
+                continue
+
+            # Each page read again and written in a transaction of its own, as
+            # for the renamed pages above.
+            handle = mochi.db.transaction()
+            p = handle.row("select * from pages where id=? and deleted=0", found["id"])
+            if not p:
+                handle.rollback()
                 continue
 
             # Replace links in content
             new_content = p["content"].replace(pattern, "](" + new + ")")
-            if new_content != p["content"]:
-                new_version = p["version"] + 1
-                mochi.db.execute("update pages set content=?, version=?, updated=?, author=? where id=?",
-                    new_content, new_version, now, author, p["id"])
-                comment = system_comment("revisions.links", old=old, new=new)
-                revision = create_revision(p["id"], p["title"], new_content, author, name, new_version, comment)
-                updated_links += 1
+            if new_content == p["content"]:
+                handle.rollback()
+                continue
+            new_version = p["version"] + 1
+            base = page_base(p["id"], p["version"], handle)
+            handle.execute("update pages set content=?, version=?, updated=?, author=? where id=?",
+                new_content, new_version, now, author, p["id"])
+            comment = system_comment("revisions.links", old=old, new=new)
+            revision = create_revision(p["id"], p["title"], new_content, author, name, new_version, comment, handle)
+            updated_links += 1
 
-                # Broadcast update
-                event_data = {
-                    "id": p["id"],
-                    "page": p["page"],
-                    "title": p["title"],
-                    "content": new_content,
-                    "author": author,
-                    "name": name,
-                    "updated": now,
-                    "version": new_version,
-                    "revision": revision,
-                    "comment": comment
-                }
-                if source:
-                    source_send(wiki, "page/update", event_data)
-                else:
-                    broadcast_event(wiki["id"], "page/update", event_data)
+            # Broadcast update
+            event_data = {
+                "id": p["id"],
+                "page": p["page"],
+                "title": p["title"],
+                "content": new_content,
+                "author": author,
+                "name": name,
+                "updated": now,
+                "version": new_version,
+                "revision": revision,
+                "comment": comment
+            }
+            page_send(wiki, handle, "page/update", event_data, base)
 
     return {"data": {"renamed": renamed, "links": {"updated": updated_links}}}
 
@@ -3009,6 +3135,8 @@ def action_unsubscribe(a):
     mochi.db.execute("delete from pages where wiki=?", wiki_id)
     mochi.db.execute("delete from redirects where wiki=?", wiki_id)
     delete_wiki_comments(wiki_id)
+    mochi.db.execute("delete from stale where wiki=?", wiki_id)
+    mochi.db.execute("delete from fresh where wiki=?", wiki_id)
     mochi.db.execute("delete from replicas where wiki=?", wiki_id)
     rss_tokens_revoke(wiki_id)
     mochi.db.execute("delete from wikis where id=?", wiki_id)
@@ -3287,16 +3415,24 @@ def event_page_create(e):
     if created > now + 86400 or created < now - 31536000:
         return
 
-    # Check if page already exists
-    existing = mochi.db.row("select * from pages where id=?", id)
+    # The page is read and written in one transaction, which holds the write
+    # lock from its start: on a source the version this event takes is one
+    # past the page's under the lock, so two changes at once take two
+    # versions, and the fan-out goes as it commits, in the order they took
+    # them (broadcast_event).
+    handle = mochi.db.transaction()
+    existing = handle.row("select * from pages where id=?", id)
 
     # The page id is a global uid; refuse to touch one that already belongs to a
     # different wiki - a colliding id must never overwrite/reassign another
     # wiki's page in this per-user DB.
     if existing and existing["wiki"] != wiki:
+        handle.rollback()
         return
 
-    if page_clash(e, wikirow, wiki, sender, id, page):
+    if page_clash(handle, wiki, id, page):
+        handle.rollback()
+        clash_answer(e, wikirow, wiki, sender)
         return
 
     # The revision a replica's edit carries is held here once the edit is: on
@@ -3304,9 +3440,16 @@ def event_page_create(e):
     # the source's echo of the replica's own edit, applied without a
     # notification.
     claimed = e.content("revision")
-    held = revision_held(id, claimed, title, content)
+    held = revision_held(handle, id, claimed, title, content)
     replica = wikirow.get("source")
     if held and not replica:
+        handle.rollback()
+        return
+    # A source takes a replica's change only where it still holds the page
+    # the change was made from.
+    if not replica and not base_current(handle, e, existing):
+        handle.rollback()
+        replica_refuse(e, wiki, sender, "version")
         return
     version = page_version(wikirow, existing, version)
     if not replica:
@@ -3314,22 +3457,22 @@ def event_page_create(e):
 
     if existing:
         # Update existing page (may be restoring a deleted page)
-        mochi.db.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
+        handle.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
             page, title, content, author, created, created, version, id)
     else:
-        mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             id, wiki, page, title, content, author, created, created, version)
 
     # Create revision record with author name
     if replica:
-        revision_adopt(mochi.db, id, version, claimed)
-    revision, comment = event_revision(e, id, version)
-    mochi.db.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        revision_adopt(handle, id, version, claimed)
+    revision, comment = event_revision(e, handle.row, id, version)
+    handle.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         revision, id, content, title, author, name, created, version, comment)
 
     if replica:
-        pull_keep(mochi.db, wiki, "pages", id)
-        pull_keep(mochi.db, wiki, "revisions", revision)
+        pull_touch(handle, wiki, "pages", id)
+        pull_keep(handle, wiki, "revisions", revision)
     elif sender:
         # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/create", {
@@ -3343,7 +3486,8 @@ def event_page_create(e):
             "version": version,
             "revision": revision,
             "comment": comment
-        })
+        }, handle)
+    handle.commit()
 
     # Notify subscribers about new pages by other people. The P2P event
     # handler only fires for remote actions — the local user's own page
@@ -3424,22 +3568,35 @@ def event_page_update(e):
     if updated > now + 86400 or updated < now - 31536000:
         return
 
-    # Check if page exists
-    existing = mochi.db.row("select * from pages where id=?", id)
+    # One transaction from the page's read to its fan-out, as in
+    # event_page_create.
+    handle = mochi.db.transaction()
+    existing = handle.row("select * from pages where id=?", id)
 
     # Never touch a page id that already belongs to a different wiki.
     if existing and existing["wiki"] != wiki:
+        handle.rollback()
         return
 
-    if page_clash(e, wikirow, wiki, sender, id, page):
+    if page_clash(handle, wiki, id, page):
+        handle.rollback()
+        clash_answer(e, wikirow, wiki, sender)
         return
 
     # As in event_page_create: a revision held already is a second delivery
     # on a source, and on a replica the echo of its own edit.
     claimed = e.content("revision")
-    held = revision_held(id, claimed, title, content)
+    held = revision_held(handle, id, claimed, title, content)
     replica = wikirow.get("source")
     if held and not replica:
+        handle.rollback()
+        return
+    # A source takes a replica's edit only where it still holds the page the
+    # edit was made from: one queued while the source was out of reach, made
+    # from a version since overtaken, is refused, and the replica pulls.
+    if not replica and not base_current(handle, e, existing):
+        handle.rollback()
+        replica_refuse(e, wiki, sender, "version")
         return
     version = page_version(wikirow, existing, version)
     if not replica:
@@ -3447,22 +3604,22 @@ def event_page_update(e):
 
     if not existing:
         # Page doesn't exist locally - create it
-        mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             id, wiki, page, title, content, author, updated, updated, version)
     else:
-        mochi.db.execute("update pages set page=?, title=?, content=?, author=?, updated=?, version=? where id=?",
+        handle.execute("update pages set page=?, title=?, content=?, author=?, updated=?, version=? where id=?",
             page, title, content, author, updated, version, id)
 
     # Create revision record with author name
     if replica:
-        revision_adopt(mochi.db, id, version, claimed)
-    revision, comment = event_revision(e, id, version)
-    mochi.db.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        revision_adopt(handle, id, version, claimed)
+    revision, comment = event_revision(e, handle.row, id, version)
+    handle.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         revision, id, content, title, author, name, updated, version, comment)
 
     if replica:
-        pull_keep(mochi.db, wiki, "pages", id)
-        pull_keep(mochi.db, wiki, "revisions", revision)
+        pull_touch(handle, wiki, "pages", id)
+        pull_keep(handle, wiki, "revisions", revision)
     elif sender:
         # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/update", {
@@ -3476,7 +3633,8 @@ def event_page_update(e):
             "version": version,
             "revision": revision,
             "comment": comment
-        })
+        }, handle)
+    handle.commit()
 
     # Notify the local user about edits by other people. The P2P event
     # handler only fires for remote actions — the local user's own edits go
@@ -3532,13 +3690,17 @@ def event_page_delete(e):
     if deleted > now + 86400 or deleted < now - 31536000:
         return
 
-    # Check if page exists
-    existing = mochi.db.row("select * from pages where id=?", id)
+    # One transaction from the page's read to its fan-out, as in
+    # event_page_create.
+    handle = mochi.db.transaction()
+    existing = handle.row("select * from pages where id=?", id)
     if not existing:
+        handle.rollback()
         return
 
     # Never soft-delete a page id that belongs to a different wiki.
     if existing["wiki"] != wiki:
+        handle.rollback()
         return
 
     # A page deleted here already is, on a source, a second delivery or a
@@ -3547,23 +3709,31 @@ def event_page_delete(e):
     replica = wikirow.get("source")
     gone = existing["deleted"] != 0
     if gone and not replica:
+        handle.rollback()
+        return
+    # As for an edit: a delete made from a page the source has since moved
+    # past is refused.
+    if not replica and not base_current(handle, e, existing):
+        handle.rollback()
+        replica_refuse(e, wiki, sender, "version")
         return
     version = page_version(wikirow, existing, version)
     if not replica:
         deleted = now
 
     # Soft delete
-    mochi.db.execute("update pages set deleted=?, version=? where id=?", deleted, version, id)
+    handle.execute("update pages set deleted=?, version=? where id=?", deleted, version, id)
 
     if replica:
-        pull_keep(mochi.db, wiki, "pages", id)
+        pull_touch(handle, wiki, "pages", id)
     elif sender:
         # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/delete", {
             "id": id,
             "deleted": deleted,
             "version": version
-        })
+        }, handle)
+    handle.commit()
     if gone:
         notify_websocket(wiki, "pages", existing.get("page") or "")
         return
@@ -3627,6 +3797,14 @@ def event_redirect_set(e):
     if source == target:
         return
 
+    # On a replica the source's word on this redirect is the latest, its echo
+    # of a redirect set here included, so a pull under way keeps the row and
+    # leaves it as this event does (pull_touch), whatever becomes of the event
+    # below.
+    replica = wikirow.get("source")
+    if replica:
+        pull_touch(mochi.db, wiki, "redirects", source)
+
     # A redirect must not shadow a live page: get_page consults redirects first,
     # so one whose source is an existing slug hides that page from every reader.
     # Same rule as action_redirect_set.
@@ -3641,29 +3819,27 @@ def event_redirect_set(e):
         request_resync(wiki)
         return
 
-    # Validate timestamp is within reasonable range (not more than 1 day in future or 1 year in past)
+    # A replica takes the source's time as sent, within a day ahead and a year
+    # behind. A source stamps a replica's redirect with its own clock, as it
+    # does a page edit: the replica's chose the order of every holder's copy,
+    # and one a day ahead made them all drop the owner's changes to it for
+    # that day.
     now = mochi.time.now()
-    if created > now + 86400 or created < now - 31536000:
+    if not replica:
+        created = now
+    elif created > now + 86400 or created < now - 31536000:
         return
 
-    # LWW gate: an event no newer than the local row is a stale duplicate from a
-    # concurrent setter; drop it. Same-millisecond ties let whichever arrived
-    # first stick.
-    local = mochi.db.row("select created from redirects where wiki=? and source=?", wiki, source)
-    if local and local["created"] >= created:
-        return
-
-    # Insert or update redirect
+    # No gate on the time of the row held: a source takes its replicas'
+    # changes in the order they arrive, and a replica the source's in the
+    # order it sends them (core delivers a stream in order).
     mochi.db.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki, source, target, created)
 
     # If this is a source wiki and the event came from a replica, pass it on to
     # every replica, the sender too: without it a redirect set on one replica
     # reaches the source and stops there, and the sender's own copy is the
-    # source's again, which a pull under way there keeps (pull_keep). The LWW
-    # gate above makes the extra delivery harmless.
-    if wikirow.get("source"):
-        pull_keep(mochi.db, wiki, "redirects", source)
-    elif sender:
+    # source's again.
+    if not replica and sender:
         broadcast_event(wiki, "redirect/set", {"source": source, "target": target, "created": created})
 
     notify_websocket(wiki, "redirect", source)
@@ -3695,7 +3871,11 @@ def event_redirect_delete(e):
 
     mochi.db.execute("delete from redirects where wiki=? and source=?", wiki, source)
 
-    if not wikirow.get("source") and sender:
+    # A pull under way leaves it deleted: a part the source read before the
+    # delete would put it back (pull_touch).
+    if wikirow.get("source"):
+        pull_touch(mochi.db, wiki, "redirects", source)
+    elif sender:
         broadcast_event(wiki, "redirect/delete", {"source": source})
 
     notify_websocket(wiki, "redirect", source)
@@ -3747,10 +3927,10 @@ def event_tag_add(e):
     mochi.db.execute("insert or ignore into tags (page, tag) values (?, ?)", page, tag)
 
     # Pass a replica's tag on to every replica, the sender too, whose own copy
-    # is then the source's (pull_keep); insert-or-ignore makes the extra
+    # is then the source's (pull_touch); insert-or-ignore makes the extra
     # delivery a no-op for anyone who already has it.
     if wikirow.get("source"):
-        pull_keep(mochi.db, wiki, "tags", pull_tag(page, tag))
+        pull_touch(mochi.db, wiki, "tags", pull_tag(page, tag))
     elif sender:
         broadcast_event(wiki, "tag/add", {"page": page, "tag": tag})
 
@@ -3790,7 +3970,10 @@ def event_tag_remove(e):
 
     mochi.db.execute("delete from tags where page=? and tag=?", page, tag)
 
-    if not wikirow.get("source") and sender:
+    # A pull under way leaves it removed (pull_touch).
+    if wikirow.get("source"):
+        pull_touch(mochi.db, wiki, "tags", pull_tag(page, tag))
+    elif sender:
         broadcast_event(wiki, "tag/remove", {"page": page, "tag": tag})
 
     # The event names the page by id; the reader's page is held by slug.
@@ -4009,6 +4192,7 @@ def event_deleted(e):
         return
     mochi.db.execute("update wikis set gone=1, pull=0 where id=?", wiki)
     mochi.db.execute("delete from stale where wiki=?", wiki)
+    mochi.db.execute("delete from fresh where wiki=?", wiki)
     notify_websocket(wiki)
 
 # Handle refused - the source refused an event this replica sent
@@ -4026,6 +4210,9 @@ def event_refused(e):
     if not validate_event_sender(wikirow, wiki, e.header("from")):
         return
 
+    # What is discarded here is the pull's to take again as the source holds
+    # it, even where an event from the source marked it meanwhile
+    # (pull_discard).
     event = e.content("event")
     if event in ("page/create", "page/update", "page/delete"):
         id = e.content("id")
@@ -4033,19 +4220,23 @@ def event_refused(e):
             mochi.db.execute("delete from tags where page=?", id)
             mochi.db.execute("delete from revisions where page=?", id)
             mochi.db.execute("delete from pages where id=? and wiki=?", id, wiki)
+            pull_discard(wiki, "pages", id)
     elif event == "tag/add":
         page = e.content("page")
         tag = e.content("tag")
         if type(page) == "string" and type(tag) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", page, wiki):
             mochi.db.execute("delete from tags where page=? and tag=?", page, tag)
+            pull_discard(wiki, "tags", pull_tag(page, tag))
     elif event == "redirect/set":
         source = e.content("source")
         if type(source) == "string":
             mochi.db.execute("delete from redirects where wiki=? and source=?", wiki, source)
+            pull_discard(wiki, "redirects", source)
     elif event == "comment/create":
         id = e.content("id")
         if type(id) == "string" and mochi.db.exists("select 1 from comments where id=? and wiki=?", id, wiki):
-            delete_comment_tree(id, wiki)
+            for removed in delete_comment_tree(id, wiki):
+                pull_discard(wiki, "comments", removed)
     elif event in ("attachment/create", "attachment/update"):
         # An upload the source never took goes; an annotation it refused goes
         # with its row, which the resync files again as the source holds it -
@@ -4559,9 +4750,9 @@ def event_attachment_add(e):
         source = wikirow.get("source") or sender
         attachment_store(attachments, source, wiki)
         # What the source names is the source's, a row this replica uploaded
-        # included, so a pull under way keeps it.
+        # included, so a pull under way keeps it as this event leaves it.
         if wikirow.get("source"):
-            pull_attachments(mochi.db, wiki, attachments)
+            pull_attachments(mochi.db, wiki, attachments, pull_touch)
 
     notify_websocket(wiki, "attachment")
 
@@ -4589,6 +4780,9 @@ def event_attachment_remove(e):
         att = attachment_get(attachment_id)
         if att and attachment_bound(att, wiki, comment_member(wiki)):
             attachment_delete(attachment_id)
+            # A pull under way leaves it removed (pull_touch).
+            if wikirow.get("source"):
+                pull_touch(mochi.db, wiki, "attachments", attachment_id)
 
     notify_websocket(wiki, "attachment")
 
@@ -4699,10 +4893,12 @@ def sync_completed(wiki, source, pull=0):
 # meanwhile, takes off the keys it names (pull_keep); pull_finish, at the last
 # part, deletes what is left. A row made after the pull began is never in the
 # set, so a change that arrives while the pull runs is not taken for one the
-# source lost. A newer pull starts its own set, and the older one's last part
-# then leaves it be.
+# source lost. An event from the source also marks what it named (`fresh`,
+# pull_touch), and a part leaves those rows as the event left them. A newer
+# pull starts its own sets, and the older one's last part then leaves them be.
 def pull_begin(wiki, pull):
     mochi.db.execute("delete from stale where wiki=?", wiki)
+    mochi.db.execute("delete from fresh where wiki=?", wiki)
     mochi.db.execute("update wikis set pull=? where id=?", pull, wiki)
     mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'pages', id from pages where wiki=?", wiki, wiki)
     mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'revisions', r.id from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0", wiki, wiki)
@@ -4723,14 +4919,40 @@ def pull_keep(handle, wiki, list, key):
     if type(key) == "string" and key:
         handle.execute("delete from stale where wiki=? and list=? and key=?", wiki, list, key)
 
-# pull_attachments(handle, wiki, rows): pull_keep for each attachment row a
-# dump or an event names; anything but a list names none.
-def pull_attachments(handle, wiki, rows):
+# pull_touch(handle, wiki, list, key): an event from the source made, changed
+# or removed this row. A pull under way keeps it (pull_keep) and leaves it as
+# the event left it: the source may have read the part naming it before the
+# event, and that part would put back what the event changed or removed.
+# handle is mochi.db or the event's transaction.
+def pull_touch(handle, wiki, list, key):
+    if type(key) != "string" or not key:
+        return
+    pull_keep(handle, wiki, list, key)
+    if handle.exists("select 1 from wikis where id=? and pull!=0", wiki):
+        handle.execute("insert or ignore into fresh (wiki, list, key) values (?, ?, ?)", wiki, list, key)
+
+# pull_fresh(handle, wiki, list, key) -> whether an event from the source has
+# named this row since the pull under way began (pull_touch), so a part's row
+# for it is no newer than what the event left.
+def pull_fresh(handle, wiki, list, key):
+    return handle.exists("select 1 from fresh where wiki=? and list=? and key=?", wiki, list, key)
+
+# pull_discard(wiki, list, key): this replica dropped its copy of a row the
+# source refused (event_refused), which the pull under way then takes again
+# as the source holds it, even where an event marked it before.
+def pull_discard(wiki, list, key):
+    if type(key) == "string" and key:
+        mochi.db.execute("delete from fresh where wiki=? and list=? and key=?", wiki, list, key)
+
+# pull_attachments(handle, wiki, rows, named): pull_keep, or pull_touch for an
+# event, for each attachment row a dump or an event names; anything but a
+# list names none.
+def pull_attachments(handle, wiki, rows, named=pull_keep):
     if type(rows) not in ["list", "tuple"]:
         return
     for row in rows:
         if type(row) == "dict":
-            pull_keep(handle, wiki, "attachments", row.get("id"))
+            named(handle, wiki, "attachments", row.get("id"))
 
 # pull_finish(wiki, pull): the last part of the pull begun at `pull` has
 # arrived, so what it held at the start and no part named is no longer the
@@ -4760,6 +4982,7 @@ def pull_finish(wiki, pull):
             if att and attachment_bound(att, wiki, comment_member(wiki)):
                 attachment_delete(key)
     mochi.db.execute("delete from stale where wiki=?", wiki)
+    mochi.db.execute("delete from fresh where wiki=?", wiki)
     mochi.db.execute("update wikis set pull=0 where id=?", wiki)
     # A page the pull named and then set aside for another the source put at
     # its slug (page_take) was moved at the source while the pull ran; the
@@ -4817,13 +5040,23 @@ def import_sync_dump(wiki, dump, notify=True):
     # replica's own count, ahead of the source's, no longer holds the page
     # back. Every row is checked as the event path checks it, and a row that
     # fails is skipped rather than ending the import.
+    # Each list keeps every key a row names before any check of the row: the
+    # source still holds that row, so the pull's end leaves the copy held
+    # here, one from before a check was added included (pull_finish). And a
+    # row an event from the source named since the pull began is left as the
+    # event left it (pull_fresh).
     pages = dump.get("pages") or []
     for p in pages:
         if type(p) != "dict":
             continue
         id = p.get("id")
+        if not sync_identifier(id):
+            continue
+        pull_keep(handle, wiki, "pages", id)
+        if pull_fresh(handle, wiki, "pages", id):
+            continue
         version = p.get("version")
-        if not sync_identifier(id) or not valid_version(version):
+        if not valid_version(version):
             continue
         if not dump_text(p, ["page", "title", "content", "author"]):
             continue
@@ -4848,7 +5081,8 @@ def import_sync_dump(wiki, dump, notify=True):
         # names the entity history and the changes list resolve.
         if not deleted and not mochi.text.valid(author, "entity"):
             continue
-        page_take(handle, wiki, id, slug)
+        if not page_take(handle, wiki, id, slug):
+            continue
         existing = handle.row("select page, title, content, author, version, deleted from pages where id=?", id)
         if not existing:
             handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version, deleted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -4861,7 +5095,6 @@ def import_sync_dump(wiki, dump, notify=True):
         elif existing["page"] != slug or existing["title"] != title or existing["content"] != content or existing["author"] != author or existing["version"] != version or existing["deleted"] != 0:
             handle.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
                 slug, title, content, author, dump_number(p.get("created")), dump_number(p.get("updated")), version, id)
-        pull_keep(handle, wiki, "pages", id)
 
     # Import revisions. The page must be one this wiki holds - the foreign key
     # alone is satisfied by ANY page in the database, so without this a dump can
@@ -4872,8 +5105,11 @@ def import_sync_dump(wiki, dump, notify=True):
         if type(r) != "dict":
             continue
         id = r.get("id")
+        if not sync_identifier(id):
+            continue
         version = r.get("version")
-        if not sync_identifier(id) or not valid_version(version):
+        pull_keep(handle, wiki, "revisions", revision_key(handle.row, r.get("page"), version, id))
+        if not valid_version(version):
             continue
         if not dump_text(r, ["page", "title", "content", "author", "name", "comment"]):
             continue
@@ -4895,21 +5131,23 @@ def import_sync_dump(wiki, dump, notify=True):
         handle.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stored, page, r.get("content", ""), r.get("title", ""), r.get("author", ""), r.get("name", ""),
             dump_number(r.get("created")), version, revision_note(r.get("comment", "")))
-        pull_keep(handle, wiki, "revisions", stored)
 
-    # Import tags - same rule as revisions.
+    # Import tags - same rule as revisions. A tag is held lowercased, so the
+    # key is taken from the row as one is stored.
     tags = dump.get("tags") or []
     for t in tags:
         if type(t) != "dict" or not dump_text(t, ["page", "tag"]):
             continue
         page = t.get("page", "")
+        tag = t.get("tag", "").lower().strip()
+        pull_keep(handle, wiki, "tags", pull_tag(page, tag))
+        if pull_fresh(handle, wiki, "tags", pull_tag(page, tag)):
+            continue
         if page_outside_wiki(page, wiki, handle):
             continue
-        tag = t.get("tag", "").lower().strip()
         if not tag or tag_problem(tag):
             continue
         handle.execute("insert or ignore into tags (page, tag) values (?, ?)", page, tag)
-        pull_keep(handle, wiki, "tags", pull_tag(page, tag))
 
     # Import redirects
     redirects = dump.get("redirects") or []
@@ -4918,7 +5156,12 @@ def import_sync_dump(wiki, dump, notify=True):
             continue
         source_slug = (r.get("source") or "").strip()
         target_slug = (r.get("target") or "").strip()
-        if not source_slug or not target_slug:
+        if not source_slug:
+            continue
+        pull_keep(handle, wiki, "redirects", source_slug)
+        if pull_fresh(handle, wiki, "redirects", source_slug):
+            continue
+        if not target_slug:
             continue
         # redirects is keyed (wiki, source): unbounded source means unbounded
         # rows as well as an unbounded string.
@@ -4929,8 +5172,6 @@ def import_sync_dump(wiki, dump, notify=True):
         # resolving while nothing is deleted).
         if slug_problem(source_slug):
             continue
-        # One the source names is kept even where it is not written below.
-        pull_keep(handle, wiki, "redirects", source_slug)
         if handle.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki, source_slug):
             continue
         handle.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki, source_slug, target_slug, dump_number(r.get("created")))
@@ -4951,6 +5192,12 @@ def import_sync_dump(wiki, dump, notify=True):
             continue
         id = c.get("id")
         if not comment_identifier(id):
+            continue
+        # Kept with its files, as every list keeps what a row names, so a
+        # comment held from before signatures were required stays.
+        pull_keep(handle, wiki, "comments", id)
+        pull_attachments(handle, wiki, c.get("attachments"))
+        if pull_fresh(handle, wiki, "comments", id):
             continue
         # Every field is checked before any is used: a non-string aborted the
         # whole import at len() or slug_problem. created and edited are signed,
@@ -4997,12 +5244,15 @@ def import_sync_dump(wiki, dump, notify=True):
         # where every comment comes from the source, it is the source.
         handle.execute("replace into comments (id, wiki, page, parent, author, name, body, created, edited, deleted, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
             id, wiki, c.get("page", ""), parent, author, name, body, created, edited, wikirow_local.get("source") or "", signature)
-        pull_keep(handle, wiki, "comments", id)
-        pull_attachments(handle, wiki, c.get("attachments"))
         imported_comments.append(c)
 
-    # The wiki's own attachments the source names stay.
+    # The wiki's own attachments the source names stay, and those an event
+    # from the source named since the pull began are left as it left them.
     pull_attachments(handle, wiki, dump.get("attachments"))
+    attachments = dump.get("attachments")
+    if type(attachments) not in ["list", "tuple"]:
+        attachments = []
+    attachments = [row for row in attachments if type(row) != "dict" or type(row.get("id")) != "string" or not pull_fresh(handle, wiki, "attachments", row.get("id"))]
 
     # Whether the source accepts this person's edits, from every reply: the
     # write actions here require it as well as the local rules. A reply
@@ -5022,7 +5272,6 @@ def import_sync_dump(wiki, dump, notify=True):
     # actually committed, or a rolled-back import would leave metadata behind.
     source = dump.get("source")
     if source:
-        attachments = dump.get("attachments") or []
         if attachments:
             attachment_store(attachments, source, wiki)
         # Only comments that landed under this wiki. attachment_store binds a
@@ -5091,7 +5340,7 @@ def page_comment_count(wiki_id, page_slug):
         return row["count"]
     return 0
 
-# Helper: Delete a comment and all its descendants.
+# Helper: Delete a comment and all its descendants, answering the ids deleted.
 # Collected iteratively with a worklist rather than recursively so a deeply
 # nested (adversarial) comment chain can't blow the Starlark stack. `parent`
 # is not a foreign key, so deletion order is unconstrained.
@@ -5108,6 +5357,7 @@ def delete_comment_tree(comment_id, wiki_id):
         for att in (attachment_list(cid, wiki_id, kind="comment") or []):
             attachment_delete(att["id"])
         mochi.db.execute("delete from comments where id=? and wiki=?", cid, wiki_id)
+    return pending
 
 # List comments for a page
 def action_page_comments(a):
@@ -5461,7 +5711,7 @@ def event_comment_create(e):
     held = mochi.db.row("select wiki, author, signature from comments where id=?", id)
     if held:
         if wikirow.get("source") and held["wiki"] == wiki and held["author"] == author and held["signature"] == signature:
-            pull_keep(mochi.db, wiki, "comments", id)
+            pull_touch(mochi.db, wiki, "comments", id)
             pull_attachments(mochi.db, wiki, e.content("attachments"))
             notify_websocket(wiki, "comment", page)
         return
@@ -5525,7 +5775,7 @@ def event_comment_create(e):
         # pull under way there keeps.
         broadcast_event(wiki, "comment/create", rebroadcast)
     elif wikirow.get("source"):
-        pull_keep(mochi.db, wiki, "comments", id)
+        pull_touch(mochi.db, wiki, "comments", id)
 
     # Notify the local user about comments by other people. The P2P event
     # handler only fires for remote actions — the local user's own
@@ -5601,6 +5851,12 @@ def event_comment_edit(e):
     # (origin='') are never remotely editable.
     if local["origin"] != sender and not replica_can(wikirow, wiki, sender, "manage", e):
         return
+    # On a replica the source's word on the comment is the latest, its echo of
+    # an edit made here included, which the gate below drops: a pull under way
+    # leaves the comment as it is held after this event (pull_touch), rather
+    # than putting back a body the source read before the edit.
+    if wikirow.get("source"):
+        pull_touch(mochi.db, wiki, "comments", id)
     if local["edited"] >= edited:
         return
 
@@ -5650,7 +5906,13 @@ def event_comment_delete(e):
     if comment.get("origin", "") != sender and not replica_can(wikirow, wiki, sender, "manage", e):
         return
 
-    delete_comment_tree(id, wiki)
+    removed = delete_comment_tree(id, wiki)
+
+    # A pull under way leaves the comment and its replies deleted: a part the
+    # source read before the delete would put them back (pull_touch).
+    if wikirow.get("source"):
+        for gone in removed:
+            pull_touch(mochi.db, wiki, "comments", gone)
 
     # Re-broadcast if we are the source wiki
     if not wikirow.get("source") and sender:
@@ -5826,32 +6088,39 @@ def action_attachment_delete(a):
     author = a.user.identity.id
     name = a.user.identity.name
 
-    for page in pages:
+    for found in pages:
+        # Each page read again and written in a transaction of its own, as
+        # action_page_edit does: the version it takes and the text it changes
+        # are the page's as it stands under the lock.
+        handle = mochi.db.transaction()
+        page = handle.row("select id, page, title, content, version from pages where id=? and deleted=0", found["id"])
+        if not page:
+            handle.rollback()
+            continue
         new_content = remove_attachment_references(page["content"], id)
-        if new_content != page["content"]:
-            # Use atomic version increment to prevent race conditions
-            mochi.db.execute("update pages set content=?, author=?, updated=?, version=version+1 where id=?",
-                new_content, author, now, page["id"])
-            version = mochi.db.row("select version from pages where id=?", page["id"])["version"]
-            comment = system_comment("revisions.attachment")
-            revision = create_revision(page["id"], page["title"], new_content, author, name, version, comment)
-            # Notify: source broadcasts to replicas, replica notifies source
-            event_data = {
-                "id": page["id"],
-                "page": page["page"],
-                "title": page["title"],
-                "content": new_content,
-                "author": author,
-                "name": name,
-                "updated": now,
-                "version": version,
-                "revision": revision,
-                "comment": comment
-            }
-            if source:
-                source_send(wiki, "page/update", event_data)
-            else:
-                broadcast_event(wiki["id"], "page/update", event_data)
+        if new_content == page["content"]:
+            handle.rollback()
+            continue
+        base = page_base(page["id"], page["version"], handle)
+        version = page["version"] + 1
+        handle.execute("update pages set content=?, author=?, updated=?, version=? where id=?",
+            new_content, author, now, version, page["id"])
+        comment = system_comment("revisions.attachment")
+        revision = create_revision(page["id"], page["title"], new_content, author, name, version, comment, handle)
+        # Notify: source broadcasts to replicas, replica notifies source
+        event_data = {
+            "id": page["id"],
+            "page": page["page"],
+            "title": page["title"],
+            "content": new_content,
+            "author": author,
+            "name": name,
+            "updated": now,
+            "version": version,
+            "revision": revision,
+            "comment": comment
+        }
+        page_send(wiki, handle, "page/update", event_data, base)
 
     # Notify source of attachment deletion (if replica)
     if source:
