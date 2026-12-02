@@ -401,16 +401,22 @@ function SettingsTab() {
       {data?.settings?.source && (
         <Section
           title={t`Subscription`}
-          description={t`This wiki is subscribed to a source wiki and receives updates from it.`}
+          description={
+            data.settings.gone
+              ? t`The source wiki has been deleted.`
+              : t`This wiki is subscribed to a source wiki and receives updates from it.`
+          }
           action={
-            <Button
-              variant='outline'
-              onClick={() => void handleSync()}
-              loading={syncPending}
-              icon={<RefreshCw className='me-2 h-4 w-4' />}
-            >
-              {t`Sync now`}
-            </Button>
+            !data.settings.gone && (
+              <Button
+                variant='outline'
+                onClick={() => void handleSync()}
+                loading={syncPending}
+                icon={<RefreshCw className='me-2 h-4 w-4' />}
+              >
+                {t`Sync now`}
+              </Button>
+            )
           }
         >
           <div className='divide-y-0'>

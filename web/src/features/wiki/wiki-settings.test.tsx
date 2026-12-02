@@ -205,3 +205,34 @@ describe('WikiSettings replica with no name', () => {
   })
 })
 
+
+// A copy whose source wiki was deleted keeps its pages to read; it says the
+// source is gone and offers no sync, which the server would refuse.
+describe('WikiSettings subscription', () => {
+  function settings(value: { source: string; gone?: boolean }) {
+    get.mockReset()
+    get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === '/wikis/w1/-/settings'
+          ? { settings: { home: 'home', ...value } }
+          : {}
+      )
+    )
+  }
+
+  it('offers a sync while the source is there', async () => {
+    settings({ source: 'source1' })
+    renderTab('settings')
+    expect(await screen.findByRole('button', { name: 'Sync now' })).toBeTruthy()
+    expect(screen.queryByText('The source wiki has been deleted.')).toBeNull()
+  })
+
+  it('says the source is gone and offers no sync', async () => {
+    settings({ source: 'source1', gone: true })
+    renderTab('settings')
+    expect(
+      await screen.findByText('The source wiki has been deleted.')
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull()
+  })
+})

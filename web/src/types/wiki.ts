@@ -198,7 +198,8 @@ export interface SearchResponse {
 // Settings
 interface WikiSettings {
   home: string
-  [key: string]: string
+  source: string
+  gone?: boolean
 }
 
 export interface SettingsResponse {

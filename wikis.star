@@ -15,19 +15,31 @@ def remote_error(a, response, code=502):
         a.error.label(remote_status(response, code), "errors.remote")
     else:
         # The remote sends a stable label key; localise it in the caller's language.
-        a.error.label(remote_status(response, code), response.get("error", "errors.remote"))
+        a.error.label(remote_status(response, code), remote_key(response.get("error")))
+
+# remote_key(value) -> the label a far end's refusal is shown under: its own key
+# when that names one of this app's error labels, else errors.remote. The key is
+# the peer's to choose, so a non-string, which aborted the action as a 500, or a
+# key no label answers, which put the peer's own text in front of the user, is
+# not shown. mochi.app.label answers an unknown key with the key itself.
+def remote_key(value):
+    if type(value) != "string" or not value.startswith("errors.") or len(value) > 100:
+        return "errors.remote"
+    if mochi.app.label(value) == value:
+        return "errors.remote"
+    return value
 
 # remote_status is the status a far end's refusal is answered with here: its
-# own code when that is an error status, else [code]. A 401 becomes 502: to
-# every client of this server 401 means the caller's own session has ended,
-# and a peer's answer says nothing about that session.
+# own code when that is an error status, else [code]. A 401 or 407 becomes 502:
+# to every client of this server they mean the caller's own session or proxy
+# wants signing in, and a peer's answer says nothing about either.
 def remote_status(response, code=502):
     status = response.get("code", code)
     if type(status) == "float":
         status = int(status)
     if type(status) != "int" or status < 400 or status > 599:
         return code
-    if status == 401:
+    if status == 401 or status == 407:
         return 502
     return status
 
@@ -39,8 +51,10 @@ def notify(topic, object="", title="", body="", url="", name="", event_id=""):
 def database_create():
     # Wikis table - source is the upstream wiki entity ID for joined wikis, server is the remote server URL
     # edit: on a replica, whether the source's last sync reply accepts this
-    # person's edits (replica_editable); unused on a source.
-    mochi.db.execute("create table if not exists wikis (id text primary key, name text not null, home text not null default 'home', source text not null default '', server text not null default '', created integer not null, synced integer not null default 0, edit integer not null default 1)")
+    # person's edits (replica_editable); unused on a source. gone: on a
+    # replica, set when its source said it was deleted (event_deleted); the
+    # copy stays, read only. pull: when the pull whose keys `stale` holds began.
+    mochi.db.execute("create table if not exists wikis (id text primary key, name text not null, home text not null default 'home', source text not null default '', server text not null default '', created integer not null, synced integer not null default 0, edit integer not null default 1, gone integer not null default 0, pull integer not null default 0)")
 
     # Pages table
     mochi.db.execute("create table if not exists pages (id text primary key, wiki text not null references wikis(id), page text not null, title text not null, content text not null, author text not null, created integer not null, updated integer not null, version integer not null default 1, deleted integer not null default 0)")
@@ -84,6 +98,12 @@ def database_create():
     # Outbound-request throttle. Core rate-limits inbound P2P and outbound HTTP
     # but not outbound mochi.remote.request, so the app has to bound its own.
     mochi.db.execute("create table if not exists throttle (key text not null primary key, last integer not null)")
+
+    # On a replica, the rows a pull from the source has not yet named: each one
+    # held when the pull began, by list (a SYNC_LISTS name) and key. What is
+    # left when the last part has arrived is no longer the source's, and goes
+    # (pull_finish).
+    mochi.db.execute("create table if not exists stale (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
 
     # Attachments now live in this database, owned by the shared library, rather
     # than in core's managed store.
@@ -204,6 +224,17 @@ def database_upgrade(version):
     # none before, a deny of each level, is written so again.
     if version == 18:
         access_veto()
+    # Schema 19: a replica marks a source that said it was deleted (gone), and
+    # a pull from the source keeps the rows it has not named yet (stale) from
+    # its first part (pull) to its last, so that what the source no longer
+    # holds goes from the replica too.
+    if version == 19:
+        columns = [c["name"] for c in mochi.db.table("wikis")]
+        if "gone" not in columns:
+            mochi.db.execute("alter table wikis add column gone integer not null default 0")
+        if "pull" not in columns:
+            mochi.db.execute("alter table wikis add column pull integer not null default 0")
+        mochi.db.execute("create table if not exists stale (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
 
 # Has this outbound operation run within `seconds`? Records the attempt when
 # not. Core rate-limits inbound P2P and outbound HTTP but not outbound
@@ -543,12 +574,21 @@ idle_resync_age = 7 * 86400
 # (it is defined after this). force, for a resync the user asks for, starts it
 # at once whatever is under way.
 def request_resync(wiki_id, budget=None, force=False):
-    """Returns True iff every part of a fresh sync dump was fetched and applied
-    within this call. A pull that runs out of time is continued by
-    schedule_sync; one that fails waits for the next resync."""
-    row = mochi.db.row("select source, server, synced from wikis where id=?", wiki_id)
+    """Answers what became of the pull: "complete" when every part of a fresh
+    dump was fetched and applied within this call, "continuing" when a
+    continuation (schedule_sync) takes the rest, "deferred" when another pull
+    was under way or one ran within the last minute, "unanswered" when the
+    source did not answer and "failed" when a part did not import. A first
+    part that goes unanswered is tried again by a continuation, as a later
+    one is, so a page event_refused dropped is not left missing until some
+    other event asks again."""
+    row = mochi.db.row("select source, server, synced, gone from wikis where id=?", wiki_id)
     if not row or not row["source"]:
-        return False
+        return "failed"
+    # A source that said it was deleted answers no pull, and the copy keeps
+    # what it holds.
+    if row["gone"]:
+        return "failed"
     now = mochi.time.now()
     # A pull under way, its continuation pending, finishes first: one started
     # beside it would take the wiki again from the start. One within the last
@@ -558,8 +598,9 @@ def request_resync(wiki_id, budget=None, force=False):
     pending = sync_pending(wiki_id, "schedule_sync")
     if not force and (pending or (row["synced"] and now - row["synced"] < 60)):
         resync_defer(wiki_id, 61 if pending else 61 - (now - row["synced"]))
-        return False
+        return "deferred"
     mochi.db.execute("update wikis set synced=? where id=?", now, wiki_id)
+    pull_begin(wiki_id, now)
     peer = None
     if row["server"]:
         peer = mochi.remote.peer(row["server"])
@@ -567,14 +608,15 @@ def request_resync(wiki_id, budget=None, force=False):
     # aborts whichever handler triggered the resync.
     dump = sync_fetch(row["source"], peer, SYNC_START)
     if not sync_received(dump):
-        return False
+        sync_resume(wiki_id, row["source"], row["server"], "unanswered", SYNC_START, 0, pull=now)
+        return "unanswered"
     outcome, cursor, parts = sync_follow(wiki_id, row["source"], peer, dump, now, 0, SYNC_TIME if budget == None else budget)
     notify_websocket(wiki_id)
     if outcome != "complete":
-        sync_resume(wiki_id, row["source"], row["server"], outcome, cursor, parts)
-        return False
-    sync_completed(wiki_id, row["source"])
-    return True
+        sync_resume(wiki_id, row["source"], row["server"], outcome, cursor, parts, pull=now)
+        return "continuing" if outcome in ("stopped", "unanswered") else outcome
+    sync_completed(wiki_id, row["source"], now)
+    return "complete"
 
 # sync_pending(wiki_id, event) -> bool: whether a scheduled event of the wiki
 # is pending.
@@ -619,6 +661,19 @@ def source_send(wiki, event, content):
         {"from": wiki["id"], "to": wiki["source"], "service": "wikis", "event": event},
         content)
 
+# The peer a replica reaches its source at: the one its join pinned, else the
+# one the directory lists for the source. Empty when neither places it; an
+# event handler stops there, since a server address would mean a fetch.
+def source_peer(wiki):
+    server = wiki.get("server") or ""
+    if server.startswith("p2p/") and mochi.text.valid(server[len("p2p/"):], "peer"):
+        return server[len("p2p/"):]
+    entry = mochi.directory.get(wiki["source"])
+    location = entry.get("location") if type(entry) == "dict" else None
+    if type(location) == "string" and location.startswith("p2p/") and mochi.text.valid(location[len("p2p/"):], "peer"):
+        return location[len("p2p/"):]
+    return ""
+
 # Re-register with the source when the subscription has gone idle
 # (idle_resync_age): event_replicate is idempotent and pushes a sync dump.
 # touch() is keyed by source, so a dead source is poked once per window.
@@ -626,8 +681,8 @@ def maybe_resubscribe(a, wiki_id):
     user_id = a.user.identity.id if a.user else None
     if not user_id:
         return
-    row = mochi.db.row("select source, name, server from wikis where id=?", wiki_id)
-    if not row or not row["source"]:
+    row = mochi.db.row("select source, name, server, gone from wikis where id=?", wiki_id)
+    if not row or not row["source"] or row["gone"]:
         return
     source = row["source"]
     if mochi.time.now() - mochi.broadcast.seen(source) <= idle_resync_age:
@@ -640,8 +695,10 @@ def maybe_resubscribe(a, wiki_id):
 # Helper: Broadcast event to all replicas of a wiki via the durable
 # broadcast log. Sequence + log + gap-detection live in core. Replicas
 # whose view access has been revoked are filtered out client-side
-# before handing the recipient list to mochi.broadcast.send.
-def broadcast_event(wiki, event, data, exclude=None):
+# before handing the recipient list to mochi.broadcast.send. A replica's own
+# change goes back to it too: what the source stored is the replica's copy
+# then, a version the source assigned included.
+def broadcast_event(wiki, event, data):
     if not wiki:
         return
     resource = "wiki/" + wiki
@@ -659,7 +716,7 @@ def broadcast_event(wiki, event, data, exclude=None):
         # directory-listed; the core per-user directory carries the route
         # (learned when the replica registered), so no app-level peer pin.
         recipients.append(r["id"])
-    mochi.broadcast.send(wiki, wiki, recipients, "wikis", event, data, exclude or "")
+    mochi.broadcast.send(wiki, wiki, recipients, "wikis", event, data)
 
 # replica_allowed reports whether a replica may receive the wiki's fan-out. The
 # replica entity is an address, never the subject of an access rule: grants go
@@ -695,10 +752,10 @@ def sync_public(wiki, public):
 # view-only reader's edits succeeded here, went upstream, were refused without
 # an answer, and left the replica holding text nobody else has.
 def replica_editable(wiki_id):
-    row = mochi.db.row("select source, edit from wikis where id=?", wiki_id)
+    row = mochi.db.row("select source, edit, gone from wikis where id=?", wiki_id)
     if not row or not row["source"]:
         return True
-    return row["edit"] == 1
+    return row["edit"] == 1 and row["gone"] == 0
 
 # replicas_revalidate revokes the broadcast replay record of every replica that
 # no longer passes the view check. broadcast_event leaves such a replica out of
@@ -953,10 +1010,72 @@ def page_outside_wiki(page_id, wiki_id, handle=None):
     return not mochi.db.exists(query, page_id, wiki_id)
 
 # P2P version fields are never type-checked by core. A non-integer stored in the
-# column breaks every later comparison (Starlark refuses to order across types);
-# the upper bound stops a page being pinned above all future edits.
+# column breaks every later comparison (Starlark refuses to order across types).
+# A source assigns its own versions to what replicas send (page_version), so a
+# version can no longer pin a page above later edits; the bound is the largest
+# integer every client reads exactly, so a page a replica's sender pinned near
+# the old one still takes the source's next version.
 def valid_version(value):
-    return type(value) == "int" and value > 0 and value < 1000000000
+    return type(value) == "int" and value > 0 and value < 9007199254740992
+
+# page_version(wikirow, existing, version) -> the version a page event is
+# stored under: on a source the next of its own, whatever the replica sent -
+# the replica's count is its own, and one far ahead pinned the page above
+# every later edit - and on a replica the source's, as sent. A source echoes
+# what it stored to every replica, the sender included, so the sender takes
+# the version the source gave its edit.
+def page_version(wikirow, existing, version):
+    if wikirow.get("source"):
+        return version
+    return existing["version"] + 1 if existing else 1
+
+# page_clash(e, wikirow, wiki, sender, id, page) -> whether another page of the
+# wiki holds the slug a page event names, answering it when it does: a source
+# refuses the replica's change (replica_refuse), which drops its copy; a
+# replica pulls from its source, which takes the slug back from the page the
+# source no longer has there. pages(wiki, page) is unique, so writing over the
+# clash would abort the handler and hold the stream behind it.
+def page_clash(e, wikirow, wiki, sender, id, page):
+    row = mochi.db.row("select id from pages where wiki=? and page=?", wiki, page)
+    if not row or row["id"] == id:
+        return False
+    if wikirow.get("source"):
+        request_resync(wiki)
+    else:
+        replica_refuse(e, wiki, sender, "slug")
+    return True
+
+# page_take(handle, wiki, id, slug): the source names page id at slug, so
+# another page this replica holds there no longer is: the source moved it, or
+# never had it. That page is set aside under a slug no page can be given
+# (slug_problem refuses "~"), until the pull names it at its own slug or, at
+# its end, removes it unnamed (pull_finish). pages(wiki, page) is unique, so
+# writing over the holder aborted the import, and every later one.
+def page_take(handle, wiki, id, slug):
+    holder = handle.row("select id from pages where wiki=? and page=?", wiki, slug)
+    if holder and holder["id"] != id:
+        handle.execute("update pages set page=? where id=?", "~" + holder["id"], holder["id"])
+
+# revision_held(page, id, title, content): whether the revision an event names
+# is held here already: that id on the page, with the event's text. A second
+# delivery of an edit carries all of it; an edit naming an id an earlier
+# version holds carries other text, and is kept under an id derived from it
+# (revision_identifier), not dropped as a repeat.
+def revision_held(page, id, title, content):
+    if type(id) != "string" or not id:
+        return False
+    return mochi.db.exists("select 1 from revisions where id=? and page=? and title=? and content=?", id, page, title, content)
+
+# revision_adopt(handle, page, version, id): a revision this replica made, which
+# its source has stored under the version it assigned, is held here under that
+# version too, so the echo and the dump find the one row rather than adding a
+# second. handle is mochi.db or an import's transaction.
+def revision_adopt(handle, page, version, id):
+    if type(id) != "string" or not id:
+        return
+    held = handle.row("select page, version from revisions where id=?", id)
+    if held and held["page"] == page and str(held["version"]) != str(version):
+        handle.execute("update revisions set version=? where id=?", version, id)
 
 # System revision comments are stored as a label key plus arguments so each
 # reader and peer renders them in their own language; a user-supplied comment is
@@ -1011,6 +1130,15 @@ def revision_identifier(lookup, page, version, id):
         elif mochi.text.valid(id, "id"):
             return id
     return mochi.crypto.hash.sha256(str(page) + "/" + str(version) + "/" + str(id))[:32]
+
+# author_name(author) -> the name an author resolves to, or "" for a value the
+# lookup would refuse: mochi.entity.name raises on anything that is not an
+# entity id or a fingerprint, and one such row stored before authors were
+# checked would otherwise take a page's history and the changes list down.
+def author_name(author):
+    if type(author) != "string" or not (mochi.text.valid(author, "entity") or mochi.text.valid(author, "fingerprint")):
+        return ""
+    return mochi.entity.name(author) or ""
 
 # revision_note(comment) -> a peer's revision comment as stored: text, within
 # the dump's length, or none. A control character in one would break every
@@ -1125,6 +1253,20 @@ def action_share(a): # wikis_share
     if not mochi.entity.get(wiki_id):  # gated on a.user above
         a.error.label(403, "errors.access_denied")
         return
+    # A subscribed copy is not where the wiki lives: a link to it would make
+    # a copy of the copy, which nothing updates. It shares its source instead.
+    wiki = mochi.db.row("select id, source, server, gone from wikis where id=?", wiki_id)
+    if wiki and wiki["source"]:
+        if wiki["gone"]:
+            a.error.label(410, "errors.source_deleted")
+            return
+        peer = source_peer(wiki)
+        if not peer and wiki["server"]:
+            peer = mochi.remote.peer(wiki["server"]) or ""
+        if not peer:
+            a.error.label(502, "errors.unable_to_connect_to_server")
+            return
+        return {"data": {"link": "mochi://" + peer + "/" + wiki["source"], "peer": peer, "wiki": wiki["source"]}}
     peer = mochi.server.id()
     return {"data": {"link": "mochi://" + peer + "/" + wiki_id, "peer": peer, "wiki": wiki_id}}
 
@@ -1161,6 +1303,31 @@ def action_probe(a): # wikis_probe
     if response.get("error"):
         remote_error(a, response, 404)
         return
+    # The link names a copy: follow it once to the source the copy names, so
+    # the join is of the wiki that is kept up to date. A source that is itself
+    # a copy is not followed again.
+    source = response.get("source")
+    if type(source) == "string" and mochi.text.valid(source, "entity") and source != link_wiki:
+        source_peer_id = response.get("peer")
+        if type(source_peer_id) != "string" or not mochi.text.valid(source_peer_id, "peer"):
+            source_peer_id = ""
+        # The request has spent the shared outbound budget on the link above:
+        # the hop to the source answers only to that target's own.
+        if throttled("probe:" + source, 10):
+            a.error.label(429, "errors.too_many_requests")
+            return
+        response = mochi.remote.request(source, "wikis", "information", {"wiki": source}, source_peer_id)
+        if not response or type(response) != "dict":
+            a.error.label(502, "errors.unable_to_connect_to_server")
+            return
+        if response.get("error"):
+            remote_error(a, response, 404)
+            return
+        if response.get("source"):
+            a.error.label(400, "errors.invalid_url")
+            return
+        link_wiki = source
+        link_peer = source_peer_id
     return {"data": {
         "id": link_wiki,
         "name": response.get("name", ""),
@@ -1193,6 +1360,13 @@ def action_join(a):
         a.error.label(400, "errors.already_joined_this_wiki")
         return
 
+    # A wiki held here - the caller's own, or a copy they already joined - is
+    # never a source of another copy: a join of one's own wiki would replicate
+    # it to itself, and the copy and the source would answer each other.
+    if mochi.db.exists("select 1 from wikis where id=?", source):
+        a.error.label(400, "errors.cannot_join_own_wiki")
+        return
+
     if outbound_throttled("join", source):
         a.error.label(429, "errors.too_many_requests")
         return
@@ -1217,9 +1391,14 @@ def action_join(a):
     # Get the wiki name from the sync response. It is remote-authored and goes
     # straight into an entity name and the sidebar, so hold it to the same rule
     # action_rename applies locally.
+    # The name and home page are taken once, here: after the join they are the
+    # replica's own, and no later pull writes over them.
     name = dump.get("name") or ""
-    if not name or not mochi.text.valid(name, "name") or len(name) > 100:
+    if type(name) != "string" or not name or not mochi.text.valid(name, "name") or len(name) > 100:
         name = mochi.app.label("wiki.joined")
+    home = dump.get("home")
+    if type(home) != "string" or not home or slug_problem(home):
+        home = "home"
 
     # Create a new local entity for this wiki (private so it's not added to directory)
     entity = mochi.entity.create("wiki", name, "private", "")
@@ -1231,7 +1410,7 @@ def action_join(a):
     now = mochi.time.now()
     stored = server or ("p2p/" + peer if peer else "")
     mochi.db.execute("insert into wikis (id, name, home, source, server, created) values (?, ?, ?, ?, ?, ?)",
-        entity, name, dump.get("home") or "home", source, stored, now)
+        entity, name, home, source, stored, now)
 
     # Set up access rules, and below them the registration, before the pull:
     # a join whose pull stops short still leaves a replica its creator holds
@@ -1263,19 +1442,23 @@ def action_join(a):
     # goes to a continuation (schedule_sync), which tells an open page after
     # each window; a part that fails leaves the replica partial rather than
     # undoing the join, and the next resync pulls the dump again and fills it in.
+    pull_begin(entity, started)
     outcome, cursor, parts = sync_follow(entity, source, peer, dump, started, budget=0)
     notify_websocket(entity)
-    if outcome != "complete":
-        sync_resume(entity, source, stored, outcome, cursor, parts)
+    if outcome == "complete":
+        sync_completed(entity, source, started)
+    else:
+        sync_resume(entity, source, stored, outcome, cursor, parts, pull=started)
 
     fingerprint = mochi.entity.fingerprint(entity)
-    return {"data": {"id": entity, "name": name, "source": source, "fingerprint": fingerprint, "home": dump.get("home") or "home"}}
+    return {"data": {"id": entity, "name": name, "source": source, "fingerprint": fingerprint, "home": home}}
 
-# Delete a wiki and all its data
+# Sync a replica with its source at once (the Sync button). It registers with
+# the source again, so a source that dropped this replica after a long silence
+# takes it back, and pulls a fresh dump past request_resync's own minute and
+# any pull under way. The event handlers heal a replica by themselves on the
+# next event; this is for a user who will not wait.
 def action_resync(a):
-    """Force a fresh sync dump from the source wiki. The event handlers
-    self-heal via request_resync on the next inbound event; this action
-    lets the UI or a user trigger it explicitly."""
     if not a.user:
         a.error.label(401, "errors.not_logged_in")
         return
@@ -1285,24 +1468,33 @@ def action_resync(a):
         return
     # Gate before answering: the wiki is addressed by the route, so without this
     # a stranger could force someone else's replica to pull and re-import, and
-    # the source/no-source answer below would tell them which wikis are replicas.
+    # the answers below would tell them which wikis are replicas.
     if not check_access(a, wiki["id"], "manage"):
         a.error.label(403, "errors.access_denied")
         return
     if not wiki.get("source"):
-        # This wiki is itself the canonical source — nothing to resync from.
-        return {"data": {"synced": False}}
-    # A press starts a pull at once, past request_resync's own minute and any
-    # pull under way, which is right for a user pressing Resync but leaves
-    # nothing bounding how often they can press it.
+        a.error.label(400, "errors.no_upstream_wiki")
+        return
+    if wiki.get("gone"):
+        a.error.label(410, "errors.source_deleted")
+        return
+    # A press starts a pull at once, which is right for a user pressing Sync
+    # but leaves nothing else bounding how often they can press it.
     if outbound_throttled("resync", wiki["id"]):
         a.error.label(429, "errors.too_many_requests")
         return
+    source_send(wiki, "replicate", replicate_content(wiki.get("name") or "", wiki["id"], wiki["source"], a.user.identity.id))
     # Answered after the first part, as a join is: each further part may take
     # 30 seconds to arrive, past what a client waits. A continuation takes the
     # rest, and synced says whether the first was the last.
-    synced = request_resync(wiki["id"], 0, True)
-    return {"data": {"synced": synced}}
+    outcome = request_resync(wiki["id"], 0, True)
+    if outcome == "unanswered":
+        a.error.label(502, "errors.unable_to_connect_to_server")
+        return
+    if outcome == "failed":
+        a.error.label(500, "errors.failed_to_import_sync_data")
+        return
+    return {"data": {"ok": True, "synced": outcome == "complete"}}
 
 # Revoke a wiki's RSS access tokens (the core tokens, not just the rss rows) so a
 # removed wiki's ?token= URL stops authenticating. No-op when the wiki has no RSS
@@ -1361,7 +1553,13 @@ def action_delete(a):
     # 5. Delete comments, and the attachments they own
     delete_wiki_comments(wiki_id)
 
-    # 6. Delete replicas
+    # 6. Tell each replica the wiki is gone, so it keeps its copy read only
+    # rather than pulling from a source that no longer answers, and drop its
+    # record from the broadcast log. Sent as this entity, so before the entity
+    # delete below.
+    for r in mochi.db.rows("select id from replicas where wiki=?", wiki_id) or []:
+        mochi.message.send({"from": wiki_id, "to": r["id"], "service": "wikis", "event": "deleted"}, {})
+        mochi.broadcast.subscriber.remove(wiki_id, r["id"])
     mochi.db.execute("delete from replicas where wiki=?", wiki_id)
 
     # 7. Delete RSS tokens (core tokens too, not just the rss rows).
@@ -1901,7 +2099,7 @@ def action_page_history(a):
     # Resolve author names - use stored name if available, else try to resolve
     for rev in revisions:
         if not rev["name"]:
-            rev["name"] = mochi.entity.name(rev["author"]) or ""
+            rev["name"] = author_name(rev["author"])
 
     return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset}}
 
@@ -1939,7 +2137,7 @@ def action_page_revision(a):
 
     # Resolve author name from stored value or entity lookup
     stored_name = revision["name"] if revision["name"] else None
-    resolved_name = stored_name or mochi.entity.name(revision["author"]) or ""
+    resolved_name = stored_name or author_name(revision["author"])
 
     # The revision this one follows, which a comparison is made against. Not
     # version-1: a delete takes a version number and saves no revision.
@@ -2472,7 +2670,7 @@ def action_changes(a):
     # reader's language, as page history does
     for change in changes:
         if not change["name"]:
-            change["name"] = mochi.entity.name(change["author"]) or ""
+            change["name"] = author_name(change["author"])
         change["comment"] = revision_comment(change["comment"])
 
     return {"data": {"changes": changes, "total": total, "limit": limit, "offset": offset}}
@@ -2560,16 +2758,12 @@ def action_redirect_set(a):
     now = mochi.time.now()
     mochi.db.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki["id"], source, target, now)
 
-    # A source broadcasts to its replicas; a replica sends upstream and the
-    # source re-broadcasts. broadcast_event on a replica is a silent no-op (its
-    # replicas table is empty).
+    # A source broadcasts to its replicas; a replica sends upstream, by the peer
+    # it joined through as every other upstream change goes, and the source
+    # re-broadcasts.
     event_data = {"source": source, "target": target, "created": now}
-    upstream = wiki.get("source")
-    if upstream:
-        mochi.message.send(
-            {"from": wiki["id"], "to": upstream, "service": "wikis", "event": "redirect/set"},
-            event_data
-        )
+    if wiki.get("source"):
+        source_send(wiki, "redirect/set", event_data)
     else:
         broadcast_event(wiki["id"], "redirect/set", event_data)
 
@@ -2600,12 +2794,8 @@ def action_redirect_delete(a):
     mochi.db.execute("delete from redirects where wiki=? and source=?", wiki["id"], source)
 
     # Same routing as action_redirect_set.
-    upstream = wiki.get("source")
-    if upstream:
-        mochi.message.send(
-            {"from": wiki["id"], "to": upstream, "service": "wikis", "event": "redirect/delete"},
-            {"source": source}
-        )
+    if wiki.get("source"):
+        source_send(wiki, "redirect/delete", {"source": source})
     else:
         broadcast_event(wiki["id"], "redirect/delete", {"source": source})
 
@@ -2640,7 +2830,7 @@ def action_settings(a):
         a.error.label(403, "errors.access_denied")
         return
 
-    return {"data": {"settings": {"home": wiki["home"], "source": wiki.get("source", "")}}}
+    return {"data": {"settings": {"home": wiki["home"], "source": wiki.get("source", ""), "gone": wiki.get("gone", 0) == 1}}}
 
 # Update a wiki setting
 def action_settings_set(a):
@@ -3016,27 +3206,6 @@ def action_search(a):
 
 # EVENT HANDLERS
 
-# Helper: Check if incoming page update should be applied (conflict resolution)
-# Returns True if incoming update wins, False if local version should be kept
-def should_apply_update(local, version, updated, content):
-    if not local:
-        return True
-    if version > local["version"]:
-        return True
-    if version < local["version"]:
-        return False
-    # Same version: higher timestamp wins
-    if updated > local["updated"]:
-        return True
-    if updated < local["updated"]:
-        return False
-    # Same version + same timestamp: order on the content itself. This used to
-    # compare author ids, which decided the tie on a value the peer chooses -
-    # a low-sorting id won every collision. Both hosts hold both texts, so
-    # ordering on the text is deterministic and converges either way round,
-    # and it cannot be steered without also changing what gets written.
-    return content < local["content"]
-
 # Helper: who an inbound page event is attributed to. Authorship on the wire is
 # a claim, not a fact: nothing binds `author` to the sender, and it drives the
 # resolved display name (action_page_revisions) and the proxied person avatar
@@ -3100,6 +3269,10 @@ def event_page_create(e):
         return
 
     author, name = event_author(wikirow, wiki, sender, author, name)
+    # A source's claim stands on its replicas, but it is shown through
+    # mochi.entity.name, which raises on anything else.
+    if not mochi.text.valid(author, "entity"):
+        return
 
     # Same slug rules as the local actions: a remote peer must not be able to
     # plant a page whose name shadows or escapes a route on our side.
@@ -3123,34 +3296,42 @@ def event_page_create(e):
     if existing and existing["wiki"] != wiki:
         return
 
-    if existing:
-        # Apply conflict resolution
-        if not should_apply_update(existing, version, created, content):
-            return
+    if page_clash(e, wikirow, wiki, sender, id, page):
+        return
 
+    # The revision a replica's edit carries is held here once the edit is: on
+    # a source a second delivery of it changes nothing, and on a replica it is
+    # the source's echo of the replica's own edit, applied without a
+    # notification.
+    claimed = e.content("revision")
+    held = revision_held(id, claimed, title, content)
+    replica = wikirow.get("source")
+    if held and not replica:
+        return
+    version = page_version(wikirow, existing, version)
+    if not replica:
+        created = now
+
+    if existing:
         # Update existing page (may be restoring a deleted page)
         mochi.db.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
             page, title, content, author, created, created, version, id)
     else:
-        # pages(wiki, page) is UNIQUE and a constraint failure aborts the
-        # handler before the revision below. The peer chooses id and slug, so
-        # refuse the collision and leave the existing page intact.
-        if mochi.db.exists("select 1 from pages where wiki=? and page=?", wiki, page):
-            mochi.log.debug("Wiki " + wiki + " already holds slug " + page + ", refusing remote page " + id)
-            return
-
-        # Insert new page
         mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             id, wiki, page, title, content, author, created, created, version)
 
     # Create revision record with author name
+    if replica:
+        revision_adopt(mochi.db, id, version, claimed)
     revision, comment = event_revision(e, id, version)
     mochi.db.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         revision, id, content, title, author, name, created, version, comment)
 
-    # If this is a source wiki and event is from a replica, re-broadcast to
-    # other replicas, with the revision as stored here
-    if not wikirow.get("source") and sender:
+    if replica:
+        pull_keep(mochi.db, wiki, "pages", id)
+        pull_keep(mochi.db, wiki, "revisions", revision)
+    elif sender:
+        # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/create", {
             "id": id,
             "page": page,
@@ -3162,12 +3343,13 @@ def event_page_create(e):
             "version": version,
             "revision": revision,
             "comment": comment
-        }, exclude=sender)
+        })
 
     # Notify subscribers about new pages by other people. The P2P event
     # handler only fires for remote actions — the local user's own page
-    # creates go through the action handler directly, never here.
-    if author:
+    # creates go through the action handler directly, and the source's echo
+    # of one made here is held already.
+    if author and not held:
         wiki_name = wikirow.get("name") or ""
         notify_title = mochi.app.label("notifications.page_create.title", page=title, wiki=wiki_name)
         notify_body = mochi.app.label("notifications.page_create.body", author=name or author[:9])
@@ -3222,6 +3404,10 @@ def event_page_update(e):
         return
 
     author, name = event_author(wikirow, wiki, sender, author, name)
+    # A source's claim stands on its replicas, but it is shown through
+    # mochi.entity.name, which raises on anything else.
+    if not mochi.text.valid(author, "entity"):
+        return
 
     # Same slug rules as the local actions - a rename arriving over P2P must
     # not be able to move a page onto a route-shadowing or route-escaping name.
@@ -3245,35 +3431,40 @@ def event_page_update(e):
     if existing and existing["wiki"] != wiki:
         return
 
-    # pages(wiki, page) is UNIQUE: an insert on a taken slug or an update
-    # renaming onto one aborts the handler before the revision record. The peer
-    # chooses the slug, so refuse the clash.
-    clash = mochi.db.row("select id from pages where wiki=? and page=?", wiki, page)
-    if clash and clash["id"] != id:
-        mochi.log.debug("Wiki " + wiki + " already holds slug " + page + ", refusing remote update to page " + id)
+    if page_clash(e, wikirow, wiki, sender, id, page):
         return
+
+    # As in event_page_create: a revision held already is a second delivery
+    # on a source, and on a replica the echo of its own edit.
+    claimed = e.content("revision")
+    held = revision_held(id, claimed, title, content)
+    replica = wikirow.get("source")
+    if held and not replica:
+        return
+    version = page_version(wikirow, existing, version)
+    if not replica:
+        updated = now
 
     if not existing:
         # Page doesn't exist locally - create it
         mochi.db.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             id, wiki, page, title, content, author, updated, updated, version)
     else:
-        # Apply conflict resolution
-        if not should_apply_update(existing, version, updated, content):
-            return
-
-        # Update page
         mochi.db.execute("update pages set page=?, title=?, content=?, author=?, updated=?, version=? where id=?",
             page, title, content, author, updated, version, id)
 
     # Create revision record with author name
+    if replica:
+        revision_adopt(mochi.db, id, version, claimed)
     revision, comment = event_revision(e, id, version)
     mochi.db.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         revision, id, content, title, author, name, updated, version, comment)
 
-    # If this is a source wiki and event is from a replica, re-broadcast to
-    # other replicas, with the revision as stored here
-    if not wikirow.get("source") and sender:
+    if replica:
+        pull_keep(mochi.db, wiki, "pages", id)
+        pull_keep(mochi.db, wiki, "revisions", revision)
+    elif sender:
+        # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/update", {
             "id": id,
             "page": page,
@@ -3285,12 +3476,13 @@ def event_page_update(e):
             "version": version,
             "revision": revision,
             "comment": comment
-        }, exclude=sender)
+        })
 
     # Notify the local user about edits by other people. The P2P event
-    # handler only fires for remote actions — the local user's own edits
-    # go through the action handler directly, never through this path.
-    if author:
+    # handler only fires for remote actions — the local user's own edits go
+    # through the action handler directly, and the source's echo of one made
+    # here is held already.
+    if author and not held:
         wiki_name = wikirow.get("name") or ""
         notify_title = mochi.app.label("notifications.page_update.title", page=title, wiki=wiki_name)
         notify_body = mochi.app.label("notifications.page_update.body", author=name or author[:9])
@@ -3349,20 +3541,32 @@ def event_page_delete(e):
     if existing["wiki"] != wiki:
         return
 
-    # Only delete if incoming version is higher
-    if version <= existing["version"]:
+    # A page deleted here already is, on a source, a second delivery or a
+    # delete of what is gone, and on a replica the echo of its own delete,
+    # taken for the source's version without a notification.
+    replica = wikirow.get("source")
+    gone = existing["deleted"] != 0
+    if gone and not replica:
         return
+    version = page_version(wikirow, existing, version)
+    if not replica:
+        deleted = now
 
     # Soft delete
     mochi.db.execute("update pages set deleted=?, version=? where id=?", deleted, version, id)
 
-    # If this is a source wiki and event is from a replica, re-broadcast to other replicas
-    if not wikirow.get("source") and sender:
+    if replica:
+        pull_keep(mochi.db, wiki, "pages", id)
+    elif sender:
+        # A source sends what it stored to every replica, the sender too.
         broadcast_event(wiki, "page/delete", {
             "id": id,
             "deleted": deleted,
             "version": version
-        }, exclude=sender)
+        })
+    if gone:
+        notify_websocket(wiki, "pages", existing.get("page") or "")
+        return
 
     # Notify subscribers when someone else deletes a page. Use the local
     # page row we just soft-deleted to recover the title + slug for the
@@ -3453,11 +3657,14 @@ def event_redirect_set(e):
     mochi.db.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki, source, target, created)
 
     # If this is a source wiki and the event came from a replica, pass it on to
-    # the other replicas. Without this a redirect set on one replica reaches the
-    # source and stops there, so the replicas disagree for good. Same shape as
-    # event_page_delete; the LWW gate above makes the extra delivery harmless.
-    if not wikirow.get("source") and sender:
-        broadcast_event(wiki, "redirect/set", {"source": source, "target": target, "created": created}, exclude=sender)
+    # every replica, the sender too: without it a redirect set on one replica
+    # reaches the source and stops there, and the sender's own copy is the
+    # source's again, which a pull under way there keeps (pull_keep). The LWW
+    # gate above makes the extra delivery harmless.
+    if wikirow.get("source"):
+        pull_keep(mochi.db, wiki, "redirects", source)
+    elif sender:
+        broadcast_event(wiki, "redirect/set", {"source": source, "target": target, "created": created})
 
     notify_websocket(wiki, "redirect", source)
 
@@ -3489,7 +3696,7 @@ def event_redirect_delete(e):
     mochi.db.execute("delete from redirects where wiki=? and source=?", wiki, source)
 
     if not wikirow.get("source") and sender:
-        broadcast_event(wiki, "redirect/delete", {"source": source}, exclude=sender)
+        broadcast_event(wiki, "redirect/delete", {"source": source})
 
     notify_websocket(wiki, "redirect", source)
 
@@ -3539,10 +3746,13 @@ def event_tag_add(e):
     # Insert tag (ignore if already exists)
     mochi.db.execute("insert or ignore into tags (page, tag) values (?, ?)", page, tag)
 
-    # Pass a replica's tag on to the other replicas; insert-or-ignore makes the
-    # extra delivery a no-op for anyone who already has it.
-    if not wikirow.get("source") and sender:
-        broadcast_event(wiki, "tag/add", {"page": page, "tag": tag}, exclude=sender)
+    # Pass a replica's tag on to every replica, the sender too, whose own copy
+    # is then the source's (pull_keep); insert-or-ignore makes the extra
+    # delivery a no-op for anyone who already has it.
+    if wikirow.get("source"):
+        pull_keep(mochi.db, wiki, "tags", pull_tag(page, tag))
+    elif sender:
+        broadcast_event(wiki, "tag/add", {"page": page, "tag": tag})
 
     # The event names the page by id; the reader's page is held by slug.
     tagged = mochi.db.row("select page from pages where id=?", page)
@@ -3581,7 +3791,7 @@ def event_tag_remove(e):
     mochi.db.execute("delete from tags where page=? and tag=?", page, tag)
 
     if not wikirow.get("source") and sender:
-        broadcast_event(wiki, "tag/remove", {"page": page, "tag": tag}, exclude=sender)
+        broadcast_event(wiki, "tag/remove", {"page": page, "tag": tag})
 
     # The event names the page by id; the reader's page is held by slug.
     tagged = mochi.db.row("select page from pages where id=?", page)
@@ -3660,7 +3870,7 @@ def event_information(e):
     if not wiki:
         e.write({"error": "errors.wiki_id_is_required", "code": 400})
         return
-    row = mochi.db.row("select name from wikis where id=?", wiki)
+    row = mochi.db.row("select id, name, source, server, gone from wikis where id=?", wiki)
     if not row:
         e.write({"error": "errors.wiki_not_found", "code": 404})
         return
@@ -3672,7 +3882,16 @@ def event_information(e):
     if not check_event_access(e.header("from"), wiki, "view"):
         e.write({"error": "errors.access_denied", "code": 403})
         return
-    e.write({"name": row["name"], "fingerprint": mochi.entity.fingerprint(wiki) or ""})
+    reply = {"name": row["name"], "fingerprint": mochi.entity.fingerprint(wiki) or ""}
+    # A copy names its source, so a link to the copy (one shared before copies
+    # shared their source) leads the asker to the wiki that is kept up to date.
+    if row["source"]:
+        if row["gone"]:
+            e.write({"error": "errors.source_deleted", "code": 410})
+            return
+        reply["source"] = row["source"]
+        reply["peer"] = source_peer(row)
+    e.write(reply)
 
 def event_replicate(e):
     wiki = e.header("to")
@@ -3776,6 +3995,22 @@ def event_unreplicate(e):
     mochi.db.execute("delete from replicas where wiki=? and id=?", wiki, replica)
     mochi.broadcast.subscriber.remove(wiki, replica)
 
+# Handle deleted - the source wiki was deleted (action_delete). This copy is
+# kept, read only: nothing can reach the source to sync or take an edit, and
+# the pages are what is left of the wiki.
+def event_deleted(e):
+    wiki = e.header("to")
+    if not wiki:
+        return
+    wikirow = mochi.db.row("select source, gone from wikis where id=?", wiki)
+    if not wikirow or not wikirow["source"] or wikirow["gone"]:
+        return
+    if e.header("from") != wikirow["source"]:
+        return
+    mochi.db.execute("update wikis set gone=1, pull=0 where id=?", wiki)
+    mochi.db.execute("delete from stale where wiki=?", wiki)
+    notify_websocket(wiki)
+
 # Handle refused - the source refused an event this replica sent
 # (replica_refuse). The change is already applied here, so discard the local
 # copy of what it touched and resync: the import restores what the source
@@ -3836,8 +4071,8 @@ def event_refused(e):
 # reply. A request carrying `part` (a cursor) is answered with one bounded part:
 # at most SYNC_ROWS rows and about SYNC_BYTES bytes, taken in order from the
 # lists in SYNC_LISTS, with `next` naming the cursor of the part after it. The
-# last part carries no `next`. A request without `part` gets the whole dump, as
-# owners before parts answered every request.
+# last part carries no `next`. A request without `part` is for the first part:
+# no reply carries the whole wiki at once.
 SYNC_ROWS = 1000
 SYNC_BYTES = 8388608
 SYNC_LISTS = ["pages", "revisions", "tags", "redirects", "comments", "attachments"]
@@ -3971,8 +4206,10 @@ def sync_comments(wiki, after, budget):
     sizes = mochi.db.rows("select id, length(cast(body as blob)) + length(cast(name as blob)) + length(cast(author as blob)) + length(cast(signature as blob)) + 256 as size from comments where wiki=? and deleted=0 and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
     count = sync_window(sizes, budget)
     rows = []
+    # The columns a replica stores, and no more: origin names the replica that
+    # submitted a comment, which is the source's business alone.
     if count:
-        rows = mochi.db.rows("select * from comments where wiki=? and deleted=0 and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], SYNC_KEY, count) or []
+        rows = mochi.db.rows("select id, page, parent, author, name, body, created, edited, signature from comments where wiki=? and deleted=0 and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], SYNC_KEY, count) or []
     # Each comment's attachments ride inside it, charged to the bytes left; a
     # comment whose attachments overrun them waits for the next part.
     attached = {}
@@ -4071,63 +4308,19 @@ def event_sync(e):
 
     # One part of the dump. The gate above runs for every part, so a peer that
     # loses view access stops at its next part; the part echoes its cursor, which
-    # tells the requester the reply is a part held to SYNC_ROWS.
+    # tells the requester the reply is a part held to SYNC_ROWS. A request that
+    # names no part is for the first: no reply carries the whole wiki at once.
     part = e.content("part")
-    if part != None:
-        if not sync_cursor(part):
-            e.write({"error": "errors.invalid_data", "code": 400})
-            return
-        lists, next = sync_part(wiki, part)
-        reply.update(lists)
-        reply["part"] = part
-        if next:
-            reply["next"] = next
-        e.write(reply)
+    if part == None:
+        part = SYNC_START
+    if not sync_cursor(part):
+        e.write({"error": "errors.invalid_data", "code": 400})
         return
-
-    # Generate full dump of all wiki data
-    # Live pages in full, deleted pages as tombstones. A replica needs only the
-    # id, slug and version to converge, and a later restore broadcasts the
-    # content again, so shipping a deleted page's title, body and whole history
-    # handed every view-holder - on a public wiki, any peer that can ask for a
-    # sync - exactly what the owner deleted.
-    pages = list(mochi.db.rows("select * from pages where wiki=? and deleted=0", wiki))
-    for row in mochi.db.rows("select id, page, version, deleted from pages where wiki=? and deleted!=0", wiki):
-        pages.append({"id": row["id"], "page": row["page"], "title": "", "content": "",
-                      "author": "", "created": 0, "updated": 0,
-                      "version": row["version"], "deleted": row["deleted"]})
-
-    # Revisions and tags for the live pages only, for the same reason.
-    revisions = mochi.db.rows("""
-        select r.* from revisions r
-        join pages p on p.id = r.page
-        where p.wiki = ? and p.deleted = 0
-    """, wiki)
-    tags = mochi.db.rows("""
-        select t.* from tags t
-        join pages p on p.id = t.page
-        where p.wiki = ? and p.deleted = 0
-    """, wiki)
-
-    redirects = mochi.db.rows("select * from redirects where wiki=?", wiki)
-    comments = mochi.db.rows("select * from comments where wiki=? and deleted=0", wiki)
-    attachments = attachment_list(wiki) or []
-
-    # Include comment-level attachments in each comment
-    for c in comments:
-        c_atts = attachment_list(c["id"], kind="comment") or []
-        if c_atts:
-            c["attachments"] = c_atts
-
-    # Send dump as a single payload (attachment files pulled on demand)
-    reply.update({
-        "pages": pages,
-        "revisions": revisions,
-        "tags": tags,
-        "redirects": redirects,
-        "comments": comments,
-        "attachments": attachments,
-    })
+    lists, next = sync_part(wiki, part)
+    reply.update(lists)
+    reply["part"] = part
+    if next:
+        reply["next"] = next
     e.write(reply)
 
 # Handle attachment/create - replica notifies source that it uploaded a file.
@@ -4231,9 +4424,10 @@ def event_attachment_create(e):
 
     if attachment:
         mochi.log.debug("Created attachment %s from replica %s", attachment_id, replica)
-        # Tell the other replicas through this app's own event, as an upload
-        # here does; the handler checks the sender's edit access before storing.
-        # The supplying replica already has the file.
+        # Tell the replicas through this app's own event, as an upload here
+        # does; the handler checks the sender's edit access before storing. The
+        # supplying replica already has the file, and keeps its own row; the
+        # copy it is sent marks the row as the source's for a pull under way.
         broadcast_event(wiki, "attachment/add", {
             "attachments": [{
                 "id": attachment["id"],
@@ -4243,7 +4437,7 @@ def event_attachment_create(e):
                 "rank": attachment.get("rank", 0),
                 "created": attachment.get("created", 0),
             }],
-        }, exclude=replica)
+        })
         notify_websocket(wiki, "attachment")
 
 # Handle attachment/delete event - replica notifies source that they deleted an attachment
@@ -4285,7 +4479,7 @@ def event_attachment_delete(e):
 
     # Delete locally and broadcast removal to other replicas
     attachment_delete(attachment_id)
-    broadcast_event(wiki, "attachment/remove", {"id": attachment_id}, exclude=sender)
+    broadcast_event(wiki, "attachment/remove", {"id": attachment_id})
     mochi.log.debug("Deleted attachment %s from replica %s", attachment_id, sender)
     notify_websocket(wiki, "attachment")
 
@@ -4329,7 +4523,7 @@ def event_attachment_update(e):
     broadcast_event(wiki, "attachment/add", {"attachments": [{"id": updated["id"], "name": updated["name"],
         "size": updated["size"], "content_type": updated.get("type") or updated.get("content_type", ""),
         "caption": updated.get("caption", ""), "description": updated.get("description", ""),
-        "rank": updated.get("rank", 0), "created": updated.get("created", 0)}]}, exclude=sender)
+        "rank": updated.get("rank", 0), "created": updated.get("created", 0)}]})
     notify_websocket(wiki, "attachment")
 
 # Handle attachment/fetch event - serve attachment file data to requester via stream
@@ -4364,6 +4558,10 @@ def event_attachment_add(e):
     if attachments:
         source = wikirow.get("source") or sender
         attachment_store(attachments, source, wiki)
+        # What the source names is the source's, a row this replica uploaded
+        # included, so a pull under way keeps it.
+        if wikirow.get("source"):
+            pull_attachments(mochi.db, wiki, attachments)
 
     notify_websocket(wiki, "attachment")
 
@@ -4396,8 +4594,8 @@ def event_attachment_remove(e):
 
 # Helper: Import wiki dump from sync response
 # A number from a remote dump, reduced to an int. These columns are compared
-# with > and < by should_apply_update, so a string in `updated` made every later
-# page/update for that page a Starlark type error and wedged the page for good.
+# with > and <, so a string in `updated` made every later page event for that
+# page a Starlark type error and wedged the page for good.
 def dump_number(value, fallback=0):
     if type(value) == "int":
         return value
@@ -4469,12 +4667,13 @@ def sync_follow(wiki, source, peer, dump, started, parts=0, budget=SYNC_TIME):
             return "unanswered", next, parts
     return "failed", None, parts
 
-# sync_resume(wiki, source, server, outcome, cursor, parts, attempt) leaves the
-# rest of a pull that stopped short to a continuation: at once when its time
-# ran out, and after a pause when a part went unanswered, SYNC_RETRIES times in
-# a row at most. A pull that failed outright waits for the next resync.
-def sync_resume(wiki, source, server, outcome, cursor, parts, attempt=0):
-    data = {"wiki": wiki, "source": source, "server": server or "", "cursor": cursor, "parts": parts}
+# sync_resume(wiki, source, server, outcome, cursor, parts, attempt, pull)
+# leaves the rest of a pull that stopped short to a continuation: at once when
+# its time ran out, and after a pause when a part went unanswered, SYNC_RETRIES
+# times in a row at most. A pull that failed outright waits for the next
+# resync. pull is when the pull began (pull_begin), carried to its last part.
+def sync_resume(wiki, source, server, outcome, cursor, parts, attempt=0, pull=0):
+    data = {"wiki": wiki, "source": source, "server": server or "", "cursor": cursor, "parts": parts, "pull": pull}
     if outcome == "stopped":
         data["attempt"] = 0
         mochi.schedule.after("schedule_sync", data, 0)
@@ -4482,13 +4681,92 @@ def sync_resume(wiki, source, server, outcome, cursor, parts, attempt=0):
         data["attempt"] = attempt + 1
         mochi.schedule.after("schedule_sync", data, 60 * (attempt + 1) * (attempt + 1))
 
-# sync_completed(wiki, source): a pull reached the last part, so the replica
-# holds the source's state and its idle timer starts again.
-def sync_completed(wiki, source):
+# sync_completed(wiki, source, pull): a pull reached the last part, so the
+# replica holds the source's state and its idle timer starts again. What it held
+# when the pull began and no part named goes (pull_finish).
+def sync_completed(wiki, source, pull=0):
+    pull_finish(wiki, pull)
     mochi.broadcast.touch(source)
     fp = mochi.entity.fingerprint(wiki)
     if fp:
         mochi.websocket.write(fp, {"type": "wiki/resynced", "wiki": wiki})
+
+# A pull from the source is authoritative for what a replica holds: a page,
+# revision, tag, redirect, comment or attachment its dump no longer names was
+# deleted there while this replica missed the event (past the log's age, or
+# left out of the fan-out). pull_begin keeps the keys of the rows held as the
+# pull starts (`stale`); each part's import, and each event from the source
+# meanwhile, takes off the keys it names (pull_keep); pull_finish, at the last
+# part, deletes what is left. A row made after the pull began is never in the
+# set, so a change that arrives while the pull runs is not taken for one the
+# source lost. A newer pull starts its own set, and the older one's last part
+# then leaves it be.
+def pull_begin(wiki, pull):
+    mochi.db.execute("delete from stale where wiki=?", wiki)
+    mochi.db.execute("update wikis set pull=? where id=?", pull, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'pages', id from pages where wiki=?", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'revisions', r.id from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'tags', t.tag || ' ' || t.page from tags t join pages p on p.id=t.page where p.wiki=? and p.deleted=0", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'redirects', source from redirects where wiki=?", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'comments', id from comments where wiki=? and deleted=0", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'attachments', id from attachments where object=? and kind='object'", wiki, wiki)
+    mochi.db.execute("insert or ignore into stale (wiki, list, key) select ?, 'attachments', a.id from attachments a join comments c on c.id=a.object where a.kind='comment' and c.wiki=? and c.deleted=0", wiki, wiki)
+
+# pull_tag(page, tag) -> the key a tag is kept under in `stale`. A tag holds no
+# space (tag_problem), so the first one splits it from its page.
+def pull_tag(page, tag):
+    return tag + " " + page
+
+# pull_keep(handle, wiki, list, key): the source still holds this row, so a
+# pull under way leaves it. handle is mochi.db or an import's transaction.
+def pull_keep(handle, wiki, list, key):
+    if type(key) == "string" and key:
+        handle.execute("delete from stale where wiki=? and list=? and key=?", wiki, list, key)
+
+# pull_attachments(handle, wiki, rows): pull_keep for each attachment row a
+# dump or an event names; anything but a list names none.
+def pull_attachments(handle, wiki, rows):
+    if type(rows) not in ["list", "tuple"]:
+        return
+    for row in rows:
+        if type(row) == "dict":
+            pull_keep(handle, wiki, "attachments", row.get("id"))
+
+# pull_finish(wiki, pull): the last part of the pull begun at `pull` has
+# arrived, so what it held at the start and no part named is no longer the
+# source's. A pull that began later owns the set by then, and finishes it.
+def pull_finish(wiki, pull):
+    row = mochi.db.row("select pull from wikis where id=?", wiki)
+    if not row or not pull or row["pull"] != pull:
+        return
+    for s in mochi.db.rows("select list, key from stale where wiki=?", wiki) or []:
+        key = s["key"]
+        if s["list"] == "pages":
+            mochi.db.execute("delete from tags where page in (select id from pages where id=? and wiki=?)", key, wiki)
+            mochi.db.execute("delete from revisions where page in (select id from pages where id=? and wiki=?)", key, wiki)
+            mochi.db.execute("delete from pages where id=? and wiki=?", key, wiki)
+        elif s["list"] == "revisions":
+            mochi.db.execute("delete from revisions where id=? and page in (select id from pages where wiki=?)", key, wiki)
+        elif s["list"] == "tags":
+            parts = key.split(" ", 1)
+            if len(parts) == 2:
+                mochi.db.execute("delete from tags where tag=? and page=? and page in (select id from pages where wiki=?)", parts[0], parts[1], wiki)
+        elif s["list"] == "redirects":
+            mochi.db.execute("delete from redirects where wiki=? and source=?", wiki, key)
+        elif s["list"] == "comments":
+            mochi.db.execute("delete from comments where id=? and wiki=?", key, wiki)
+        elif s["list"] == "attachments":
+            att = attachment_get(key)
+            if att and attachment_bound(att, wiki, comment_member(wiki)):
+                attachment_delete(key)
+    mochi.db.execute("delete from stale where wiki=?", wiki)
+    mochi.db.execute("update wikis set pull=0 where id=?", wiki)
+    # A page the pull named and then set aside for another the source put at
+    # its slug (page_take) was moved at the source while the pull ran; the
+    # event that moved it normally follows, and if it does not, the next pull
+    # gives the page its slug.
+    if mochi.db.exists("select 1 from pages where wiki=? and page like '~%'", wiki):
+        resync_defer(wiki, 61)
 
 # schedule_sync(e): a continuation of a pull sync_resume left, taking the parts
 # from its cursor on, within its own time.
@@ -4501,23 +4779,27 @@ def schedule_sync(e):
     cursor = e.data.get("cursor")
     if type(wiki) != "string" or not mochi.text.valid(source, "entity") or type(server) != "string" or not sync_cursor(cursor):
         return
-    if not mochi.db.exists("select 1 from wikis where id=?", wiki):
+    # The continuation is of the replica's own pull, from its own source; one
+    # for a wiki that has since gone, or whose source said it was deleted,
+    # does nothing.
+    if not mochi.db.exists("select 1 from wikis where id=? and source=? and gone=0", wiki, source):
         return
     parts = dump_number(e.data.get("parts"))
     attempt = dump_number(e.data.get("attempt"))
+    pull = dump_number(e.data.get("pull"))
     started = mochi.time.now()
     mochi.db.execute("update wikis set synced=? where id=?", started, wiki)
     peer = mochi.remote.peer(server) if server else None
     dump = sync_fetch(source, peer, cursor)
     if not sync_received(dump):
-        sync_resume(wiki, source, server, "unanswered", cursor, parts, attempt)
+        sync_resume(wiki, source, server, "unanswered", cursor, parts, attempt, pull)
         return
     outcome, cursor, parts = sync_follow(wiki, source, peer, dump, started, parts)
     notify_websocket(wiki)
     if outcome == "complete":
-        sync_completed(wiki, source)
+        sync_completed(wiki, source, pull)
     else:
-        sync_resume(wiki, source, server, outcome, cursor, parts)
+        sync_resume(wiki, source, server, outcome, cursor, parts, pull=pull)
 
 def import_sync_dump(wiki, dump, notify=True):
     if not dump or type(dump) != "dict" or dump.get("status") != "200":
@@ -4530,9 +4812,15 @@ def import_sync_dump(wiki, dump, notify=True):
     # its row, not the dump.
     handle = mochi.db.transaction()
 
-    # Import pages
+    # Import pages. The source is the authority on what its replica holds, so
+    # a page it names is taken as it stands there, its version included: a
+    # replica's own count, ahead of the source's, no longer holds the page
+    # back. Every row is checked as the event path checks it, and a row that
+    # fails is skipped rather than ending the import.
     pages = dump.get("pages") or []
     for p in pages:
+        if type(p) != "dict":
+            continue
         id = p.get("id")
         version = p.get("version")
         if not sync_identifier(id) or not valid_version(version):
@@ -4542,24 +4830,38 @@ def import_sync_dump(wiki, dump, notify=True):
         # The dump comes from the remote wiki verbatim, so a page whose slug
         # shadows or escapes a route would be planted here just as easily as
         # over an event.
-        if slug_problem(p.get("page", "")):
+        slug = p.get("page", "")
+        if slug_problem(slug):
             continue
         # Never adopt or reassign a page that already belongs to another wiki.
-        # The version comparison below is NOT a substitute: it selects on id
-        # alone with no wiki filter, and the version it compares against comes
-        # from the dump, so a large value made the overwrite deterministic.
         if foreign_page(id, wiki, handle):
             continue
         # Same caps the event path applies. The dump is bulk and entirely
         # remote-authored, so it is the cheapest way to plant oversized rows.
-        if len(p.get("title", "")) > 255 or len(p.get("content", "")) > 1000000:
+        title = p.get("title", "")
+        content = p.get("content", "")
+        if len(title) > 255 or len(content) > 1000000:
             continue
-        existing = handle.row("select version from pages where id=?", id)
-        if existing and existing["version"] >= version:
+        deleted = dump_number(p.get("deleted"))
+        author = p.get("author", "")
+        # A deleted page travels as a tombstone, with no author; a live one
+        # names the entity history and the changes list resolve.
+        if not deleted and not mochi.text.valid(author, "entity"):
             continue
-        handle.execute("replace into pages (id, wiki, page, title, content, author, created, updated, version, deleted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            id, wiki, p.get("page", ""), p.get("title", ""), p.get("content", ""), p.get("author", ""),
-            dump_number(p.get("created")), dump_number(p.get("updated")), version, dump_number(p.get("deleted")))
+        page_take(handle, wiki, id, slug)
+        existing = handle.row("select page, title, content, author, version, deleted from pages where id=?", id)
+        if not existing:
+            handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version, deleted) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                id, wiki, slug, title, content, author, dump_number(p.get("created")), dump_number(p.get("updated")), version, deleted)
+        elif deleted:
+            # A tombstone carries no content: the copy held keeps what it had,
+            # as event_page_delete leaves it.
+            if existing["page"] != slug or existing["version"] != version or existing["deleted"] != deleted:
+                handle.execute("update pages set page=?, version=?, deleted=? where id=?", slug, version, deleted, id)
+        elif existing["page"] != slug or existing["title"] != title or existing["content"] != content or existing["author"] != author or existing["version"] != version or existing["deleted"] != 0:
+            handle.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
+                slug, title, content, author, dump_number(p.get("created")), dump_number(p.get("updated")), version, id)
+        pull_keep(handle, wiki, "pages", id)
 
     # Import revisions. The page must be one this wiki holds - the foreign key
     # alone is satisfied by ANY page in the database, so without this a dump can
@@ -4567,12 +4869,18 @@ def import_sync_dump(wiki, dump, notify=True):
     # public history, changes and RSS endpoints and can be reverted into place.
     revisions = dump.get("revisions") or []
     for r in revisions:
+        if type(r) != "dict":
+            continue
         id = r.get("id")
-        if not sync_identifier(id) or not valid_version(r.get("version")):
+        version = r.get("version")
+        if not sync_identifier(id) or not valid_version(version):
             continue
         if not dump_text(r, ["page", "title", "content", "author", "name", "comment"]):
             continue
-        if page_outside_wiki(r.get("page", ""), wiki, handle):
+        page = r.get("page", "")
+        if page_outside_wiki(page, wiki, handle):
+            continue
+        if not mochi.text.valid(r.get("author", ""), "entity"):
             continue
         # Revision ids come from the dump, so each distinct id is another
         # permanent row; cap the strings it carries as the event path does.
@@ -4580,24 +4888,33 @@ def import_sync_dump(wiki, dump, notify=True):
             continue
         if len(r.get("name", "")) > 1000 or len(r.get("comment", "")) > 1000:
             continue
+        # This replica's own edit, which the source stored under the version
+        # it assigned, is that one row under that version.
+        revision_adopt(handle, page, version, id)
+        stored = revision_identifier(handle.row, page, version, id)
         handle.execute("insert or ignore into revisions (id, page, content, title, author, name, created, version, comment) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            revision_identifier(handle.row, r.get("page", ""), r.get("version"), id), r.get("page", ""), r.get("content", ""), r.get("title", ""), r.get("author", ""), r.get("name", ""),
-            dump_number(r.get("created")), r.get("version"), revision_note(r.get("comment", "")))
+            stored, page, r.get("content", ""), r.get("title", ""), r.get("author", ""), r.get("name", ""),
+            dump_number(r.get("created")), version, revision_note(r.get("comment", "")))
+        pull_keep(handle, wiki, "revisions", stored)
 
     # Import tags - same rule as revisions.
     tags = dump.get("tags") or []
     for t in tags:
-        if page_outside_wiki(t.get("page", ""), wiki, handle):
+        if type(t) != "dict" or not dump_text(t, ["page", "tag"]):
             continue
-        tag = (t.get("tag") or "").lower().strip()
+        page = t.get("page", "")
+        if page_outside_wiki(page, wiki, handle):
+            continue
+        tag = t.get("tag", "").lower().strip()
         if not tag or tag_problem(tag):
             continue
-        handle.execute("insert or ignore into tags (page, tag) values (?, ?)", t.get("page"), tag)
+        handle.execute("insert or ignore into tags (page, tag) values (?, ?)", page, tag)
+        pull_keep(handle, wiki, "tags", pull_tag(page, tag))
 
     # Import redirects
     redirects = dump.get("redirects") or []
     for r in redirects:
-        if not dump_text(r, ["source", "target"]):
+        if type(r) != "dict" or not dump_text(r, ["source", "target"]):
             continue
         source_slug = (r.get("source") or "").strip()
         target_slug = (r.get("target") or "").strip()
@@ -4612,6 +4929,8 @@ def import_sync_dump(wiki, dump, notify=True):
         # resolving while nothing is deleted).
         if slug_problem(source_slug):
             continue
+        # One the source names is kept even where it is not written below.
+        pull_keep(handle, wiki, "redirects", source_slug)
         if handle.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki, source_slug):
             continue
         handle.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki, source_slug, target_slug, dump_number(r.get("created")))
@@ -4628,27 +4947,38 @@ def import_sync_dump(wiki, dump, notify=True):
     wikirow_local = handle.row("select source from wikis where id=?", wiki) or {}
     signed_wiki = canonical_wiki(wikirow_local, wiki)
     for c in comments:
+        if type(c) != "dict":
+            continue
         id = c.get("id")
         if not comment_identifier(id):
+            continue
+        # Every field is checked before any is used: a non-string aborted the
+        # whole import at len() or slug_problem. created and edited are signed,
+        # so they are taken as sent, but only as numbers.
+        if not dump_text(c, ["page", "parent", "author", "name", "body", "signature"]):
+            continue
+        created = c.get("created", 0)
+        edited = c.get("edited", 0)
+        if type(created) != "int" or type(edited) != "int":
             continue
         if foreign_comment(id, wiki, handle):
             continue
         # Same caps event_comment_create applies, for the same reason: the id
         # is dump-supplied, so each one is another permanent row.
-        if len(c.get("body", "")) > 100000 or len(c.get("name", "")) > 1000:
+        author = c.get("author", "")
+        name = c.get("name", "")
+        body = c.get("body", "")
+        signature = c.get("signature", "")
+        if len(body) > 100000 or len(name) > 1000:
             continue
         if slug_problem(c.get("page", "")):
+            continue
+        if not mochi.text.valid(author, "entity"):
             continue
         # Same authorship rule as event_comment_create, or forging would just
         # mean waiting for a resync. An edited comment is attested by its edit
         # signature (covering the current body), an unedited one by its create
         # signature.
-        author = c.get("author", "")
-        name = c.get("name", "")
-        body = c.get("body", "")
-        created = c.get("created", 0)
-        edited = c.get("edited", 0)
-        signature = c.get("signature", "")
         if edited:
             payload = comment_edit_payload(id, signed_wiki, author, body, edited)
         else:
@@ -4662,27 +4992,17 @@ def import_sync_dump(wiki, dump, notify=True):
         parent = c.get("parent", "")
         if parent and foreign_comment(parent, wiki, handle):
             parent = ""
-        # origin is the dump's source; on a replica it is not consulted
-        # (replica_can grants the source everything) but the column stays
-        # meaningful.
-        handle.execute("replace into comments (id, wiki, page, parent, author, name, body, created, edited, deleted, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            id, wiki, c.get("page", ""), parent, author, name, body, created, edited, c.get("deleted", 0), dump.get("source") or "", signature)
+        # The dump carries live comments only, and deleted is no part of any
+        # signature. origin is the replica that submitted a comment; here,
+        # where every comment comes from the source, it is the source.
+        handle.execute("replace into comments (id, wiki, page, parent, author, name, body, created, edited, deleted, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+            id, wiki, c.get("page", ""), parent, author, name, body, created, edited, wikirow_local.get("source") or "", signature)
+        pull_keep(handle, wiki, "comments", id)
+        pull_attachments(handle, wiki, c.get("attachments"))
         imported_comments.append(c)
 
-    # Import wiki name and home setting. The dump is entirely controlled by the
-    # remote wiki, so `home` gets the same route-shadowing check as every other
-    # write path; fall back to "home" rather than trusting it.
-    name = dump.get("name")
-    home = dump.get("home")
-    if name and (not mochi.text.valid(name, "name") or len(name) > 100):
-        name = None
-    if home and (len(home) > 100 or slug_problem(home)):
-        home = None
-    # Written separately: a rejected value must leave the other column alone.
-    if name:
-        handle.execute("update wikis set name=? where id=?", name, wiki)
-    if home:
-        handle.execute("update wikis set home=? where id=?", home, wiki)
+    # The wiki's own attachments the source names stay.
+    pull_attachments(handle, wiki, dump.get("attachments"))
 
     # Whether the source accepts this person's edits, from every reply: the
     # write actions here require it as well as the local rules. A reply
@@ -4716,109 +5036,6 @@ def import_sync_dump(wiki, dump, notify=True):
     if notify:
         notify_websocket(wiki)
     return True
-
-# Subscribe to a wiki - request to be added to their replicas list
-def action_subscribe(a):
-    if not a.user:
-        a.error.label(401, "errors.not_logged_in")
-        return
-
-    wiki = get_wiki(a)
-    if not wiki:
-        a.error.label(404, "errors.wiki_not_found")
-        return
-
-    # The wiki comes from the route, not the caller: without manage, any
-    # authenticated stranger could make someone else's wiki send a replicate
-    # request under its owner's identity. Every sibling action requires manage.
-    if not check_access(a, wiki["id"], "manage"):
-        a.error.label(403, "errors.access_denied")
-        return
-
-    # Get target wiki entity to subscribe to
-    target = a.input("target")
-    if not target:
-        a.error.label(400, "errors.target_wiki_entity_is_required")
-        return
-    if not mochi.text.valid(target, "entity"):
-        a.error.label(400, "errors.invalid_target")
-        return
-
-    if outbound_throttled("subscribe", target):
-        a.error.label(429, "errors.too_many_requests")
-        return
-
-    # Send replicate request to target
-    mochi.message.send(
-        {"from": wiki["id"], "to": target, "service": "wikis", "event": "replicate"},
-        replicate_content(a.user.identity.name or "", wiki["id"], target, a.user.identity.id)
-    )
-
-    return {"data": {"ok": True}}
-
-# Request sync from upstream wiki
-def action_sync(a):
-    if not a.user:
-        a.error.label(401, "errors.not_logged_in")
-        return
-
-    wiki = get_wiki(a)
-    if not wiki:
-        a.error.label(404, "errors.wiki_not_found")
-        return
-
-    if not check_access(a, wiki["id"], "manage"):
-        a.error.label(403, "errors.access_denied")
-        return
-
-    # Use target if specified, otherwise use the wiki's source
-    target = a.input("target") or wiki.get("source")
-    if not target:
-        a.error.label(400, "errors.no_upstream_wiki")
-        return
-
-    if outbound_throttled("sync", target):
-        a.error.label(429, "errors.too_many_requests")
-        return
-
-    # Use stored server for the wiki, or accept override
-    server = a.input("server") or wiki.get("server")
-    peer = None
-    if server:
-        peer = mochi.remote.peer(server)
-        if not peer:
-            a.error.label(502, "errors.unable_to_connect_to_server")
-            return
-
-    # target/server are user-supplied, so the reply may be a scalar or null;
-    # test for a dict before .get or the action dies with a raw 500 instead of
-    # this labelled error. Status 200 required, as in request_resync.
-    started = mochi.time.now()
-    dump = sync_fetch(target, peer, SYNC_START)
-    if not sync_received(dump):
-        a.error.label(500, "errors.failed_to_receive_sync_data")
-        return
-
-    # Subscribe to the source wiki for future updates, before the pull, so one
-    # that stops short still leaves the wiki registered.
-    mochi.message.send(
-        {"from": wiki["id"], "to": target, "service": "wikis", "event": "replicate"},
-        replicate_content(wiki.get("name") or "", wiki["id"], target, a.user.identity.id if a.user else "")
-    )
-
-    # Import the first part (includes attachments with remote entity
-    # reference) and answer, as a join does: each further part may take 30
-    # seconds to arrive, past what a client waits. A continuation takes the
-    # rest.
-    outcome, cursor, parts = sync_follow(wiki["id"], target, peer, dump, started, 0, 0)
-    notify_websocket(wiki["id"])
-    if outcome != "complete":
-        sync_resume(wiki["id"], target, server or "", outcome, cursor, parts)
-    if outcome not in ["complete", "stopped"]:
-        a.error.label(500, "errors.failed_to_import_sync_data")
-        return
-
-    return {"data": {"ok": True}}
 
 # COMMENTS
 
@@ -5237,6 +5454,18 @@ def event_comment_create(e):
         mochi.log.debug("wikis: rejected comment %s on wiki %s from %s: bad or missing author signature for %s" % (id, wiki, sender, author))
         return
 
+    # A comment held here already is, on a source, a second delivery, and on a
+    # replica the source's echo of one made here (or one a pull brought first):
+    # nothing is stored or announced again, and a replica's pull under way
+    # keeps it and its files as the source's.
+    held = mochi.db.row("select wiki, author, signature from comments where id=?", id)
+    if held:
+        if wikirow.get("source") and held["wiki"] == wiki and held["author"] == author and held["signature"] == signature:
+            pull_keep(mochi.db, wiki, "comments", id)
+            pull_attachments(mochi.db, wiki, e.content("attachments"))
+            notify_websocket(wiki, "comment", page)
+        return
+
     # A parent in a different wiki is dropped locally (a missing one is kept for
     # out-of-order delivery). The correction stays out of `parent`: that value
     # is signed, and rebroadcasting a rewritten one would invalidate the
@@ -5292,7 +5521,11 @@ def event_comment_create(e):
         }
         if attachments:
             rebroadcast["attachments"] = attachments
-        broadcast_event(wiki, "comment/create", rebroadcast, exclude=sender)
+        # Every replica, the sender too: its copy is the source's then, which a
+        # pull under way there keeps.
+        broadcast_event(wiki, "comment/create", rebroadcast)
+    elif wikirow.get("source"):
+        pull_keep(mochi.db, wiki, "comments", id)
 
     # Notify the local user about comments by other people. The P2P event
     # handler only fires for remote actions — the local user's own
@@ -5382,7 +5615,7 @@ def event_comment_edit(e):
             "signature": signature,
             "body": body,
             "edited": edited,
-        }, exclude=sender)
+        })
 
     notify_websocket(wiki, "comment", local["page"])
 
@@ -5425,7 +5658,7 @@ def event_comment_delete(e):
             "id": id,
             "wiki": wiki,
             "page": comment["page"],
-        }, exclude=sender)
+        })
 
     notify_websocket(wiki, "comment", comment["page"])
 
