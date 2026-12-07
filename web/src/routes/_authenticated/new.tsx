@@ -5,18 +5,14 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import type { WikiPermissions, WikiInfo, InfoResponse } from '@/types/wiki'
-import { useLingui } from '@lingui/react/macro'
 import {
-  usePageTitle,
-  Main,
   requestHelpers,
   getApiBasepath,
   getEntityFingerprint,
 } from '@mochi/web'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
 import { scoped, wikiInfoKey } from '@/hooks/use-wiki'
-import { PageEditor } from '@/features/wiki/page-editor'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { NewScreen } from '@/features/wiki/wiki-screens'
 
 const searchSchema = z.object({
   slug: z.string().optional(),
@@ -71,10 +67,6 @@ export const Route = createFileRoute('/_authenticated/new')({
 })
 
 function NewPageRoute() {
-  const { t } = useLingui()
-  usePageTitle(t`New page`)
-  const navigate = Route.useNavigate()
-  const goBackToWikis = () => navigate({ to: '/' })
   const { slug } = Route.useSearch()
   const data = Route.useLoaderData()
 
@@ -84,13 +76,7 @@ function NewPageRoute() {
       wiki={data.wiki}
       permissions={data.permissions}
     >
-      <WikiRouteHeader
-        title={t`New page`}
-        back={{ label: t`Back to wikis`, onFallback: goBackToWikis }}
-      />
-      <Main>
-        <PageEditor slug={slug ?? ''} isNew />
-      </Main>
+      <NewScreen slug={slug} />
     </WikiBaseURLProvider>
   )
 }

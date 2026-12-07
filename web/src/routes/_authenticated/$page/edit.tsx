@@ -2,13 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useEffect } from 'react'
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { GeneralError, usePageTitle, Main, useAuthStore } from '@mochi/web'
-import { usePage } from '@/hooks/use-wiki'
-import { PageEditor, PageEditorSkeleton } from '@/features/wiki/page-editor'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { useAuthStore } from '@mochi/web'
+import { EditScreen } from '@/features/wiki/page-screens'
 
 export const Route = createFileRoute('/_authenticated/$page/edit')({
   beforeLoad: () => {
@@ -20,96 +16,10 @@ export const Route = createFileRoute('/_authenticated/$page/edit')({
       throw redirect({ to: '/401' })
     }
   },
-  component: WikiPageEditRoute,
+  component: PageEditRoute,
 })
 
-function WikiPageEditRoute() {
-  const { t } = useLingui()
-  const params = Route.useParams()
-  const slug = params.page ?? ''
-  const navigate = useNavigate()
-  const goBackToPage = () => navigate({ to: '/$page', params: { page: slug } })
-  const { data, isLoading, error, refetch } = usePage(slug, {
-    fresh: true,
-  })
-  const pageTitle =
-    data && 'page' in data && typeof data.page === 'object' && data.page?.title
-      ? data.page.title
-      : slug
-  usePageTitle(t`Edit: ${pageTitle}`)
-
-  // A page reached through a redirect is edited at its own slug, as the page
-  // view moves to it: the address then names the page a save writes.
-  const canonical =
-    data && 'page' in data && typeof data.page === 'object'
-      ? data.page?.slug
-      : undefined
-  useEffect(() => {
-    if (!canonical || canonical === slug) return
-    void navigate({
-      to: '/$page/edit',
-      params: { page: canonical },
-      replace: true,
-    })
-  }, [canonical, slug, navigate])
-
-  if (isLoading) {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`Edit: ${pageTitle}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <PageEditorSkeleton />
-        </Main>
-      </>
-    )
-  }
-
-  if (error) {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`Edit: ${pageTitle}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <GeneralError error={error} minimal mode='inline' reset={refetch} />
-        </Main>
-      </>
-    )
-  }
-
-  // Page not found - create new
-  if (data && 'error' in data && data.error === 'not_found') {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`Edit: ${pageTitle}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <PageEditor slug={slug} isNew />
-        </Main>
-      </>
-    )
-  }
-
-  // Page found - edit existing
-  if (data && 'page' in data && typeof data.page === 'object') {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`Edit: ${pageTitle}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <PageEditor page={data.page} slug={slug} />
-        </Main>
-      </>
-    )
-  }
-
-  return null
+function PageEditRoute() {
+  const { page } = Route.useParams()
+  return <EditScreen slug={page ?? ''} />
 }

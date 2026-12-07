@@ -45,9 +45,15 @@ msgstr "(sinä)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[ei asetettu]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, one {{pages} sivu} other {{pages} sivua}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# sivu tällä tunnisteella.} other {# sivua tällä tu
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# tulos} other {# tulosta}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {Löytyi # tulos hakusanalle «{debouncedQuery}»} other
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {Näytetään ensimmäinen # kommentti.} other {Näytetään ensimmäiset # kommenttia.}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} sivua"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day}, {from}–{to}"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# asiakirja} other {# asiakirjaa}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}: nimi"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -158,10 +155,8 @@ msgstr "{linksUpdated, plural, one {, päivitetty # linkki} other {, päivitetty
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} tarjosi tasapeliä"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - Kommentit"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, one {Nimetty uudelleen # sivu} other {Nimetty uud
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} / {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} versio {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {Vielä # tiedosto jää näyttämättä} other 
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {Avaa valikko (# lukematon ilmoitus)} other {Avaa valikko (# lukematonta ilmoitusta)}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "{wikiName}-asetukset"
 
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "Tilin tyyppi"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "Toiminnot"
@@ -339,7 +325,6 @@ msgstr "Lisää linkki"
 msgid "Add option"
 msgstr "Lisää vaihtoehto"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "Lisää uudelleenohjaus"
@@ -382,24 +367,15 @@ msgstr "Kaikki tiedostot"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "Kaikki tunnisteet"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "Kaikki wikit"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Salli kaikkien etsiä {entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "Salli kenen tahansa etsiä wikiä"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Salli järjestäminen"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Meripihka"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -444,7 +425,6 @@ msgstr "Oletko aivan varma?"
 msgid "Are you sure you want to delete \"{0}\"?"
 msgstr "Haluatko varmasti poistaa kohteen \"{0}\"?"
 
-#: ../../../lib/web/src/components/entity/entity-delete-confirm.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Are you sure you want to delete \"{title}\"? This action cannot be undone."
 msgstr "Haluatko varmasti poistaa kohteen \"{title}\"? Tätä toimintoa ei voi kumota."
@@ -474,7 +454,6 @@ msgid "Are you sure you want to resign? {opponentName} will win the game."
 msgstr "Haluatko varmasti luovuttaa? {opponentName} voittaa pelin."
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
@@ -504,10 +483,8 @@ msgstr "Liite poistettu"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "Liitteet"
 
@@ -538,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "Käyttäjän {name} avatar"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "Takaisin"
 
@@ -556,56 +529,16 @@ msgstr "Takaisin historiaan"
 msgid "Back to home"
 msgstr "Takaisin etusivulle"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "Takaisin sivulle"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "Takaisin wikeihin"
 
@@ -630,10 +563,18 @@ msgstr "Ole ensimmäinen, joka kommentoi tätä sivua."
 msgid "Binary file not shown"
 msgstr "Binääritiedostoa ei näytetä"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Musta"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Estä {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Estä jäsen"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -651,6 +592,11 @@ msgstr "Estetty siirtyminen epäluotettavaan linkkiin"
 msgid "Blocks"
 msgstr "Estää"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Sininen"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Taulu"
@@ -664,7 +610,6 @@ msgstr "Korosta kiinnostusta"
 msgid "Border colour"
 msgstr "Reunan väri"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "Sekä lähde että kohde ovat pakollisia"
@@ -703,7 +648,6 @@ msgstr "Kamera ei ole käytettävissä"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -808,9 +752,15 @@ msgstr "Valitse kellonaika"
 msgid "Choose language"
 msgstr "Valitse kieli"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Luokka"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -818,10 +768,6 @@ msgstr "Valitse kieli"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Tyhjennä"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Tyhjennä kaikki"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -840,13 +786,9 @@ msgstr "Sulje"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Sulje navigointi"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Sulje paneeli"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -954,10 +896,6 @@ msgstr "Sisältöä ei löytynyt."
 msgid "Content not modified"
 msgstr "Sisältöä ei muokattu"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Asiayhteyteen liittyvät tiedot ja yksityiskohdat."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Jatka"
@@ -1034,11 +972,6 @@ msgstr "Vahvistaminen tällä tilillä ei onnistunut. Yritä uudelleen."
 msgid "Create"
 msgstr "Luo"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Luo {entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "Luo uudelleenohjaus välittääksesi yhden URL-osoitteen toiseen."
@@ -1051,8 +984,6 @@ msgstr "Luo uusi kohde"
 msgid "Create page"
 msgstr "Luo sivu"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1070,6 +1001,7 @@ msgstr "Luo tämä sivu"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "Luo wiki"
@@ -1077,7 +1009,6 @@ msgstr "Luo wiki"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "Luotu"
@@ -1086,7 +1017,6 @@ msgstr "Luotu"
 msgid "Created {field}"
 msgstr "{field} luotu"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "Luodaan uudelleenohjausta..."
@@ -1099,14 +1029,15 @@ msgstr "Luodaan wikiä..."
 msgid "Current"
 msgstr "Nykyinen"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Nykyinen sijainti"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Mukautettu"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Syaani"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1144,7 +1075,6 @@ msgstr "Oletuslajittelu"
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
-#: ../../../lib/web/src/components/entity/entity-delete-confirm.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -1155,7 +1085,6 @@ msgstr "Oletuslajittelu"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1190,7 +1119,6 @@ msgid "Delete comment"
 msgstr "Poista kommentti"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "Poista kenttä"
 
@@ -1204,8 +1132,6 @@ msgstr "Poistetaanko peli?"
 msgid "Delete item"
 msgstr "Poista kohde"
 
-#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "Poista vaihtoehto"
@@ -1221,19 +1147,15 @@ msgid "Delete page"
 msgstr "Poista sivu"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "Poista uudelleenohjaus {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
 msgstr "Poistetaanko uudelleenohjaus?"
 
-#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "Poista näkymä"
@@ -1256,7 +1178,6 @@ msgstr "Poistettu"
 msgid "Deleted {field}"
 msgstr "{field} poistettu"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "Poistetaan uudelleenohjausta..."
@@ -1272,10 +1193,6 @@ msgstr "Laskeva"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Kuvaus"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Tietopaneeli"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1335,6 +1252,8 @@ msgstr "Valmis"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "Lataa"
 
@@ -1346,6 +1265,10 @@ msgstr "Lataus epäonnistui"
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Vedä ja pudota tiedostot tähän, tai aloita napsauttamalla «Lataa tiedostot»."
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplikoinut"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1411,16 +1334,8 @@ msgstr "Muokkauksen yhteenveto (valinnainen)"
 msgid "Edit view"
 msgstr "Muokkaa näkymää"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
 msgstr "Muokkaa: {pageTitle}"
 
@@ -1507,6 +1422,10 @@ msgstr "Tunnisteen lisääminen epäonnistui"
 msgid "Failed to copy"
 msgstr "Kopiointi epäonnistui"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Kohteen luominen epäonnistui"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1517,7 +1436,6 @@ msgstr "Linkin luominen epäonnistui"
 msgid "Failed to create page"
 msgstr "Sivun luominen epäonnistui"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "Uudelleenohjauksen luominen epäonnistui"
@@ -1548,7 +1466,6 @@ msgstr "Linkin poistaminen epäonnistui"
 msgid "Failed to delete page"
 msgstr "Sivun poistaminen epäonnistui"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "Uudelleenohjauksen poistaminen epäonnistui"
@@ -1595,10 +1512,6 @@ msgstr "Ilmoitusluokkien lataus epäonnistui"
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "Kehotteiden lataus epäonnistui"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "Uudelleenohjausten lataus epäonnistui"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1698,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "Wikin synkronointi epäonnistui"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1789,6 +1701,11 @@ msgstr "Teemasta"
 msgid "Go back"
 msgstr "Takaisin"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Vihreä"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1807,19 +1724,20 @@ msgstr "Ryhmittele"
 msgid "Group: {0}"
 msgstr "Ryhmä: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Heksakoodi"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "Historia"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
 msgstr "Historia: {pageTitle}"
 
@@ -1844,6 +1762,8 @@ msgid "Hot"
 msgstr "Kuuma"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "Tunnus"
 
@@ -1900,8 +1820,7 @@ msgstr "Kiinnostuksen kohteet"
 msgid "Invalid date"
 msgstr "Virheellinen päivämäärä"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "Virheellinen versionumero"
 
@@ -1934,6 +1853,10 @@ msgstr "Viimeksi synkronoitu"
 msgid "Layout"
 msgstr "Asettelu"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Vain kirjaimia, numeroita, yhdysviivoja ja alaviivoja"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Vain kirjaimet, numerot, välilyönnit, yhdysmerkit ja kauttaviivat"
@@ -1947,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "Linkki kohteeseen {headingText}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Linkit"
@@ -2033,6 +1958,7 @@ msgid "Members"
 msgstr "Jäsenet"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Valikko"
 
@@ -2068,9 +1994,19 @@ msgstr "Maanantai"
 msgid "Month"
 msgstr "Kuukausi"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Lisää toimintoja"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Lisää vaihtoehtoja"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Siirrä kohteeseen"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2092,6 +2028,7 @@ msgstr "oma-sivu"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2143,10 +2080,8 @@ msgstr "Uusi peli"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "Uusi sivu"
 
@@ -2166,7 +2101,6 @@ msgstr "Uusi URL vaaditaan"
 msgid "New URL must be different from current URL"
 msgstr "Uuden URL:n on poikettava nykyisestä URL:stä"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2261,7 +2195,6 @@ msgstr "Henkilöitä ei löytynyt"
 msgid "No places found"
 msgstr "Paikkoja ei löytynyt"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "Uudelleenohjauksia ei ole määritetty"
@@ -2321,6 +2254,7 @@ msgstr "Wikejä ei löytynyt"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2378,14 +2312,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Numero"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "vanha-sivu"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Päällä"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2414,7 +2343,6 @@ msgstr "Avaa liite"
 msgid "Open menu"
 msgstr "Avaa valikko"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Avaa navigointi"
@@ -2446,6 +2374,11 @@ msgstr "Vaihtoehdon nimi"
 msgid "Options"
 msgstr "Vaihtoehdot"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Oranssi"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Muu"
@@ -2474,7 +2407,6 @@ msgstr "Sivu luotu"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "Sivua ei löytynyt"
@@ -2525,6 +2457,11 @@ msgstr "Kuvio (regex)"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "Henkilöt"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Vaaleanpunainen"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2580,6 +2517,10 @@ msgid "Processing…"
 msgstr "Käsitellään…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Kehote palautettu oletukseksi"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Kehote tallennettu"
 
@@ -2609,14 +2550,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "Rekisteröi avainkoodisi uudelleen tällä palvelimella"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "Viimeaikaiset muutokset"
 
@@ -2644,16 +2579,15 @@ msgstr "Tallennus epäonnistui. Yritä uudelleen."
 msgid "Recording produced no audio"
 msgstr "Tallenne ei sisältänyt ääntä"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "Uudelleenohjaus «{0}» poistettu"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Punainen"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "Uudelleenohjaus «{source}» poistettu"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "Uudelleenohjaus luotu"
@@ -2662,11 +2596,8 @@ msgstr "Uudelleenohjaus luotu"
 msgid "Redirecting to login."
 msgstr "Uudelleenohjataan kirjautumiseen."
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "Uudelleenohjaukset"
 
@@ -2703,6 +2634,7 @@ msgstr "Muistutus"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2711,14 +2643,7 @@ msgstr "Muistutus"
 msgid "Remove"
 msgstr "Poista"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Poista suodatin {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2752,6 +2677,10 @@ msgstr "Poista kohde"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "Poista linkki"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Poista jäsen"
 
 #. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
@@ -2813,11 +2742,12 @@ msgstr "Kopiot"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "Vastaa"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Vastaa käyttäjälle {0}"
@@ -2869,18 +2799,18 @@ msgstr "Palauta sivu"
 msgid "Revert to this version"
 msgstr "Palauta tähän versioon"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
 msgstr "Palauta: {slug}"
 
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Palautettu versioon {version}"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "Arvostelu"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2911,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "RSS-käyttöoikeus mitätöity"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "RSS-syöte"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "RSS-URL kopioitu leikepöydälle"
@@ -2949,17 +2879,14 @@ msgstr "Tallennetaan..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 #: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "Haku"
 
@@ -3166,6 +3093,11 @@ msgstr "Vain yksi tekstirivi"
 msgid "Size"
 msgstr "Koko"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Liuskeenharmaa"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3176,13 +3108,11 @@ msgstr "Pieni"
 msgid "Sort"
 msgstr "Lajittele"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "Lähde"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "Lähde-URL"
@@ -3300,14 +3230,8 @@ msgstr "Tunniste on jo olemassa"
 msgid "Tag must be 50 characters or less"
 msgstr "Tunniste saa olla enintään 50 merkkiä"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
 msgstr "Tunniste: {tag}"
 
@@ -3317,15 +3241,18 @@ msgstr "Tunniste: {tag}"
 msgid "Tags"
 msgstr "Tunnisteet"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "Kohde"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "Kohde-URL"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Sinivihreä"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3410,6 +3337,10 @@ msgstr "Tämä syötteen URL on jo myönnetty, eikä sitä voi näyttää uudell
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "Tämä tiedosto on liian suuri palvelimen nykyiselle latausrajalle. Kokeile pienempää tiedostoa tai nosta palvelimen tai välityspalvelimen latauskoon rajaa."
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "Tätä sivua muutettiin muualla."
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Tämä poistaa pelin ja sen keskustelun pysyvästi. Tätä ei voi peruuttaa."
@@ -3423,12 +3354,6 @@ msgstr "Tämä wiki on tilannut lähde-wikin ja saa siltä päivityksiä."
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "Tämä poistaa uudelleenohjauksen kohteesta «{0}» kohteeseen «{1}»."
-
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "Tämä poistaa uudelleenohjauksen kohteesta «{0}» kohteeseen «{1}». Lähde-URL:ssa vierailevia käyttäjiä ei enää ohjata uudelleen."
 
 #. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
@@ -3458,13 +3383,6 @@ msgstr "Määränpää"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Näytä tai piilota osio"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Vaihda sivupalkkia"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3563,9 +3481,10 @@ msgstr "Yhdysvallat"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3577,6 +3496,7 @@ msgid "Unknown"
 msgstr "Tuntematon"
 
 #: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
 msgctxt "replica"
 msgid "Unknown"
 msgstr "Tuntematon"
@@ -3585,8 +3505,6 @@ msgstr "Tuntematon"
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3596,7 +3514,6 @@ msgid "Unsubscribe"
 msgstr "Peru tilaus"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3604,7 +3521,6 @@ msgstr "Tilaus peruttu"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3755,6 +3671,11 @@ msgstr "Vain katselu"
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
 msgstr "Tarkastellaan kohteen <0>{slug}</0> historiaa, nykyinen versio {currentVersion}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violetti"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Äänitallennusta ei tueta tässä selaimessa"
@@ -3765,7 +3686,6 @@ msgid "Watch"
 msgstr "Seuraa"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Seurattu"
 
@@ -3787,15 +3707,15 @@ msgstr "Keskiviikko"
 msgid "When other wikis replicate this wiki, they will appear here."
 msgstr "Kun muut wikit replikoivat tämän wikin, ne näkyvät täällä."
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "wiki"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Valkoinen"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "Wiki"
 

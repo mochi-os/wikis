@@ -45,9 +45,15 @@ msgstr "(تۆ)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[دانەنراوە]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, one {{pages} لاپەڕە} other {{pages} لاپەڕە}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# لاپەڕە بەم تاگە.} other {# لاپەڕە 
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# ئەنجام} other {# ئەنجام}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {# ئەنجام بۆ \"{debouncedQuery}\" دۆزرایە
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {پیشاندانی یەکەم # لێدوان.} other {پیشاندانی یەکەم # لێدوان.}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} لاپەڕە"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day}، لە {from} بۆ {to}"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# بەڵگە} other {# بەڵگە}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "ناوی {entityLabel}"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -158,10 +155,8 @@ msgstr "{linksUpdated, plural, one {، # بەستەر نوێکرایەوە} othe
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} پێشنیاری یەکسانی کرد"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - لێدوانەکان"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, one {# لاپەڕە ناوی گۆڕا} other {# �
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} لە {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} وەشانی {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {# فایلی تر پیشان نەدراوە} ot
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {پێڕست بکەرەوە (# ئاگادارکردنەوەی نەخوێندراو)} other {پێڕست بکەرەوە (# ئاگادارکردنەوەی نەخوێندراو)}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "ڕێکخستنەکانی {wikiName}"
 
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "جۆری هەژمار"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "کردارەکان"
@@ -339,7 +325,6 @@ msgstr "زیادکردنی بەستەر"
 msgid "Add option"
 msgstr "زیادکردنی هەڵبژاردە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "زیادکردنی ڕەوانەکردنەوە"
@@ -382,24 +367,15 @@ msgstr "هەموو پەڕگەکان"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "هەموو تاگەکان"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "هەموو wikiـەکان"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "ڕێگە بدە بە هەموان بۆ گەڕان بەدوای {entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "ڕێگە بدە بە هەرکەسێک بگەڕێت بۆ wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "ڕێگە بدە بە ڕیزکردن بەپێی"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "کارەبایی"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -444,7 +425,6 @@ msgstr "ئایا بە ڕاستی دڵنیایت؟"
 msgid "Are you sure you want to delete \"{0}\"?"
 msgstr "ئایا دڵنیایت لە سڕینەوەی \"{0}\"؟"
 
-#: ../../../lib/web/src/components/entity/entity-delete-confirm.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Are you sure you want to delete \"{title}\"? This action cannot be undone."
 msgstr "ئایا دڵنیایت لە سڕینەوەی \"{title}\"؟ ئەم کردارە ناگەڕێتەوە."
@@ -474,7 +454,6 @@ msgid "Are you sure you want to resign? {opponentName} will win the game."
 msgstr "ئایا دڵنیایت لە دەستلەکارکێشانەوە؟ {opponentName} لە یارییەکە دەباتەوە."
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
@@ -504,10 +483,8 @@ msgstr "هاوپێچ سڕایەوە"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "هاوپێچەکان"
 
@@ -538,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "ئەڤاتار بۆ {name}"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "گەڕانەوە"
 
@@ -556,56 +529,16 @@ msgstr "گەڕانەوە بۆ مێژوو"
 msgid "Back to home"
 msgstr "گەڕانەوە بۆ ماڵەوە"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "گەڕانەوە بۆ پەڕە"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "گەڕانەوە بۆ wikiـەکان"
 
@@ -630,10 +563,18 @@ msgstr "یەکەم کەس بە لە لێدواندان لەسەر ئەم پەڕ�
 msgid "Binary file not shown"
 msgstr "فایلی دووانەیی پیشان نەدراوە"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "ڕەش"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "بلۆککردنی {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "بلۆککردنی ئەندام"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -651,6 +592,11 @@ msgstr "ڕێگەنەدرا بە چوون بۆ بەستەری نامتمانە"
 msgid "Blocks"
 msgstr "بلۆکەکان"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "شین"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "تەختە"
@@ -664,7 +610,6 @@ msgstr "بەهێزکردنی بایەخ"
 msgid "Border colour"
 msgstr "ڕەنگی سنوور"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "هەردوو سەرچاوە و ئامانج پێویستن"
@@ -703,7 +648,6 @@ msgstr "کامێرا بەردەست نییە"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -808,9 +752,15 @@ msgstr "کاتێک هەڵبژێرە"
 msgid "Choose language"
 msgstr "زمان هەڵبژێرە"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "پۆل"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -818,10 +768,6 @@ msgstr "زمان هەڵبژێرە"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "پاککردنەوە"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "پاککردنەوەی هەموو"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -840,13 +786,9 @@ msgstr "داخستن"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "داخستنی ڕێدۆزی"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "داخستنی پانێل"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -954,10 +896,6 @@ msgstr "ناوەڕۆک نەدۆزرایەوە."
 msgid "Content not modified"
 msgstr "ناوەڕۆک گۆڕانکاری تێدا نەکراوە"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "زانیاری و وردەکاری چوارچێوە."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "بەردەوامبوون"
@@ -1034,11 +972,6 @@ msgstr "نەتوانرا بەو هەژمارە پشتڕاست بکرێتەوە. 
 msgid "Create"
 msgstr "دروستکردن"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "دروستکردنی {entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "ڕەوانەکردنەوەیەک دروست بکە بۆ ناردنی URLێک بۆ یەکێکی تر."
@@ -1051,8 +984,6 @@ msgstr "دروستکردنی بڕگەی نوێ"
 msgid "Create page"
 msgstr "دروستکردنی پەڕە"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1070,6 +1001,7 @@ msgstr "ئەم پەڕەیە دروست بکە"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "دروستکردنی wiki"
@@ -1077,7 +1009,6 @@ msgstr "دروستکردنی wiki"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "دروستکرا"
@@ -1086,7 +1017,6 @@ msgstr "دروستکرا"
 msgid "Created {field}"
 msgstr "{field} دروستکرا"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "ڕەوانەکردن دروست دەکرێت..."
@@ -1099,14 +1029,15 @@ msgstr "ویکی دروست دەکرێت..."
 msgid "Current"
 msgstr "ئێستا"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "شوێنی ئێستا"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "تایبەت"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "شینی ئاسمانی"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1144,7 +1075,6 @@ msgstr "ڕیزکردنی بنەڕەت"
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
-#: ../../../lib/web/src/components/entity/entity-delete-confirm.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
@@ -1155,7 +1085,6 @@ msgstr "ڕیزکردنی بنەڕەت"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1190,7 +1119,6 @@ msgid "Delete comment"
 msgstr "سڕینەوەی لێدوان"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Delete field"
 msgstr "سڕینەوەی خانە"
 
@@ -1204,8 +1132,6 @@ msgstr "یارییەکە بسڕدرێتەوە؟"
 msgid "Delete item"
 msgstr "سڕینەوەی بڕگە"
 
-#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 msgid "Delete option"
 msgstr "سڕینەوەی هەڵبژاردە"
@@ -1221,19 +1147,15 @@ msgid "Delete page"
 msgstr "سڕینەوەی پەڕە"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "سڕینەوەی ڕەوانەکردنەوەی {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
 msgstr "ڕەوانەکردنەوە بسڕەوە؟"
 
-#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
 msgstr "سڕینەوەی ڕوانگە"
@@ -1256,7 +1178,6 @@ msgstr "سڕایەوە"
 msgid "Deleted {field}"
 msgstr "{field} سڕایەوە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "ڕەوانەکردن دەسڕێتەوە..."
@@ -1272,10 +1193,6 @@ msgstr "داکەوتوو"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "وەسف"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "پانێلی وردەکاری"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1335,6 +1252,8 @@ msgstr "تەواوبوو"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "داگرتن"
 
@@ -1346,6 +1265,10 @@ msgstr "داگرتن سەرکەوتوو نەبوو"
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "فایلەکان لێرە ڕابکێشە و دایبنێ، یان کلیک لە \"بارکردنی فایلەکان\" بکە بۆ دەستپێکردن."
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "دووبارەکراوە لەلایەن"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1411,16 +1334,8 @@ msgstr "دەستکاری کورتە (ئارەزوومەندانە)"
 msgid "Edit view"
 msgstr "دەستکاری بینین"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
 msgstr "دەستکاری: {pageTitle}"
 
@@ -1507,6 +1422,10 @@ msgstr "زیادکردنی تاگ سەرکەوتوو نەبوو"
 msgid "Failed to copy"
 msgstr "لەبەرگیرایەوە سەرکەوتوو نەبوو"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "دروستکردنی بڕگە سەرکەوتوو نەبوو"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
@@ -1517,7 +1436,6 @@ msgstr "دروستکردنی بەستەر سەرکەوتوو نەبوو"
 msgid "Failed to create page"
 msgstr "دروستکردنی پەڕە سەرکەوتوو نەبوو"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "دروستکردنی ڕەوانەکردن سەرکەوتوو نەبوو"
@@ -1548,7 +1466,6 @@ msgstr "سڕینەوەی بەستەر سەرکەوتوو نەبوو"
 msgid "Failed to delete page"
 msgstr "سڕینەوەی پەڕە سەرکەوتوو نەبوو"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "سڕینەوەی ڕەوانەکردن سەرکەوتوو نەبوو"
@@ -1595,10 +1512,6 @@ msgstr "بارکردنی پۆلەکانی ئاگادارکردنەوە سەرک�
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "بارکردنی Promptـەکان سەرکەوتوو نەبوو"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "بارکردنی ڕەوانەکردنەکان سەرکەوتوو نەبوو"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1698,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "هاوکاتکردنی wiki سەرکەوتوو نەبوو"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1789,6 +1701,11 @@ msgstr "لە ڕووکارەوە"
 msgid "Go back"
 msgstr "گەڕانەوە"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "سەوز"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1807,19 +1724,20 @@ msgstr "گرووپکردن بەپێی"
 msgid "Group: {0}"
 msgstr "گروپ: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "کۆدی هێکس"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "مێژوو"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
 msgstr "مێژوو: {pageTitle}"
 
@@ -1844,6 +1762,8 @@ msgid "Hot"
 msgstr "گەرم"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ناسنامە"
 
@@ -1900,8 +1820,7 @@ msgstr "ئارەزووەکان"
 msgid "Invalid date"
 msgstr "بەرواری نادروست"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "ژمارەی وەشانی نادروست"
 
@@ -1934,6 +1853,10 @@ msgstr "دواین جار هاوکات کرایەوە"
 msgid "Layout"
 msgstr "ڕێکخستن"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "تەنها پیت، ژمارە، هێڵی ناوەڕاست و هێڵی ژێرەوە"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "تەنها پیت، ژمارە، بۆشایی، هێڵی بچووک و سلاش"
@@ -1947,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "بەستەر بۆ {headingText}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "بەستەرەکان"
@@ -2033,6 +1958,7 @@ msgid "Members"
 msgstr "ئەندامەکان"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "مێنیو"
 
@@ -2068,9 +1994,19 @@ msgstr "دووشەممە"
 msgid "Month"
 msgstr "مانگ"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "کارە زیاترەکان"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "بژاردەی زیاتر"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "گواستنەوە بۆ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2092,6 +2028,7 @@ msgstr "my-page-name"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2143,10 +2080,8 @@ msgstr "یاری نوێ"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "پەڕەی نوێ"
 
@@ -2166,7 +2101,6 @@ msgstr "URLی نوێ پێویستە"
 msgid "New URL must be different from current URL"
 msgstr "URLی نوێ دەبێت جیاواز بێت لە URLی ئێستا"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2261,7 +2195,6 @@ msgstr "هیچ کەسێک نەدۆزرایەوە"
 msgid "No places found"
 msgstr "هیچ شوێنێک نەدۆزرایەوە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "هیچ ڕەوانەکردنەوەیەک ڕێکنەخراوە"
@@ -2321,6 +2254,7 @@ msgstr "هیچ ویکییەک نەدۆزرایەوە"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2378,14 +2312,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "ژمارە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "old-page-name"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "کارا"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2414,7 +2343,6 @@ msgstr "کردنەوەی هاوپێچ"
 msgid "Open menu"
 msgstr "کردنەوەی لیست"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "کردنەوەی ڕێدۆزی"
@@ -2446,6 +2374,11 @@ msgstr "ناوی هەڵبژاردە"
 msgid "Options"
 msgstr "هەڵبژاردەکان"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "پرتەقاڵی"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "هیتر"
@@ -2474,7 +2407,6 @@ msgstr "پەڕە دروستکرا"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "پەڕە نەدۆزرایەوە"
@@ -2525,6 +2457,11 @@ msgstr "نموونە (regex)"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "خەڵک"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "پەمەیی"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2580,6 +2517,10 @@ msgid "Processing…"
 msgstr "پرۆسەکردن…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "پرۆمپت گەڕێندرایەوە بۆ بنەڕەت"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "پرۆمپت پاشەکەوت کرا"
 
@@ -2609,14 +2550,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "پاسکییەکانت لەسەر ئەم ڕاژەیە دووبارە تۆمار بکە"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "گۆڕانکارییە نوێیەکان"
 
@@ -2644,16 +2579,15 @@ msgstr "تۆمارکردن سەرکەوتوو نەبوو. تکایە دووبا�
 msgid "Recording produced no audio"
 msgstr "تۆمارەکە هیچ دەنگێکی تێدا نییە"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "ڕەوانەکردنەوەی \"{0}\" سڕایەوە"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "سوور"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "ڕەوانەکردنەوەی \"{source}\" سڕایەوە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "ڕەوانەکردنەوە دروستکرا"
@@ -2662,11 +2596,8 @@ msgstr "ڕەوانەکردنەوە دروستکرا"
 msgid "Redirecting to login."
 msgstr "ڕەوانەکردنەوە بۆ چونەژوورەوە."
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "ڕەوانەکردنەوەکان"
 
@@ -2703,6 +2634,7 @@ msgstr "بیرخەرەوە"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2711,14 +2643,7 @@ msgstr "بیرخەرەوە"
 msgid "Remove"
 msgstr "لابردن"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "لابردنی فیلتەری {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2752,6 +2677,10 @@ msgstr "لابردنی بڕگە"
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Remove link"
 msgstr "بەستەر بسڕەوە"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "لابردنی ئەندام"
 
 #. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
@@ -2813,11 +2742,12 @@ msgstr "کۆپییەکان"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "وەڵام"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "وەڵامدانەوەی {0}"
@@ -2869,18 +2799,18 @@ msgstr "گەڕاندنەوەی پەڕە"
 msgid "Revert to this version"
 msgstr "گەڕاندنەوە بۆ ئەم وەشانە"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
 msgstr "گەڕاندنەوە: {slug}"
 
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "گەڕێنرایەوە بۆ وەشانی {version}"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "هەڵسەنگاندن"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2911,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "دەستپێگەیشتنی RSS ڕەتکرایەوە"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "فیدی RSS"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "URLی RSS لەبەر کرایەوە بۆ کلیپ بۆرد"
@@ -2949,17 +2879,14 @@ msgstr "پاشەکەوتکردن..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
 #: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "گەڕان"
 
@@ -3166,6 +3093,11 @@ msgstr "تەنها یەک ڕیز دەق"
 msgid "Size"
 msgstr "قەبارە"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "خۆڵەمێشی شین"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3176,13 +3108,11 @@ msgstr "بچووک"
 msgid "Sort"
 msgstr "ڕیزکردن"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "سەرچاوە"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "URL-ی سەرچاوە"
@@ -3300,14 +3230,8 @@ msgstr "تاگ پێشتر بوونی هەیە"
 msgid "Tag must be 50 characters or less"
 msgstr "تاگ دەبێت ٥٠ پیت یان کەمتر بێت"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
 msgstr "تاگ: {tag}"
 
@@ -3317,15 +3241,18 @@ msgstr "تاگ: {tag}"
 msgid "Tags"
 msgstr "تاگەکان"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "ئامانج"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "URL-ی ئامانج"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "سەوزی شین"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3410,6 +3337,10 @@ msgstr "ئەم URLـەی هەواڵنامە پێشتر دەرکراوە و نا�
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "ئەم فایلە زۆر گەورەیە بۆ سنووری بارکردنی ئێستای ڕاژەکار. فایلێکی بچووکتر تاقیبکەرەوە یان سنووری قەبارەی بارکردنی ڕاژەکار یان پراکسی زیاد بکە."
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "ئەم لاپەڕەیە لە شوێنێکی تر گۆڕدراوە."
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "ئەمە یارییەکە و چاتەکەی بە یەکجاری دەسڕێتەوە. ئەم کردارە ناتوانرێت پووچ بکرێتەوە."
@@ -3423,12 +3354,6 @@ msgstr "ئەم Wiki-یە بەشداربووە لە Wiki-یەکی سەرچاوە 
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "ئەمە ڕووکردنەوە لە \"{0}\" بۆ \"{1}\" لادەبات."
-
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "ئەمە ڕووکردنەوە لە \"{0}\" بۆ \"{1}\" لادەبات. بەکارهێنەرانی سەردانی URL-ی سەرچاوە چیتر ڕووی تێناکرێت."
 
 #. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
@@ -3458,13 +3383,6 @@ msgstr "بۆ"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "بەش بگۆڕە"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "گۆڕینی بەشی لاتەنیشت"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3563,9 +3481,10 @@ msgstr "ویلایەتە یەکگرتووەکان"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
@@ -3577,6 +3496,7 @@ msgid "Unknown"
 msgstr "نەناسراو"
 
 #: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
 msgctxt "replica"
 msgid "Unknown"
 msgstr "نەناسراو"
@@ -3585,8 +3505,6 @@ msgstr "نەناسراو"
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3596,7 +3514,6 @@ msgid "Unsubscribe"
 msgstr "لابردنی بەشداری"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3604,7 +3521,6 @@ msgstr "بەشداری لابرا"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3755,6 +3671,11 @@ msgstr "تەنها بینین"
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
 msgstr "بینینی مێژوو بۆ <0>{slug}</0>، وەشانی ئێستا {currentVersion}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "وەنەوشەیی"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "تۆمارکردنی دەنگ لەم وێبگەڕەدا پشتگیری ناکرێت"
@@ -3765,7 +3686,6 @@ msgid "Watch"
 msgstr "چاودێری"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "چاودێریکراو"
 
@@ -3787,15 +3707,15 @@ msgstr "چوارشەممە"
 msgid "When other wikis replicate this wiki, they will appear here."
 msgstr "کاتێک Wiki-ی ترەکان ئەم Wiki-یە لەبەر دەکەنەوە، لێرە دەردەکەون."
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "ویکی"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "سپی"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "ویکی"
 

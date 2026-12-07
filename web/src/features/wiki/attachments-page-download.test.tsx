@@ -79,4 +79,17 @@ describe('opening a file on the attachments page', () => {
       ['/wikis/w1/attachments/a1?token=asset-token', 'plan.pdf'],
     ])
   })
+
+  // THE POINT (#2183): the list row's button for a file that is saved says
+  // Download, not Open.
+  it('labels the button of a file it saves Download', () => {
+    render(
+      <I18nProvider i18n={i18n}>
+        <AttachmentsPage />
+      </I18nProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'List view' }))
+    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Open attachment' })).toBeNull()
+  })
 })

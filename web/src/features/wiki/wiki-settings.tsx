@@ -83,8 +83,10 @@ import endpoints from '@/api/endpoints'
 import { useWikiContext } from '@/context/wiki-context'
 import {
   type Replica,
+  useDeleteRedirect,
   useEntityEndpoint,
-  useInvalidatePages,
+  useRedirects,
+  useSetRedirect,
   useWikiSettings,
   useSetWikiSetting,
   useSyncWiki,
@@ -421,7 +423,10 @@ function SettingsTab() {
         >
           <div className='divide-y-0'>
             <FieldRow label={t`Source`}>
-              <ValueLinkChip value={data.settings.source} />
+              <span className='min-w-0 truncate'>
+                {data.settings.name ||
+                  t({ message: 'Unknown', context: 'replica' })}
+              </span>
             </FieldRow>
           </div>
         </Section>
@@ -868,65 +873,35 @@ function ReplicasTab() {
 }
 
 function RedirectsTab() {
-  // A redirect changes what a page held as missing shows.
-  const invalidatePages = useInvalidatePages()
   const { t } = useLingui()
   const { formatTimestamp } = useFormat()
-
-  // Local state for wiki-specific API calls
-  const [redirects, setRedirects] = useState<import('@/types/wiki').Redirect[]>(
-    []
-  )
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<Error | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [deleteSource, setDeleteSource] = useState<string | null>(null)
 
-  const apiUrl = useEntityEndpoint()
-
-  const loadRedirects = useCallback(async () => {
-    setIsLoading(true)
-    setError(null)
-    try {
-      const response = await requestHelpers.get<
-        import('@/types/wiki').RedirectsResponse
-      >(apiUrl(endpoints.wiki.redirects))
-      // The server no longer orders by `source`: it is a user-facing slug, so
-      // accents and locale belong to the consumer.
-      setRedirects(
-        [...(response?.redirects ?? [])].sort((a, b) =>
-          naturalCompare(a.source, b.source)
-        )
-      )
-    } catch (err) {
-      setError(new Error(getErrorMessage(err, t`Failed to load redirects`)))
-    } finally {
-      setIsLoading(false)
-    }
-  }, [apiUrl, t])
-
-  useEffect(() => {
-    void loadRedirects()
-  }, [loadRedirects])
+  // The redirect hooks keep the list and mark held pages stale, a page held
+  // as missing perhaps now redirecting.
+  const { data, isLoading, error, refetch } = useRedirects()
+  const deleteRedirect = useDeleteRedirect()
+  const isDeleting = deleteRedirect.isPending
+  // The server does not order by `source`: it is a user-facing slug, so
+  // accents and locale belong to the consumer.
+  const redirects = useMemo(
+    () =>
+      [...(data?.redirects ?? [])].sort((a, b) =>
+        naturalCompare(a.source, b.source)
+      ),
+    [data?.redirects]
+  )
 
   const handleDelete = async (source: string) => {
-    setIsDeleting(true)
     try {
-      await toastAction(
-        requestHelpers.post(apiUrl(endpoints.wiki.redirectDelete), { source }),
-        {
-          loading: t`Deleting redirect...`,
-          success: t`Redirect "${source}" deleted`,
-          error: (err) => getErrorMessage(err, t`Failed to delete redirect`),
-        }
-      )
-      void loadRedirects()
-      invalidatePages()
+      await toastAction(deleteRedirect.mutateAsync(source), {
+        loading: t`Deleting redirect...`,
+        success: t`Redirect "${source}" deleted`,
+        error: (err) => getErrorMessage(err, t`Failed to delete redirect`),
+      })
       setDeleteSource(null)
     } catch {
       // toast already shown
-    } finally {
-      setIsDeleting(false)
     }
   }
 
@@ -940,7 +915,7 @@ function RedirectsTab() {
             <CardTitle>
               <Trans>Redirects</Trans>
             </CardTitle>
-            <AddRedirectDialog onSuccess={loadRedirects} />
+            <AddRedirectDialog />
           </div>
         </CardHeader>
         <CardContent>
@@ -951,7 +926,7 @@ function RedirectsTab() {
               error={error}
               minimal
               mode='inline'
-              reset={() => void loadRedirects()}
+              reset={() => void refetch()}
             />
           ) : redirects.length === 0 ? (
             <EmptyState
@@ -1041,20 +1016,14 @@ function RedirectsTab() {
   )
 }
 
-interface AddRedirectDialogProps {
-  onSuccess: () => void
-}
-
-function AddRedirectDialog({ onSuccess }: AddRedirectDialogProps) {
-  // A redirect changes what a page held as missing shows.
-  const invalidatePages = useInvalidatePages()
+function AddRedirectDialog() {
   const { t } = useLingui()
   const [open, setOpen] = useState(false)
   const [source, setSource] = useState('')
   const [target, setTarget] = useState('')
-  const [isCreating, setIsCreating] = useState(false)
-
-  const apiUrl = useEntityEndpoint()
+  // The hook refreshes the list and marks held pages stale.
+  const setRedirect = useSetRedirect()
+  const isCreating = setRedirect.isPending
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -1064,10 +1033,9 @@ function AddRedirectDialog({ onSuccess }: AddRedirectDialogProps) {
       return
     }
 
-    setIsCreating(true)
     try {
       await toastAction(
-        requestHelpers.post(apiUrl(endpoints.wiki.redirectSet), {
+        setRedirect.mutateAsync({
           source: source.trim(),
           target: target.trim(),
         }),
@@ -1080,12 +1048,8 @@ function AddRedirectDialog({ onSuccess }: AddRedirectDialogProps) {
       setSource('')
       setTarget('')
       setOpen(false)
-      invalidatePages()
-      onSuccess()
     } catch {
       // toast already shown
-    } finally {
-      setIsCreating(false)
     }
   }
 

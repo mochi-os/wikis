@@ -2,12 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { getApiBasepath, Main, usePageTitle } from '@mochi/web'
+import { createFileRoute } from '@tanstack/react-router'
+import { getApiBasepath } from '@mochi/web'
 import { attachmentsQuery } from '@/hooks/use-wiki'
-import { AttachmentsPage } from '@/features/wiki/attachments-page'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { AttachmentsScreen } from '@/features/wiki/page-screens'
 
 export const Route = createFileRoute('/_authenticated/$page/attachments')({
   // As the wiki route's view: asked for beside the info.
@@ -18,23 +16,6 @@ export const Route = createFileRoute('/_authenticated/$page/attachments')({
 })
 
 function AttachmentsRoute() {
-  const { t } = useLingui()
-  const params = Route.useParams()
-  const slug = params.page ?? ''
-  const navigate = useNavigate()
-  const goBackToPage = () => navigate({ to: '/$page', params: { page: slug } })
-
-  usePageTitle(t`Attachments`)
-
-  return (
-    <>
-      <WikiRouteHeader
-        title={t`Attachments`}
-        back={{ label: t`Back to page`, onFallback: goBackToPage }}
-      />
-      <Main>
-        <AttachmentsPage />
-      </Main>
-    </>
-  )
+  const { page } = Route.useParams()
+  return <AttachmentsScreen slug={page ?? ''} />
 }

@@ -26,6 +26,9 @@ export interface WikiInfo {
   source?: string
   pages?: number
   updated?: number
+  // Pages a schema step moved off a name the app keeps for its own screens,
+  // old name to new; sent by the entity-level info.
+  moves?: Record<string, string>
 }
 
 // The `-/info` answer, in both routing contexts.
@@ -58,6 +61,9 @@ export interface PageResponse {
 export interface PageNotFoundResponse {
   error: 'not_found'
   page: string
+  // A page deleted at this name, told to those who may edit: its history
+  // stays, and a revert from it restores the page.
+  deleted?: boolean
 }
 
 export interface PageEditResponse {
@@ -199,6 +205,8 @@ export interface SearchResponse {
 interface WikiSettings {
   home: string
   source: string
+  // The source's name, shown in place of its id.
+  name?: string
   gone?: boolean
 }
 

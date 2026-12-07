@@ -29,6 +29,7 @@ import { ExternalLink, Hash } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
+import { useWikiMoves } from '@/context/wiki-context'
 import {
   classifyWikiLink,
   extractTocHeadings,
@@ -145,6 +146,7 @@ export function MarkdownContent({
 }: MarkdownContentProps) {
   const { t } = useLingui()
   const { baseURL } = useWikiBaseURL()
+  const moves = useWikiMoves()
   const { wikiId } = useParams({ strict: false })
   const headings = useMemo(() => extractTocHeadings(content), [content])
   const currentPathWithQuery =
@@ -445,10 +447,12 @@ export function MarkdownContent({
               }
               if (kind !== 'external') {
                 // Another page of the wiki. On a domain (docs.mochi-os.org) the
-                // wiki is the root and has no segment of its own.
+                // wiki is the root and has no segment of its own. A link to a
+                // page's name before a schema step moved it goes to the page.
                 const pageHref = wikiPagePath(
                   href,
-                  isDomainEntityRouting() ? undefined : wikiId
+                  isDomainEntityRouting() ? undefined : wikiId,
+                  moves
                 )
                 // Check if this is a link to a non-existent page (Wikipedia-style "red link")
                 const cleanHref = href.split('#')[0].split('?')[0] // Remove anchors and query strings

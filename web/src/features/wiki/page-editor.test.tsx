@@ -30,6 +30,7 @@ const state = vi.hoisted(() => ({
   held: [] as boolean[],
   edit: vi.fn(),
   create: vi.fn(),
+  invalidate: vi.fn(),
   attachments: [] as Attachment[],
   permissions: {
     view: true,
@@ -60,9 +61,14 @@ vi.mock('@tanstack/react-router', () => ({
       : { status: 'idle' }
   },
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  useRouter: () => ({
+    buildLocation: () => ({ publicHref: '/w1/home' }),
+    history: { createHref: (href: string) => '/wikis' + href },
+  }),
 }))
 
 vi.mock('@/hooks/use-wiki', () => ({
+  useInvalidatePages: () => state.invalidate,
   useEditPage: () => ({ mutate: state.edit, isPending: false }),
   useCreatePage: () => ({ mutate: state.create, isPending: false }),
   useAttachments: () => ({
@@ -127,6 +133,7 @@ beforeEach(() => {
   state.held = []
   state.edit.mockReset()
   state.create.mockReset()
+  state.invalidate.mockReset()
   state.attachments = []
   state.permissions = { ...state.permissions, edit: true, delete: true }
 })
@@ -168,6 +175,46 @@ describe('Page editor slug', () => {
       to: '/$wikiId/$page',
       params: { wikiId: 'w1', page: 'home' },
     })
+  })
+})
+
+// A save names the version its draft was made from, and one the page has
+// moved on from is refused: the editor then reads the page again, keeps the
+// draft, and offers to review what changed before saving again.
+describe('Page editor base version', () => {
+  it('sends the version the draft was made from', () => {
+    show()
+    type('Content', 'Welcome back.')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(state.edit.mock.lastCall?.[0]).toMatchObject({ version: 1 })
+  })
+
+  it('keeps the draft and reads the page again when the save is refused', () => {
+    show()
+    type('Content', 'Welcome back.')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const options = state.edit.mock.lastCall?.[1] as {
+      onError: (error: unknown) => void
+    }
+    options.onError({ status: 409 })
+    expect(state.invalidate).toHaveBeenCalledTimes(1)
+    expect(state.navigate).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Content')).toHaveValue('Welcome back.')
+  })
+})
+
+// A page URL derived from a title in any script, as the server takes it.
+describe('Page editor page URL', () => {
+  it.each([
+    ['Café menu', 'café-menu'],
+    ['Новости дня', 'новости-дня'],
+    ['日本語 ページ', '日本語-ページ'],
+    ['हिंदी पृष्ठ', 'हिंदी-पृष्ठ'],
+    ['  A.b/c  ', 'a-b-c'],
+  ])('derives %s as %s', (title, slug) => {
+    show(true)
+    type('Title', title)
+    expect(screen.getByLabelText('Page URL')).toHaveValue(slug)
   })
 })
 

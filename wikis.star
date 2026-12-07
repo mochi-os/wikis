@@ -75,6 +75,14 @@ def database_create():
     # Redirects table
     mochi.db.execute("create table if not exists redirects (wiki text not null references wikis(id), source text not null, target text not null, created integer not null, primary key (wiki, source))")
 
+    # Pages a schema step moved off a name the app came to keep for its own
+    # screens: source, the old name, which the clients would open as that
+    # screen, and target, where the page went. Links in page text still name
+    # source, and are sent to target where they are shown (canonical, the
+    # info's moves). A step that moves a page records it here; a replica takes
+    # its source's (moves_take).
+    mochi.db.execute("create table if not exists moves (wiki text not null references wikis(id), source text not null, target text not null, primary key (wiki, source))")
+
     # Replicas table - downstream wikis that replicate from this wiki
     # identity: the person whose view access the fan-out checks, proved by
     # signature at registration. The id column is the replica ENTITY, which is
@@ -85,7 +93,11 @@ def database_create():
     # the key for remote edit/delete. signature: the author's ed25519 signature;
     # origin proves which replica sent it, only this proves who wrote it. See
     # comment_create_payload.
-    mochi.db.execute("create table if not exists comments (id text primary key, wiki text not null references wikis(id), page text not null, parent text not null default '', author text not null, name text not null default '', body text not null, created integer not null, edited integer not null default 0, deleted integer not null default 0, origin text not null default '', signature text not null default '')")
+    # page: the id of the page the comment is on, which a rename leaves
+    # alone. slug: the page's slug an author signed in a comment made before
+    # comments were kept by page id ("wikis.comment.create.1"), kept only to
+    # verify that signature; "" for one signed over the id.
+    mochi.db.execute("create table if not exists comments (id text primary key, wiki text not null references wikis(id), slug text not null default '', parent text not null default '', author text not null, name text not null default '', body text not null, created integer not null, edited integer not null default 0, deleted integer not null default 0, origin text not null default '', signature text not null default '', page text not null default '')")
     mochi.db.execute("create index if not exists comments_wiki on comments(wiki)")
     mochi.db.execute("create index if not exists comments_page on comments(page)")
     mochi.db.execute("create index if not exists comments_parent on comments(parent)")
@@ -246,6 +258,53 @@ def database_upgrade(version):
     # left them.
     if version == 20:
         mochi.db.execute("create table if not exists fresh (wiki text not null, list text not null, key text not null, primary key (wiki, list, key))")
+    # Schema 21: a comment is kept by the id of the page it is on, which a
+    # rename leaves alone; the slug it held stays only as what its signature
+    # was made over. Each takes the page at its slug, else the page renamed
+    # away from that slug most recently, which a rename left its comments
+    # behind on; one whose slug names neither is left on no page.
+    if version == 21:
+        columns = [c["name"] for c in mochi.db.table("comments")]
+        if "slug" not in columns:
+            mochi.db.execute("drop index if exists comments_page")
+            mochi.db.execute("alter table comments rename column page to slug")
+            mochi.db.execute("alter table comments add column page text not null default ''")
+        mochi.db.execute("update comments set page=coalesce((select id from pages where pages.wiki=comments.wiki and pages.page=comments.slug), '') where page=''")
+        mochi.db.execute("update comments set page=coalesce((select r.page from revisions r join pages p on p.id=r.page where p.wiki=comments.wiki and json_extract(case when json_valid(r.comment) then r.comment else '{}' end, '$.key')='revisions.renamed' and json_extract(case when json_valid(r.comment) then r.comment else '{}' end, '$.args.old')=comments.slug order by r.created desc limit 1), '') where page=''")
+        mochi.db.execute("create index if not exists comments_page on comments(page)")
+
+    if version == 22:
+        # A page at a name the app keeps for its own screens - "tag" since
+        # schema 21, and a reserved name in any case, as the web router matches
+        # one - cannot be opened. It moves to the first name after it that no
+        # page or redirect holds: name-2, name-3 and on. Its comments,
+        # revisions and tags follow by page id; the redirects to it and the
+        # wiki's home follow the name. Every host runs this step over the same
+        # pages in the same order, so a replica moves its copy as its source
+        # does and nothing is sent. Each move is recorded (moves), so a link
+        # in another page's text that names the old name still reaches it.
+        # The list is this step's own: a later change to reserved_pages is a
+        # step of its own.
+        mochi.db.execute("create table if not exists moves (wiki text not null references wikis(id), source text not null, target text not null, primary key (wiki, source))")
+        reserved = ["401", "403", "404", "500", "503", "assets", "changes", "find", "images", "new", "search", "settings", "tag", "tags"]
+        held = mochi.db.rows("select id, wiki, page from pages where lower(page) in (" + ", ".join(["?"] * len(reserved)) + ") order by id", *reserved) or []
+        for row in held:
+            if row["page"].lower() not in reserved:
+                continue
+            number = 2
+            name = row["page"] + "-2"
+            while mochi.db.exists("select 1 from pages where wiki=? and page=?", row["wiki"], name) or mochi.db.exists("select 1 from redirects where wiki=? and source=?", row["wiki"], name):
+                number += 1
+                name = row["page"] + "-" + str(number)
+            mochi.db.execute("update pages set page=? where id=?", name, row["id"])
+            mochi.db.execute("update redirects set target=? where wiki=? and target=?", name, row["wiki"], row["page"])
+            mochi.db.execute("update wikis set home=? where id=? and home=?", name, row["wiki"], row["page"])
+            mochi.db.execute("insert or ignore into moves (wiki, source, target) values (?, ?, ?)", row["wiki"], row["page"], name)
+
+    if version == 23:
+        # The moves table, for a database that ran step 22 before it laid and
+        # filled the table itself.
+        mochi.db.execute("create table if not exists moves (wiki text not null references wikis(id), source text not null, target text not null, primary key (wiki, source))")
 
 # Has this outbound operation run within `seconds`? Records the attempt when
 # not. Core rate-limits inbound P2P and outbound HTTP but not outbound
@@ -579,6 +638,9 @@ def error_broadcast_gap(e):
 # have pruned us after a long idle). Matches core's broadcast_log_age.
 idle_resync_age = 7 * 86400
 
+# The seconds after a pull of a wiki in which request_resync starts no other.
+RESYNC_THROTTLE = 60
+
 # Pull a fresh sync dump from the source when an event references a page or
 # comment we have not seen; import_sync_dump applies it idempotently. budget is
 # the seconds the call may spend on parts after the first, SYNC_TIME when None
@@ -607,8 +669,9 @@ def request_resync(wiki_id, budget=None, force=False):
     # not held - may need what they read before it, so it runs after them
     # rather than not at all.
     pending = sync_pending(wiki_id, "schedule_sync")
-    if not force and (pending or (row["synced"] and now - row["synced"] < 60)):
-        resync_defer(wiki_id, 61 if pending else 61 - (now - row["synced"]))
+    throttle = development("resync/throttle", RESYNC_THROTTLE)
+    if not force and (pending or (row["synced"] and now - row["synced"] < throttle)):
+        resync_defer(wiki_id, throttle + 1 if pending else throttle + 1 - (now - row["synced"]))
         return "deferred"
     mochi.db.execute("update wikis set synced=? where id=?", now, wiki_id)
     pull_begin(wiki_id, now)
@@ -621,7 +684,7 @@ def request_resync(wiki_id, budget=None, force=False):
     if not sync_received(dump):
         sync_resume(wiki_id, row["source"], row["server"], "unanswered", SYNC_START, 0, pull=now)
         return "unanswered"
-    outcome, cursor, parts = sync_follow(wiki_id, row["source"], peer, dump, now, 0, SYNC_TIME if budget == None else budget)
+    outcome, cursor, parts = sync_follow(wiki_id, row["source"], peer, dump, now, 0, budget)
     notify_websocket(wiki_id)
     if outcome != "complete":
         sync_resume(wiki_id, row["source"], row["server"], outcome, cursor, parts, pull=now)
@@ -670,7 +733,7 @@ def registration_send(server, headers, content):
 def source_send(wiki, event, content):
     registration_send(wiki.get("server"),
         {"from": wiki["id"], "to": wiki["source"], "service": "wikis", "event": event},
-        content)
+        development_answer("upstream/" + event, content))
 
 # The peer a replica reaches its source at: the one its join pinned, else the
 # one the directory lists for the source. Empty when neither places it; an
@@ -869,11 +932,53 @@ def canonical(wiki, slug):
     redirect = mochi.db.row("select target from redirects where wiki=? and source=?", wiki, slug)
     if redirect:
         return redirect["target"]
+    # A page a schema step moved off a reserved name, which a client that does
+    # not read the wiki's moves still asks for by the old one; and on from the
+    # name it moved to, should a rename since have left a redirect there.
+    moved = mochi.db.row("select target from moves where wiki=? and source=?", wiki, slug)
+    if moved:
+        onward = mochi.db.row("select target from redirects where wiki=? and source=?", wiki, moved["target"])
+        return onward["target"] if onward else moved["target"]
     return slug
+
+# Most moves a sync answer carries for one wiki, which holds one for each page
+# that stood at a reserved name when a step moved it.
+MOVES_MAXIMUM = 100
+
+# moves_take(handle, wiki, moves): a replica takes its source's moves, the
+# sync answer's old name to new, in place of its own: a replica made after the
+# source's step moved a page holds the page at its new name only. A source
+# that predates moves sends none, and the replica keeps what its own step
+# recorded. Each is held to what a move can be: from a reserved name to a name
+# a page may take.
+def moves_take(handle, wiki, moves):
+    if type(moves) != "dict" or len(moves) > MOVES_MAXIMUM:
+        return
+    handle.execute("delete from moves where wiki=?", wiki)
+    for source, target in moves.items():
+        if type(source) != "string" or type(target) != "string":
+            continue
+        if text_length(source) > 100 or not word_characters(source) or not slug_reserved(source) or slug_problem(target):
+            continue
+        handle.execute("insert or ignore into moves (wiki, source, target) values (?, ?, ?)", wiki, source, target)
 
 # Helper: Get page by slug, following redirects
 def get_page(wiki, slug):
     return mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki, canonical(wiki, slug))
+
+# page_deleted(wiki, slug) -> the deleted page a slug shows, as get_page
+# reads it, or None.
+def page_deleted(wiki, slug):
+    return mochi.db.row("select * from pages where wiki=? and page=? and deleted!=0", wiki, canonical(wiki, slug))
+
+# history_page(a, wiki, slug) -> the page whose history a request reads: the
+# live one at the slug, or for someone who may edit the wiki a deleted one, so
+# a delete can be undone from history.
+def history_page(a, wiki, slug):
+    page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki, slug)
+    if page or not check_access(a, wiki, "edit"):
+        return page
+    return mochi.db.row("select * from pages where wiki=? and page=? and deleted!=0", wiki, slug)
 
 # Most internal links one page's missing-link check considers; beyond this the
 # highlighting is truncated rather than costing an anonymous reader a worker.
@@ -943,6 +1048,13 @@ def find_missing_links(wiki, content):
         wiki, *links,
     ) or []:
         present[row["source"]] = True
+    # A link to a page's name before a schema step moved it, which the clients
+    # send on to the page (the info's moves).
+    for row in mochi.db.rows(
+        "select source from moves where wiki=? and source in (" + placeholders + ")",
+        wiki, *links,
+    ) or []:
+        present[row["source"]] = True
 
     missing = []
     for link in links:
@@ -954,19 +1066,24 @@ def find_missing_links(wiki, content):
 # screens. The list is owned by the web router plus the server's files routes
 # (assets, images), not by app.json, and covers domain-entity routing where a
 # bare /<page> sits beside every screen - do not trim it to the /<wiki>/<page>
-# siblings.
+# siblings. A page's own screens (edit, history, ...) are no siblings: the
+# router mounts one tree per routing context, so /<wiki>/<page>/<screen> never
+# meets /<page>/<screen>. tag is: /tag/<tag> and /<page>/<screen> both match
+# /tag/edit.
 reserved_pages = [
     "401", "403", "404", "500", "503",
-    "assets", "changes", "find", "images", "join", "new",
-    "redirects", "search", "settings", "tags",
+    "assets", "changes", "find", "images", "new",
+    "search", "settings", "tag", "tags",
 ]
 
 # Helper: is this slug (or `home` value) safe to use as a page name?
-# `home` may carry slashes, so only the first segment can shadow a route.
+# `home` may carry slashes, so only the first segment can shadow a route. The
+# web router matches without regard to case, so "Settings" opens the settings
+# screen as "settings" does: the name is compared lowercased.
 def slug_reserved(slug):
     if not slug:
         return False
-    return slug.split("/")[0] in reserved_pages
+    return slug.split("/")[0].lower() in reserved_pages
 
 # What is wrong with this slug, as a label key, or None. Every slug path, local
 # action and remote event, goes through here: the charset rule is what stops a
@@ -974,13 +1091,12 @@ def slug_reserved(slug):
 # `pages/<slug>` request. Callers check emptiness; slug_reserved alone tolerates
 # slashes for `home`.
 def slug_problem(slug):
-    if len(slug) > 100:
+    if text_length(slug) > 100:
         return "errors.url_too_long"
     if slug.startswith("-"):
         return "errors.page_names_starting_with_are_reserved"
-    for c in slug.elems():
-        if not (c.isalnum() or c in "-_"):
-            return "errors.page_url_can_only_contain_letters_numbers_hyphens_and_unders"
+    if not word_characters(slug):
+        return "errors.page_url_can_only_contain_letters_numbers_hyphens_and_unders"
     if slug_reserved(slug):
         return "errors.page_name_reserved"
     return None
@@ -989,12 +1105,25 @@ def slug_problem(slug):
 # path too: tags is keyed (page, tag), so every distinct unbounded value is
 # another row. Callers check emptiness.
 def tag_problem(tag):
-    if len(tag) > 50:
+    if text_length(tag) > 50:
         return "errors.tag_too_long_max_50_characters"
-    for c in tag.elems():
-        if not (c.isalnum() or c in "-_"):
-            return "errors.invalid_tag"
+    if not word_characters(tag):
+        return "errors.invalid_tag"
     return None
+
+# word_characters(value) -> bool: whether value is letters and digits of any
+# script, with the marks that write them (a Devanagari vowel sign, a Hebrew
+# point), hyphens and underscores, and nothing else: no ".", "/" or other
+# character a path acts on. A byte at a time, as elems() reads a string,
+# every letter outside ASCII was refused.
+def word_characters(value):
+    return mochi.text.valid(value, "^[\\p{L}\\p{M}\\p{Nd}_-]+$")
+
+# text_length(s) -> int: how many characters s holds, as a limit stated to a
+# person in characters counts them. len() counts UTF-8 bytes, so text in any
+# script outside ASCII met each such limit two to four times sooner.
+def text_length(s):
+    return len(list(s.codepoints()))
 
 # Does this global id already belong to a DIFFERENT wiki? Every wiki a user
 # holds shares one database, so a sync dump could otherwise overwrite - and via
@@ -1053,6 +1182,24 @@ def page_version(wikirow, existing, version):
 def page_clash(handle, wiki, id, page):
     row = handle.row("select id from pages where wiki=? and page=?", wiki, page)
     return row != None and row["id"] != id
+
+# redirect_clash(handle, wiki, page, existing) -> whether a page event names a
+# slug this wiki holds a redirect from, which reads and local writes follow
+# (canonical): stored there, the page would be one no read of its name shows.
+# A redirect that leads to the page itself, as a rename back to a name it left
+# meets, goes with the event instead, in its transaction (handle). Only an
+# event that puts the page at the slug is judged: one for a page already there
+# changes nothing about what the name shows.
+def redirect_clash(handle, wiki, page, existing):
+    if existing and existing["page"] == page:
+        return False
+    redirect = handle.row("select target from redirects where wiki=? and source=?", wiki, page)
+    if not redirect:
+        return False
+    if existing and redirect["target"] == existing["page"]:
+        handle.execute("delete from redirects where wiki=? and source=?", wiki, page)
+        return False
+    return True
 
 # clash_answer(e, wikirow, wiki, sender) answers a page event whose slug
 # another page holds (page_clash), once the event's transaction has ended: a
@@ -1250,7 +1397,7 @@ def author_name(author):
 # the dump's length, or none. A control character in one would break every
 # holder's RSS feed.
 def revision_note(comment):
-    if type(comment) != "string" or len(comment) > 1000 or not mochi.text.valid(comment, "text"):
+    if type(comment) != "string" or text_length(comment) > 1000 or not mochi.text.valid(comment, "text"):
         return ""
     return comment
 
@@ -1315,7 +1462,7 @@ def action_create(a):
     if not name or not mochi.text.valid(name, "name"):
         a.error.label(400, "errors.invalid_name")
         return
-    if len(name) > 100:
+    if text_length(name) > 100:
         a.error.label(400, "errors.name_too_long")
         return
 
@@ -1501,7 +1648,7 @@ def action_join(a):
     # The name and home page are taken once, here: after the join they are the
     # replica's own, and no later pull writes over them.
     name = dump.get("name") or ""
-    if type(name) != "string" or not name or not mochi.text.valid(name, "name") or len(name) > 100:
+    if type(name) != "string" or not name or not mochi.text.valid(name, "name") or text_length(name) > 100:
         name = mochi.app.label("wiki.joined")
     home = dump.get("home")
     if type(home) != "string" or not home or slug_problem(home):
@@ -1617,7 +1764,7 @@ def rss_tokens_revoke(entity_id):
 def delete_wiki_comments(wiki_id):
     for row in mochi.db.rows("select id from comments where wiki=?", wiki_id) or []:
         for att in (attachment_list(row["id"], wiki_id, kind="comment") or []):
-            attachment_delete(att["id"])
+            attachment_delete(att["id"])  # attachment-ok: this wiki's comments' rows, for callers that checked manage (action_delete, action_unsubscribe)
     mochi.db.execute("delete from comments where wiki=?", wiki_id)
 
 def action_delete(a):
@@ -1654,8 +1801,9 @@ def action_delete(a):
     # 3. Delete pages
     mochi.db.execute("delete from pages where wiki=?", wiki_id)
 
-    # 4. Delete redirects
+    # 4. Delete redirects, and the moves a schema step recorded
     mochi.db.execute("delete from redirects where wiki=?", wiki_id)
+    mochi.db.execute("delete from moves where wiki=?", wiki_id)
 
     # 5. Delete comments, and the attachments they own
     delete_wiki_comments(wiki_id)
@@ -1754,8 +1902,9 @@ def action_directory_search(a):
     # Check if search term is a URL (e.g., https://example.com/wikis/ENTITY_ID or /wikis/FINGERPRINT)
     if search.startswith("http://") or search.startswith("https://"):
         url = search
-        if "/wikis/" in url:
-            parts = url.split("/wikis/", 1)
+        marker = "/" + mochi.app.url() + "/"
+        if marker in url:
+            parts = url.split(marker, 1)
             wiki_path = parts[1]
             # Path format: /wikis/ENTITY_ID or /wikis/FINGERPRINT/page
             wiki_id = wiki_path.split("/")[0] if "/" in wiki_path else wiki_path
@@ -1868,8 +2017,13 @@ def action_info_entity(a):
     fp_url = mochi.entity.fingerprint(wiki["id"])
     fp = fp_url[:3] + "-" + fp_url[3:6] + "-" + fp_url[6:]
 
-    # Add fingerprint to wiki object for URL generation
-    wiki = dict(wiki, fingerprint=fp_url)
+    # Add fingerprint to wiki object for URL generation, and the pages a schema
+    # step moved off a reserved name, old name to new, which the clients send a
+    # link in page text to.
+    moves = {}
+    for row in mochi.db.rows("select source, target from moves where wiki=?", wiki["id"]) or []:
+        moves[row["source"]] = row["target"]
+    wiki = dict(wiki, fingerprint=fp_url, moves=moves)
 
     # Also include all wikis for sidebar display
     # Add fingerprint (without hyphens) to each for shorter URLs
@@ -1911,7 +2065,10 @@ def action_page(a):
 
     page = get_page(wiki["id"], slug)
     if not page:
-        return {"data": {"error": "not_found", "page": slug}}
+        # A page deleted at this name is told to those who may edit it: its
+        # history stays, and a revert from it restores the page.
+        deleted = page_deleted(wiki["id"], slug) != None and check_access(a, wiki["id"], "edit")
+        return {"data": {"error": "not_found", "page": slug, "deleted": deleted}}
 
     # Get tags for this page
     tags = mochi.db.rows("select tag from tags where page=?", page["id"])
@@ -1920,9 +2077,8 @@ def action_page(a):
     # Find links to non-existent pages (for red link styling)
     missing_links = find_missing_links(wiki["id"], page["content"])
 
-    # Comment count for this page, under its own slug: comments are kept by
-    # the page's slug, and the one asked for may be a redirect's source.
-    comment_count = page_comment_count(wiki["id"], page["page"])
+    # Comment count for this page: comments are kept by the page's id.
+    comment_count = page_comment_count(wiki["id"], page["id"])
 
     return {"data": {
         "comments": {"count": comment_count},
@@ -1974,8 +2130,12 @@ def action_page_edit(a):
     if not title:
         a.error.label(400, "errors.title_is_required")
         return
-    if len(title) > 255:
+    if text_length(title) > 255:
         a.error.label(400, "errors.title_too_long_max_255_characters")
+        return
+    # One line, no control character: the title is every feed's item title.
+    if not mochi.text.valid(title, "line"):
+        a.error.label(400, "errors.invalid_title")
         return
 
     if content == None:
@@ -1984,8 +2144,19 @@ def action_page_edit(a):
         a.error.label(400, "errors.content_too_long_max_1mb")
         return
 
-    if len(comment) > 500:
+    if text_length(comment) > 500:
         a.error.label(400, "errors.comment_too_long_max_500_characters")
+        return
+    if comment and not mochi.text.valid(comment, "line"):
+        a.error.label(400, "errors.invalid_comment")
+        return
+
+    # The version the editor's text was made from, which a client from before
+    # it was sent does not name. A save over a page that has moved on since
+    # would write over the change it never saw.
+    base = a.input("version", "")
+    if base and not version_valid(base):
+        a.error.label(400, "errors.invalid_version")
         return
 
     author = a.user.identity.id
@@ -1999,6 +2170,10 @@ def action_page_edit(a):
     # and the change goes out in that order (page_send).
     handle = mochi.db.transaction()
     existing = handle.row("select * from pages where wiki=? and page=?", wiki["id"], slug)
+    if base and (not existing or existing["version"] != int(base)):
+        handle.rollback()
+        a.error.label(409, "errors.page_changed")
+        return
 
     if existing:
         # What the edit was made from, which a replica's source checks
@@ -2052,6 +2227,7 @@ def action_page_edit(a):
         id = mochi.uid()
         handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
             id, wiki["id"], slug, title, content, author, now, now)
+        comments_adopt(handle, wiki["id"], id, slug)
         revision = create_revision(id, title, content, author, name, 1, comment, handle)
         # Notify: source broadcasts to replicas, replica notifies source
         event_data = {
@@ -2102,8 +2278,11 @@ def action_new(a):
     if not title:
         a.error.label(400, "errors.title_is_required")
         return
-    if len(title) > 255:
+    if text_length(title) > 255:
         a.error.label(400, "errors.title_too_long_max_255_characters")
+        return
+    if not mochi.text.valid(title, "line"):
+        a.error.label(400, "errors.invalid_title")
         return
 
     if len(content) > 1000000:
@@ -2142,6 +2321,7 @@ def action_new(a):
         version = 1
         handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, 1)",
             id, wiki["id"], slug, title, content, author, now, now)
+        comments_adopt(handle, wiki["id"], id, slug)
         comment = system_comment("revisions.created")
     revision = create_revision(id, title, content, author, name, version, comment, handle)
 
@@ -2195,7 +2375,7 @@ def action_page_history(a):
         a.error.label(400, "errors.missing_page_parameter")
         return
 
-    page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki["id"], slug)
+    page = history_page(a, wiki["id"], slug)
     if not page:
         a.error.label(404, "errors.page_not_found")
         return
@@ -2213,7 +2393,7 @@ def action_page_history(a):
         if not rev["name"]:
             rev["name"] = author_name(rev["author"])
 
-    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset}}
+    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset, "deleted": page["deleted"] != 0}}
 
 # View a specific revision
 def action_page_revision(a):
@@ -2237,7 +2417,7 @@ def action_page_revision(a):
         a.error.label(400, "errors.missing_version_parameter")
         return
 
-    page = mochi.db.row("select * from pages where wiki=? and page=? and deleted=0", wiki["id"], slug)
+    page = history_page(a, wiki["id"], slug)
     if not page:
         a.error.label(404, "errors.page_not_found")
         return
@@ -2295,8 +2475,11 @@ def action_page_revert(a):
 
     # Same cap action_page_edit applies. The comment is a permanent revision row
     # and is replayed to every replica through history and RSS.
-    if len(comment) > 500:
+    if text_length(comment) > 500:
         a.error.label(400, "errors.comment_too_long_max_500_characters")
+        return
+    if comment and not mochi.text.valid(comment, "line"):
+        a.error.label(400, "errors.invalid_comment")
         return
 
     if not version_valid(version):
@@ -2426,7 +2609,6 @@ def action_page_rename(a):
 
     old_slug = a.input("page")
     new_slug = a.input("slug")
-    rename_children = a.input("children", "true") == "true"
     create_redirects = a.input("redirects", "false") == "true"
 
     if not old_slug:
@@ -2468,26 +2650,9 @@ def action_page_rename(a):
         a.error.label(400, "errors.a_page_with_this_slug_already_exists")
         return
 
-    # Build list of pages to rename (main page + children if requested)
+    # The page alone: a slug holds no "/", on any path, so no page sits under
+    # another.
     pages_to_rename = [{"page": page, "old_slug": old_slug, "new_slug": new_slug}]
-
-    if rename_children:
-        # Escape the pattern as action_search does, and confirm the prefix in
-        # Starlark. Slugs admit "_" and uppercase, and SQLite LIKE treats "_" as
-        # a single-character wildcard and folds ASCII case, so renaming "a_b"
-        # also matched "axb/child" and "A_B/child" and moved, revised,
-        # redirected and broadcast pages the user never named.
-        escaped = old_slug.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        candidates = mochi.db.rows("select * from pages where wiki=? and page like ? escape '\\' and deleted=0", wiki["id"], escaped + "/%")
-        children = [c for c in candidates if c["page"].startswith(old_slug + "/")]
-        for child in children:
-            child_new_slug = new_slug + child["page"][len(old_slug):]
-            # Check child's new slug doesn't exist, tombstones included
-            child_existing = mochi.db.row("select 1 from pages where wiki=? and page=?", wiki["id"], child_new_slug)
-            if child_existing:
-                a.error.label(400, "errors.page_with_slug_already_exists", slug=child_new_slug)
-                return
-            pages_to_rename.append({"page": child, "old_slug": child["page"], "new_slug": child_new_slug})
 
     # A new name that is a redirect's source already leads to a page, and a
     # page renamed there is one no read of the name shows. Renaming a page back
@@ -2526,9 +2691,20 @@ def action_page_rename(a):
 
         base = page_base(p["id"], p["version"], handle)
         handle.execute("update pages set page=?, version=?, updated=? where id=?", n, new_version, now, p["id"])
+        comments_adopt(handle, wiki["id"], p["id"], n)
         comment = system_comment("revisions.renamed", old=o)
         revision = create_revision(p["id"], p["title"], p["content"], author, name, new_version, comment, handle)
         renamed.append({"old": o, "new": n})
+        # Redirects to the old name follow the page, in the same change: one
+        # left on it would lead to a name no page holds, and get_page follows
+        # a single redirect.
+        retargeted = [r["source"] for r in (handle.rows("select source from redirects where wiki=? and target=?", wiki["id"], o) or [])]
+        handle.execute("update redirects set target=? where wiki=? and target=?", n, wiki["id"], o)
+        # The wiki's home follows its page, or the wiki would land on a name
+        # no page holds.
+        home = wiki.get("home") == o
+        if home:
+            handle.execute("update wikis set home=? where id=?", n, wiki["id"])
 
         # Broadcast page update
         event_data = {
@@ -2544,6 +2720,16 @@ def action_page_rename(a):
             "comment": comment
         }
         page_send(wiki, handle, "page/update", event_data, base)
+        for target in retargeted:
+            retarget_data = {"source": target, "target": n, "created": now}
+            if source:
+                source_send(wiki, "redirect/set", retarget_data)
+            else:
+                broadcast_event(wiki["id"], "redirect/set", retarget_data)
+        # Settings are the source's (action_settings_set): a replica's home is
+        # its own, and goes no further.
+        if home and not source:
+            broadcast_event(wiki["id"], "setting/set", {"name": "home", "value": n})
 
         # Create redirect if requested, once the page is at the name it leads
         # to: a peer takes a redirect only to a page it holds there.
@@ -2861,7 +3047,7 @@ def action_redirect_set(a):
         a.error.label(400, problem, name=source)
         return
 
-    if len(target) > 100:
+    if text_length(target) > 100:
         a.error.label(400, "errors.target_too_long_max_100_characters")
         return
 
@@ -2956,7 +3142,11 @@ def action_settings(a):
         a.error.label(403, "errors.access_denied")
         return
 
-    return {"data": {"settings": {"home": wiki["home"], "source": wiki.get("source", ""), "gone": wiki.get("gone", 0) == 1}}}
+    # The source is shown by name: its own, as the directory gives it, else
+    # the name the replica took from it when joining.
+    source = wiki.get("source", "")
+    named = (author_name(source) or wiki["name"]) if source else ""
+    return {"data": {"settings": {"home": wiki["home"], "source": source, "name": named, "gone": wiki.get("gone", 0) == 1}}}
 
 # Update a wiki setting
 def action_settings_set(a):
@@ -3029,7 +3219,7 @@ def action_rename(a):
         a.error.label(400, "errors.invalid_name")
         return
 
-    if len(name) > 100:
+    if text_length(name) > 100:
         a.error.label(400, "errors.name_is_too_long_max_100_characters")
         return
 
@@ -3109,19 +3299,21 @@ def action_unsubscribe(a):
         a.error.label(401, "errors.not_logged_in")
         return
 
-    wiki_id = a.input("wiki")
-    if not wiki_id:
+    if not a.input("wiki"):
         a.error.label(400, "errors.wiki_id_is_required")
         return
 
-    if not check_access(a, wiki_id, "manage"):
-        a.error.label(403, "errors.access_denied")
-        return
-
-    # Check wiki exists locally (we have a replica of it)
-    wiki = mochi.db.row("select * from wikis where id=?", wiki_id)
+    # Looked up first, as every other wiki action is: authorising the raw
+    # route segment asked core about whatever it held, and core raises on a
+    # value that is no entity id.
+    wiki = get_wiki(a)
     if not wiki:
         a.error.label(404, "errors.wiki_not_found")
+        return
+    wiki_id = wiki["id"]
+
+    if not check_access(a, wiki_id, "manage"):
+        a.error.label(403, "errors.access_denied")
         return
 
     # Cannot unsubscribe from own wiki
@@ -3134,6 +3326,7 @@ def action_unsubscribe(a):
     mochi.db.execute("delete from revisions where page in (select id from pages where wiki=?)", wiki_id)
     mochi.db.execute("delete from pages where wiki=?", wiki_id)
     mochi.db.execute("delete from redirects where wiki=?", wiki_id)
+    mochi.db.execute("delete from moves where wiki=?", wiki_id)
     delete_wiki_comments(wiki_id)
     mochi.db.execute("delete from stale where wiki=?", wiki_id)
     mochi.db.execute("delete from fresh where wiki=?", wiki_id)
@@ -3312,7 +3505,7 @@ def action_search(a):
     # SQLite refuses a LIKE pattern over SQLITE_MAX_LIKE_PATTERN_LENGTH, which
     # surfaced here as a raw 500 on a route anonymous callers can reach; below
     # that the scan costs pattern x content across every page of the wiki.
-    if len(query) > 200:
+    if text_length(query) > 200:
         a.error.label(400, "errors.query_too_long")
         return
 
@@ -3343,15 +3536,22 @@ def action_search(a):
 # and relays edits written by many people - its attribution stands. On a SOURCE
 # the sender is a registered replica: attribute to the identity it proved when
 # it registered, falling back to the replica entity for a registration predating
-# that binding. Returns the author and the display name to store; a name is only
-# kept alongside an attribution we did not derive ourselves.
+# that binding. Returns the author and the display name to store: the claim's
+# on a replica; on a source the name the directory gives the identity it
+# derived, never the replica's claim, so its history, its rebroadcast and the
+# notification name the person, and "" where the directory names nobody.
 def event_author(wikirow, wiki, sender, claim, name):
     if wikirow.get("source"):
         return claim, name
     row = mochi.db.row("select identity from replicas where wiki=? and id=?", wiki, sender)
     if row and row["identity"]:
-        return row["identity"], ""
+        return row["identity"], author_name(row["identity"])
     return sender, ""
+
+# author_label(name) -> string: the author a notification names: their name,
+# else a translated "Someone", never part of an entity id.
+def author_label(name):
+    return name or mochi.app.label("notifications.someone")
 
 # Receive page/create event
 def event_page_create(e):
@@ -3391,7 +3591,7 @@ def event_page_create(e):
     # Same length caps as action_page_edit. Each event is a fresh revision row
     # (and a fresh page id skips the version gate), so an unbounded field here
     # is permanent storage per event.
-    if len(title) > 255 or (content and len(content) > 1000000):
+    if text_length(title) > 255 or (content and len(content) > 1000000):
         return
     if name and not mochi.text.valid(name, "name"):
         return
@@ -3430,7 +3630,7 @@ def event_page_create(e):
         handle.rollback()
         return
 
-    if page_clash(handle, wiki, id, page):
+    if page_clash(handle, wiki, id, page) or redirect_clash(handle, wiki, page, existing):
         handle.rollback()
         clash_answer(e, wikirow, wiki, sender)
         return
@@ -3462,6 +3662,7 @@ def event_page_create(e):
     else:
         handle.execute("insert into pages (id, wiki, page, title, content, author, created, updated, version) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             id, wiki, page, title, content, author, created, created, version)
+    comments_adopt(handle, wiki, id, page)
 
     # Create revision record with author name
     if replica:
@@ -3496,8 +3697,8 @@ def event_page_create(e):
     if author and not held:
         wiki_name = wikirow.get("name") or ""
         notify_title = mochi.app.label("notifications.page_create.title", page=title, wiki=wiki_name)
-        notify_body = mochi.app.label("notifications.page_create.body", author=name or author[:9])
-        notify("page/create", id, notify_title, notify_body, "/wikis/" + wiki + "/" + page, title, event_id="page/create:" + id)
+        notify_body = mochi.app.label("notifications.page_create.body", author=author_label(name))
+        notify("page/create", id, notify_title, notify_body, wiki_path(wiki, page), title, event_id="page/create:" + id)
 
     notify_websocket(wiki, "pages", page)
 
@@ -3542,7 +3743,7 @@ def event_page_update(e):
     # it likes, so `insert or ignore` need not ignore: unbounded here means one
     # permanent oversized row per event, and a new page id per event skips the
     # version gate entirely.
-    if len(title) > 255 or (content and len(content) > 1000000):
+    if text_length(title) > 255 or (content and len(content) > 1000000):
         return
     if name and not mochi.text.valid(name, "name"):
         return
@@ -3578,7 +3779,7 @@ def event_page_update(e):
         handle.rollback()
         return
 
-    if page_clash(handle, wiki, id, page):
+    if page_clash(handle, wiki, id, page) or redirect_clash(handle, wiki, page, existing):
         handle.rollback()
         clash_answer(e, wikirow, wiki, sender)
         return
@@ -3598,6 +3799,7 @@ def event_page_update(e):
         handle.rollback()
         replica_refuse(e, wiki, sender, "version")
         return
+    development_hold("edit", {"wiki": wiki, "page": id})
     version = page_version(wikirow, existing, version)
     if not replica:
         updated = now
@@ -3609,6 +3811,12 @@ def event_page_update(e):
     else:
         handle.execute("update pages set page=?, title=?, content=?, author=?, updated=?, version=? where id=?",
             page, title, content, author, updated, version, id)
+    comments_adopt(handle, wiki, id, page)
+    # A rename of the wiki's home page takes the home with it, as a rename
+    # made here does (action_page_rename).
+    home = existing != None and existing["page"] != page and existing["page"] == wikirow.get("home")
+    if home:
+        handle.execute("update wikis set home=? where id=?", page, wiki)
 
     # Create revision record with author name
     if replica:
@@ -3635,6 +3843,8 @@ def event_page_update(e):
             "comment": comment
         }, handle)
     handle.commit()
+    if home and not replica:
+        broadcast_event(wiki, "setting/set", {"name": "home", "value": page})
 
     # Notify the local user about edits by other people. The P2P event
     # handler only fires for remote actions — the local user's own edits go
@@ -3643,8 +3853,8 @@ def event_page_update(e):
     if author and not held:
         wiki_name = wikirow.get("name") or ""
         notify_title = mochi.app.label("notifications.page_update.title", page=title, wiki=wiki_name)
-        notify_body = mochi.app.label("notifications.page_update.body", author=name or author[:9])
-        notify("page/update", id, notify_title, notify_body, "/wikis/" + wiki + "/" + page, title, event_id="page/update:" + id + ":" + str(version))
+        notify_body = mochi.app.label("notifications.page_update.body", author=author_label(name))
+        notify("page/update", id, notify_title, notify_body, wiki_path(wiki, page), title, event_id="page/update:" + id + ":" + str(version))
 
     # A changed slug is a rename, which changes the set of pages.
     if existing and existing["page"] == page:
@@ -3746,7 +3956,7 @@ def event_page_delete(e):
     page_slug = existing.get("page") or ""
     notify_title = mochi.app.label("notifications.page_delete.title", page=page_title, wiki=wiki_name)
     notify_body = mochi.app.label("notifications.page_delete.body", page=page_title)
-    notify("page/delete", id, notify_title, notify_body, "/wikis/" + wiki + (("/" + page_slug) if page_slug else ""), page_title, event_id="page/delete:" + id + ":" + str(version))
+    notify("page/delete", id, notify_title, notify_body, wiki_path(wiki, page_slug), page_title, event_id="page/delete:" + id + ":" + str(version))
 
     notify_websocket(wiki, "pages", page_slug)
 
@@ -3785,7 +3995,7 @@ def event_redirect_set(e):
     # Same 100-character caps action_redirect_set applies. redirects is keyed
     # (wiki, source), so an unbounded source is both an unbounded string and an
     # unbounded number of rows.
-    if len(target) > 100:
+    if text_length(target) > 100:
         return
 
     # The same page-slug rules the local path applies, so a peer cannot plant a
@@ -4026,7 +4236,7 @@ def event_rename(e):
     # rather than appending, so it is the mildest of the group - but a name is
     # rendered in the sidebar and in notifications, so it still must not carry
     # angle brackets, newlines, or a megabyte of text.
-    if not mochi.text.valid(name, "name") or len(name) > 100:
+    if not mochi.text.valid(name, "name") or text_length(name) > 100:
         return
 
     # Bind to the routed entity as well as the sender. Core delivers an
@@ -4246,7 +4456,7 @@ def event_refused(e):
         id = e.content("id")
         row = attachment_row(id) if type(id) == "string" else None
         if row and (row["object"] == wiki or (row["kind"] == "comment" and mochi.db.exists("select 1 from comments where id=? and wiki=?", row["object"], wiki))):
-            attachment_delete(id)
+            attachment_delete(id)  # attachment-ok: sent by this replica's source (validate_event_sender); the row is the wiki's or one of its comments'
 
     # A refused edit means the source no longer takes this person's edits:
     # the controls hide now rather than at the resync, which sets it again.
@@ -4284,6 +4494,126 @@ SYNC_TIME = 60
 # How many times in a row a continuation whose part went unanswered is tried
 # again before the pull waits for the next resync.
 SYNC_RETRIES = 3
+
+# development(name, default) -> value: what a test sets for name on a
+# development server (mochi.development.value: "parts/rows" for SYNC_ROWS,
+# "parts/time" for SYNC_TIME, "parts/key" for SYNC_KEY, the longest key a part
+# pages, "parts/delay" for the seconds before a continuation,
+# "resync/throttle" for RESYNC_THROTTLE), so a flow can page a small wiki
+# without rewriting this file; default everywhere else, and on a core from
+# before it.
+#
+# A test also sets the points where it makes a peer hostile or broken, or a
+# race land the same way every time, each inert unless set: "fail/pull" (a
+# pull raises once its first part is in), "fail/continue" (a pull that stops
+# short leaves no continuation), "parts/short" (a part sends one page fewer
+# than it sized), "answers/whole" (the owner answers every sync request whole,
+# as one before parts), and development_answer and development_hold below.
+def development(name, default):
+    return mochi.development.value(name, default) if hasattr(mochi, "development") else default
+
+# development_answer(name, reply) -> reply, or, where a test sets the
+# development value answers/<name>, what a hostile or broken peer would send
+# in its place, for a test of the side that reads it. The value is a JSON
+# object: "is", the whole answer; "set", fields given these values; "unset",
+# fields removed; "add", rows put at the end of the lists so named; "head",
+# rows put at their start; "each", fields set on every row of them; "repeat",
+# copies of a list's first row with these fields changed, put at its end. A
+# name with dots in it ("post.attachments") reaches into the answer. Answered
+# here: "sync" (a part of event_sync) and "upstream/<event>" (what a replica
+# sends its source, source_send).
+def development_answer(name, reply):
+    text = development("answers/" + name, "")
+    if not text:
+        return reply
+    change = json.decode(text, None)
+    if type(change) != "dict":
+        return reply
+    if "is" in change:
+        return change["is"]
+    answer = dict(reply) if type(reply) == "dict" else {}
+    for path, value in (change.get("set") or {}).items():
+        development_place(answer, path, value)
+    for path in change.get("unset") or []:
+        development_place(answer, path, None, True)
+    for path, rows in (change.get("add") or {}).items():
+        development_place(answer, path, list(development_found(answer, path) or []) + rows)
+    for path, rows in (change.get("head") or {}).items():
+        development_place(answer, path, rows + list(development_found(answer, path) or []))
+    for path, fields in (change.get("each") or {}).items():
+        development_place(answer, path, [development_merged(row, fields) for row in development_found(answer, path) or []])
+    for path, copies in (change.get("repeat") or {}).items():
+        rows = list(development_found(answer, path) or [])
+        if rows:
+            development_place(answer, path, rows + [development_merged(rows[0], fields) for fields in copies])
+    return answer
+
+# development_found(answer, path) -> what the dotted path names in answer.
+def development_found(answer, path):
+    node = answer
+    for name in path.split("."):
+        if type(node) != "dict":
+            return None
+        node = node.get(name)
+    return node
+
+# development_place(answer, path, value, remove) gives the dotted path in
+# answer the value, or removes it, copying each dictionary on the way so the
+# reply it was copied from is left as it was.
+def development_place(answer, path, value, remove=False):
+    names = path.split(".")
+    node = answer
+    for name in names[:-1]:
+        child = dict(node.get(name)) if type(node.get(name)) == "dict" else {}
+        node[name] = child
+        node = child
+    if remove:
+        node.pop(names[-1], None)
+    else:
+        node[names[-1]] = value
+
+# development_merged(row, fields) -> a copy of row with fields set, or row as
+# it is where it is no dictionary.
+def development_merged(row, fields):
+    if type(row) != "dict":
+        return row
+    merged = dict(row)
+    merged.update(fields)
+    return merged
+
+# development_hold(point, values): where a test sets the development value
+# hold/<point>, a hold at that point so a race lands the same way every time.
+# The value is a JSON object: "match", values the caller must have (values,
+# the point's own, by name) to be held; "when", a query that must also answer
+# a row; "run", a statement run once it is held; "fail", raise there (with
+# that message, where it is one); "until", a query that answers a row once it
+# may go on; "seconds", the most it waits. "arguments" name the values the
+# when and until queries take, in order; the statement takes none. Held here:
+# "sync" (an owner's part, read and not yet written: wiki) and "edit" (a page
+# event, its page read and its version not yet taken: wiki, page).
+def development_hold(point, values):
+    text = development("hold/" + point, "")
+    if not text:
+        return
+    hold = json.decode(text, None)
+    if type(hold) != "dict":
+        return
+    for name, value in (hold.get("match") or {}).items():
+        if values.get(name) != value:
+            return
+    arguments = [values.get(name) for name in hold.get("arguments") or []]
+    if hold.get("when") and not mochi.db.exists(hold["when"], *arguments):
+        return
+    if hold.get("run"):
+        mochi.db.execute(hold["run"])
+    if hold.get("fail"):
+        fail(hold["fail"] if type(hold["fail"]) == "string" else "held at " + point)
+    held = mochi.time.now() + hold.get("seconds", 0)
+    for _ in range(10000000):
+        if mochi.time.now() >= held or (hold.get("until") and mochi.db.exists(hold["until"], *arguments)):
+            break
+        # A look at the database: each pass takes wall time, not steps.
+        mochi.db.exists("select 1 where 0")
 
 # sync_cursor(value) -> bool: whether value is a part cursor: the list the part
 # starts in, and the key of the last row already sent from it (empty at the
@@ -4355,11 +4685,14 @@ def sync_last(sizes, count, rows, after, keys):
 # rules itself on every part: deleted pages travel as tombstones, revisions and
 # tags only for live pages, comments only undeleted.
 def sync_pages(wiki, after, budget):
-    sizes = mochi.db.rows("select id, (case when deleted=0 then length(cast(title as blob)) + length(cast(content as blob)) + length(cast(author as blob)) else 0 end) + length(cast(page as blob)) + 64 as size from pages where wiki=? and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
+    sizes = mochi.db.rows("select id, (case when deleted=0 then length(cast(title as blob)) + length(cast(content as blob)) + length(cast(author as blob)) else 0 end) + length(cast(page as blob)) + 64 as size from pages where wiki=? and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), budget["key"], budget["rows"] + 1) or []
     count = sync_window(sizes, budget)
     rows = []
     if count:
-        for row in mochi.db.rows("select * from pages where wiki=? and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], SYNC_KEY, count) or []:
+        # A test's part sends one page fewer than it sized, as a page removed
+        # between the two reads leaves it (development "parts/short").
+        taken = max(count - 1, 1) if development("parts/short", False) else count
+        for row in mochi.db.rows("select * from pages where wiki=? and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], budget["key"], taken) or []:
             if row["deleted"]:
                 rows.append({"id": row["id"], "page": row["page"], "title": "", "content": "",
                              "author": "", "created": 0, "updated": 0,
@@ -4369,16 +4702,16 @@ def sync_pages(wiki, after, budget):
     return rows, sync_last(sizes, count, rows, after, ["id"])
 
 def sync_revisions(wiki, after, budget):
-    sizes = mochi.db.rows("select r.id as id, length(cast(r.content as blob)) + length(cast(r.title as blob)) + length(cast(r.author as blob)) + length(cast(r.name as blob)) + length(cast(r.comment as blob)) + 64 as size from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0 and r.id>? and length(cast(r.id as blob))<=? order by r.id limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
+    sizes = mochi.db.rows("select r.id as id, length(cast(r.content as blob)) + length(cast(r.title as blob)) + length(cast(r.author as blob)) + length(cast(r.name as blob)) + length(cast(r.comment as blob)) + 64 as size from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0 and r.id>? and length(cast(r.id as blob))<=? order by r.id limit ?", wiki, sync_key(after, 0), budget["key"], budget["rows"] + 1) or []
     count = sync_window(sizes, budget)
     rows = []
     if count:
-        rows = mochi.db.rows("select r.* from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0 and r.id>? and r.id<=? and length(cast(r.id as blob))<=? order by r.id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], SYNC_KEY, count) or []
+        rows = mochi.db.rows("select r.* from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0 and r.id>? and r.id<=? and length(cast(r.id as blob))<=? order by r.id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], budget["key"], count) or []
     return rows, sync_last(sizes, count, rows, after, ["id"])
 
 def sync_tags(wiki, after, budget):
     page = sync_key(after, 0)
-    tags = mochi.db.rows("select t.page as page, t.tag as tag from tags t join pages p on p.id=t.page where p.wiki=? and p.deleted=0 and (t.page>? or (t.page=? and t.tag>?)) and length(cast(t.page as blob))<=? and length(cast(t.tag as blob))<=? order by t.page, t.tag limit ?", wiki, page, page, sync_key(after, 1), SYNC_KEY, SYNC_KEY, budget["rows"] + 1) or []
+    tags = mochi.db.rows("select t.page as page, t.tag as tag from tags t join pages p on p.id=t.page where p.wiki=? and p.deleted=0 and (t.page>? or (t.page=? and t.tag>?)) and length(cast(t.page as blob))<=? and length(cast(t.tag as blob))<=? order by t.page, t.tag limit ?", wiki, page, page, sync_key(after, 1), budget["key"], budget["key"], budget["rows"] + 1) or []
     for t in tags:
         t["size"] = len(t["page"]) + len(t["tag"]) + 16
     count = sync_window(tags, budget)
@@ -4386,7 +4719,7 @@ def sync_tags(wiki, after, budget):
     return rows, sync_last(tags, count, rows, after, ["page", "tag"])
 
 def sync_redirects(wiki, after, budget):
-    redirects = mochi.db.rows("select * from redirects where wiki=? and source>? and length(cast(source as blob))<=? order by source limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
+    redirects = mochi.db.rows("select * from redirects where wiki=? and source>? and length(cast(source as blob))<=? order by source limit ?", wiki, sync_key(after, 0), budget["key"], budget["rows"] + 1) or []
     for r in redirects:
         r["size"] = len(r["source"]) + len(r["target"]) + 64
     count = sync_window(redirects, budget)
@@ -4394,13 +4727,13 @@ def sync_redirects(wiki, after, budget):
     return rows, sync_last(redirects, count, rows, after, ["source"])
 
 def sync_comments(wiki, after, budget):
-    sizes = mochi.db.rows("select id, length(cast(body as blob)) + length(cast(name as blob)) + length(cast(author as blob)) + length(cast(signature as blob)) + 256 as size from comments where wiki=? and deleted=0 and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
+    sizes = mochi.db.rows("select id, length(cast(body as blob)) + length(cast(name as blob)) + length(cast(author as blob)) + length(cast(signature as blob)) + 256 as size from comments where wiki=? and deleted=0 and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), budget["key"], budget["rows"] + 1) or []
     count = sync_window(sizes, budget)
     rows = []
     # The columns a replica stores, and no more: origin names the replica that
     # submitted a comment, which is the source's business alone.
     if count:
-        rows = mochi.db.rows("select id, page, parent, author, name, body, created, edited, signature from comments where wiki=? and deleted=0 and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], SYNC_KEY, count) or []
+        rows = mochi.db.rows("select id, page, slug, parent, author, name, body, created, edited, signature from comments where wiki=? and deleted=0 and id>? and id<=? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), sizes[count - 1]["id"], budget["key"], count) or []
     # Each comment's attachments ride inside it, charged to the bytes left; a
     # comment whose attachments overrun them waits for the next part.
     attached = {}
@@ -4422,7 +4755,7 @@ def sync_comments(wiki, after, budget):
     return kept, sync_last(sizes, count, kept, after, ["id"])
 
 def sync_attachments(wiki, after, budget):
-    attachments = mochi.db.rows("select * from attachments where object=? and kind='object' and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), SYNC_KEY, budget["rows"] + 1) or []
+    attachments = mochi.db.rows("select * from attachments where object=? and kind='object' and id>? and length(cast(id as blob))<=? order by id limit ?", wiki, sync_key(after, 0), budget["key"], budget["rows"] + 1) or []
     for row in attachments:
         row["size"] = SYNC_ATTACHMENT
     count = sync_window(attachments, budget)
@@ -4448,7 +4781,7 @@ def sync_list(wiki, name, after, budget):
 # sync_part(wiki, cursor) -> (lists, next): one bounded part of the dump from
 # cursor on, and the cursor of the part after it, or None after the last.
 def sync_part(wiki, cursor):
-    budget = {"rows": SYNC_ROWS, "bytes": SYNC_BYTES, "taken": 0}
+    budget = {"rows": development("parts/rows", SYNC_ROWS), "bytes": SYNC_BYTES, "taken": 0, "key": development("parts/key", SYNC_KEY)}
     lists = {}
     for name in SYNC_LISTS:
         lists[name] = []
@@ -4487,6 +4820,12 @@ def event_sync(e):
     can_edit = check_event_access(requester, wiki, "edit")
     public = mochi.access.check(None, "wiki/" + wiki, "view")
     wikirow = mochi.db.row("select name, home from wikis where id=?", wiki)
+    # The pages a schema step moved, which a replica made since did not move
+    # itself: few, one per page that held a reserved name, so every part
+    # carries them whole.
+    moves = {}
+    for row in mochi.db.rows("select source, target from moves where wiki=? limit ?", wiki, MOVES_MAXIMUM) or []:
+        moves[row["source"]] = row["target"]
     reply = {
         "status": "200",
         "source": wiki,  # Source wiki entity ID for attachment fetching
@@ -4495,6 +4834,7 @@ def event_sync(e):
         "public": public,
         "privacy": "public" if public else "private",
         "permissions": {"view": True, "edit": can_edit},
+        "moves": moves,
     }
 
     # One part of the dump. The gate above runs for every part, so a peer that
@@ -4508,11 +4848,24 @@ def event_sync(e):
         e.write({"error": "errors.invalid_data", "code": 400})
         return
     lists, next = sync_part(wiki, part)
+    development_hold("sync", {"wiki": wiki})
+    # A test's owner answers every request whole, naming no part, as one
+    # before parts (development "answers/whole").
+    if development("answers/whole", False):
+        for _ in range(SYNC_PARTS):
+            if not next:
+                break
+            more, next = sync_part(wiki, next)
+            for name in SYNC_LISTS:
+                lists[name] = list(lists[name]) + list(more[name])
+        reply.update(lists)
+        e.write(development_answer("sync", reply))
+        return
     reply.update(lists)
     reply["part"] = part
     if next:
         reply["next"] = next
-    e.write(reply)
+    e.write(development_answer("sync", reply))
 
 # Handle attachment/create - replica notifies source that it uploaded a file.
 # Source fetches the file from the replica via stream and saves locally.
@@ -4669,7 +5022,7 @@ def event_attachment_delete(e):
         return
 
     # Delete locally and broadcast removal to other replicas
-    attachment_delete(attachment_id)
+    attachment_delete(attachment_id)  # attachment-ok: validate_event_sender and replica_can edit above; attachment_bound to this wiki
     broadcast_event(wiki, "attachment/remove", {"id": attachment_id})
     mochi.log.debug("Deleted attachment %s from replica %s", attachment_id, sender)
     notify_websocket(wiki, "attachment")
@@ -4708,7 +5061,7 @@ def event_attachment_update(e):
         return
 
     caption = attachment_text(e.content("caption", ""), attachment_text_maximum)
-    updated = attachment_update(attachment_id, caption, att.get("description", ""))
+    updated = attachment_update(attachment_id, caption, att.get("description", ""))  # attachment-ok: validate_event_sender and replica_can edit above; attachment_bound to this wiki
     if not updated:
         return
     broadcast_event(wiki, "attachment/add", {"attachments": [{"id": updated["id"], "name": updated["name"],
@@ -4748,7 +5101,7 @@ def event_attachment_add(e):
     attachments = e.content("attachments") or []
     if attachments:
         source = wikirow.get("source") or sender
-        attachment_store(attachments, source, wiki)
+        attachment_store(attachments, source, wiki)  # attachment-ok: validate_event_sender and replica_can edit above; rows onto this wiki itself
         # What the source names is the source's, a row this replica uploaded
         # included, so a pull under way keeps it as this event leaves it.
         if wikirow.get("source"):
@@ -4779,7 +5132,7 @@ def event_attachment_remove(e):
         # attachment.
         att = attachment_get(attachment_id)
         if att and attachment_bound(att, wiki, comment_member(wiki)):
-            attachment_delete(attachment_id)
+            attachment_delete(attachment_id)  # attachment-ok: validate_event_sender and replica_can edit above; attachment_bound to this wiki
             # A pull under way leaves it removed (pull_touch).
             if wikirow.get("source"):
                 pull_touch(mochi.db, wiki, "attachments", attachment_id)
@@ -4827,7 +5180,7 @@ def sync_bounded(dump):
         if value != None and type(value) not in ["list", "tuple"]:
             return False
         rows += len(value or [])
-    return rows <= SYNC_ROWS
+    return rows <= development("parts/rows", SYNC_ROWS)
 
 # sync_follow(wiki, source, peer, dump, started, parts, budget) imports dump, a
 # part already received, then pulls and imports the parts after it, each in its
@@ -4838,8 +5191,10 @@ def sync_bounded(dump):
 # the cursor of the part to resume from; "unanswered" when a part could not be
 # fetched, with its cursor; "failed" when a part broke a bound or did not
 # import. Whatever stops, the parts before it stay, for a later pull imports
-# idempotently.
-def sync_follow(wiki, source, peer, dump, started, parts=0, budget=SYNC_TIME):
+# idempotently. A budget of None is SYNC_TIME.
+def sync_follow(wiki, source, peer, dump, started, parts=0, budget=None):
+    if budget == None:
+        budget = development("parts/time", SYNC_TIME)
     for _ in range(SYNC_PARTS):
         if parts >= SYNC_PARTS:
             break
@@ -4851,6 +5206,10 @@ def sync_follow(wiki, source, peer, dump, started, parts=0, budget=SYNC_TIME):
             return "complete", None, parts
         if not sync_cursor(next):
             return "failed", None, parts
+        # A test's pull dies here, as the time limit of the call it runs in
+        # would end it (development "fail/pull").
+        if development("fail/pull", False):
+            fail("the pull ends after its first part")
         if mochi.time.now() - started >= budget:
             return "stopped", next, parts
         # The pull is under way for as long as it fetches: request_resync starts
@@ -4870,7 +5229,10 @@ def sync_resume(wiki, source, server, outcome, cursor, parts, attempt=0, pull=0)
     data = {"wiki": wiki, "source": source, "server": server or "", "cursor": cursor, "parts": parts, "pull": pull}
     if outcome == "stopped":
         data["attempt"] = 0
-        mochi.schedule.after("schedule_sync", data, 0)
+        # A test holds the continuation back ("parts/delay"), or leaves none
+        # ("fail/continue").
+        if not development("fail/continue", False):
+            mochi.schedule.after("schedule_sync", data, development("parts/delay", 0))
     elif outcome == "unanswered" and attempt < SYNC_RETRIES:
         data["attempt"] = attempt + 1
         mochi.schedule.after("schedule_sync", data, 60 * (attempt + 1) * (attempt + 1))
@@ -4980,7 +5342,7 @@ def pull_finish(wiki, pull):
         elif s["list"] == "attachments":
             att = attachment_get(key)
             if att and attachment_bound(att, wiki, comment_member(wiki)):
-                attachment_delete(key)
+                attachment_delete(key)  # attachment-ok: a row this replica's own pull left unnamed, attachment_bound to this wiki
     mochi.db.execute("delete from stale where wiki=?", wiki)
     mochi.db.execute("delete from fresh where wiki=?", wiki)
     mochi.db.execute("update wikis set pull=0 where id=?", wiki)
@@ -5035,6 +5397,8 @@ def import_sync_dump(wiki, dump, notify=True):
     # its row, not the dump.
     handle = mochi.db.transaction()
 
+    moves_take(handle, wiki, dump.get("moves"))
+
     # Import pages. The source is the authority on what its replica holds, so
     # a page it names is taken as it stands there, its version included: a
     # replica's own count, ahead of the source's, no longer holds the page
@@ -5073,7 +5437,7 @@ def import_sync_dump(wiki, dump, notify=True):
         # remote-authored, so it is the cheapest way to plant oversized rows.
         title = p.get("title", "")
         content = p.get("content", "")
-        if len(title) > 255 or len(content) > 1000000:
+        if text_length(title) > 255 or len(content) > 1000000:
             continue
         deleted = dump_number(p.get("deleted"))
         author = p.get("author", "")
@@ -5095,6 +5459,7 @@ def import_sync_dump(wiki, dump, notify=True):
         elif existing["page"] != slug or existing["title"] != title or existing["content"] != content or existing["author"] != author or existing["version"] != version or existing["deleted"] != 0:
             handle.execute("update pages set page=?, title=?, content=?, author=?, created=?, updated=?, version=?, deleted=0 where id=?",
                 slug, title, content, author, dump_number(p.get("created")), dump_number(p.get("updated")), version, id)
+        comments_adopt(handle, wiki, id, slug)
 
     # Import revisions. The page must be one this wiki holds - the foreign key
     # alone is satisfied by ANY page in the database, so without this a dump can
@@ -5165,7 +5530,7 @@ def import_sync_dump(wiki, dump, notify=True):
             continue
         # redirects is keyed (wiki, source): unbounded source means unbounded
         # rows as well as an unbounded string.
-        if len(target_slug) > 100:
+        if text_length(target_slug) > 100:
             continue
         # Same rules as the live paths: slug charset, and no shadowing of a live
         # page (get_page consults redirects first, so a shadowed page stops
@@ -5202,8 +5567,12 @@ def import_sync_dump(wiki, dump, notify=True):
         # Every field is checked before any is used: a non-string aborted the
         # whole import at len() or slug_problem. created and edited are signed,
         # so they are taken as sent, but only as numbers.
-        if not dump_text(c, ["page", "parent", "author", "name", "body", "signature"]):
+        if not dump_text(c, ["parent", "author", "name", "body", "signature"]):
             continue
+        place = comment_place(wiki, c.get("page"), c.get("slug"), handle.row)
+        if not place:
+            continue
+        page, slug = place
         created = c.get("created", 0)
         edited = c.get("edited", 0)
         if type(created) != "int" or type(edited) != "int":
@@ -5216,9 +5585,7 @@ def import_sync_dump(wiki, dump, notify=True):
         name = c.get("name", "")
         body = c.get("body", "")
         signature = c.get("signature", "")
-        if len(body) > 100000 or len(name) > 1000:
-            continue
-        if slug_problem(c.get("page", "")):
+        if text_length(body) > 100000 or text_length(name) > 1000:
             continue
         if not mochi.text.valid(author, "entity"):
             continue
@@ -5227,10 +5594,10 @@ def import_sync_dump(wiki, dump, notify=True):
         # signature (covering the current body), an unedited one by its create
         # signature.
         if edited:
-            payload = comment_edit_payload(id, signed_wiki, author, body, edited)
+            verified = mochi.entity.verify(author, comment_edit_payload(id, signed_wiki, author, body, edited), signature)
         else:
-            payload = comment_create_payload(id, signed_wiki, c.get("page", ""), c.get("parent", ""), author, name, body, created)
-        if not mochi.entity.verify(author, payload, signature):
+            verified = comment_verified(author, id, signed_wiki, page, slug, c.get("parent", ""), name, body, created, signature)
+        if not verified:
             mochi.log.debug("wikis: dropped comment %s from the %s dump: bad or missing author signature for %s" % (id, wiki, author))
             continue
 
@@ -5242,8 +5609,8 @@ def import_sync_dump(wiki, dump, notify=True):
         # The dump carries live comments only, and deleted is no part of any
         # signature. origin is the replica that submitted a comment; here,
         # where every comment comes from the source, it is the source.
-        handle.execute("replace into comments (id, wiki, page, parent, author, name, body, created, edited, deleted, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
-            id, wiki, c.get("page", ""), parent, author, name, body, created, edited, wikirow_local.get("source") or "", signature)
+        handle.execute("replace into comments (id, wiki, page, slug, parent, author, name, body, created, edited, deleted, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+            id, wiki, page, slug, parent, author, name, body, created, edited, wikirow_local.get("source") or "", signature)
         imported_comments.append(c)
 
     # The wiki's own attachments the source names stay, and those an event
@@ -5270,17 +5637,21 @@ def import_sync_dump(wiki, dump, notify=True):
     # Attachment metadata lives in app.db, on a different connection, so it is
     # not covered by the transaction above - store it only once those rows are
     # actually committed, or a rolled-back import would leave metadata behind.
-    source = dump.get("source")
-    if source:
+    # The rows are fetched later from the entity they name, which is the source
+    # this replica subscribed to, read from our own row as the comments'
+    # signatures are: a dump naming any other entity has its rows refused, or
+    # a sender could have every later pull of them dial an entity it chose.
+    source = wikirow_local.get("source") or ""
+    if source and dump.get("source") == source:
         if attachments:
-            attachment_store(attachments, source, wiki)
+            attachment_store(attachments, source, wiki)  # attachment-ok: this replica's own pull from its source, rows onto this wiki itself under that source
         # Only comments that landed under this wiki. attachment_store binds a
         # row to the object it is given, so an unvalidated comment id would
         # attach these rows to another wiki's comment.
         for c in imported_comments:
             c_atts = c.get("attachments") or []
             if c_atts:
-                attachment_store(c_atts, source, c.get("id"), "comment")
+                attachment_store(c_atts, source, c.get("id"), "comment")  # attachment-ok: only comments this pull filed under this wiki
 
     if notify:
         notify_websocket(wiki)
@@ -5293,8 +5664,9 @@ def import_sync_dump(wiki, dump, notify=True):
 # `parent` is not a foreign key, so a hostile chain can point anywhere.
 # Attachment lookups stay one per returned comment (attachment_list takes one
 # object).
-def page_comments(wiki_id, page_slug, limit, offset):
-    rows = mochi.db.rows("select * from comments where wiki=? and page=? and deleted=0 order by created desc", wiki_id, page_slug) or []
+# The comments of a page, by its id, which a rename leaves alone.
+def page_comments(wiki_id, page_id, limit, offset):
+    rows = mochi.db.rows("select * from comments where wiki=? and page=? and deleted=0 order by created desc", wiki_id, page_id) or []
 
     by_parent = {}
     for r in rows:
@@ -5323,7 +5695,6 @@ def page_comments(wiki_id, page_slug, limit, offset):
         # so replica_can can authorise an edit or delete against it. It is
         # another user's entity id, and the reader has no use for it.
         node.pop("origin", None)
-        node["attachments"] = attachment_list(node["id"], wiki_id, kind="comment") or []
         kids = []
         if depth < 100:
             for k in by_parent.get(node["id"], []):
@@ -5331,14 +5702,29 @@ def page_comments(wiki_id, page_slug, limit, offset):
                 pending.append((k, depth + 1))
         node["children"] = kids
 
+    # The attachments of every comment answered, a query per 500 rather than
+    # one per comment: the list is public, and a page can hold thousands.
+    nodes = [entry[0] for entry in pending]
+    ids = [node["id"] for node in nodes]
+    attached = {}
+    for start in range(0, len(ids), 500):
+        attached.update(attachment_list_many(ids[start:start + 500], wiki_id, kind="comment"))
+    for node in nodes:
+        node["attachments"] = attached.get(node["id"]) or []
+
     return page, total
 
-# Helper: Count comments for a page
-def page_comment_count(wiki_id, page_slug):
-    row = mochi.db.row("select count(*) as count from comments where wiki=? and page=? and deleted=0", wiki_id, page_slug)
+# Helper: Count comments for a page, by its id
+def page_comment_count(wiki_id, page_id):
+    row = mochi.db.row("select count(*) as count from comments where wiki=? and page=? and deleted=0", wiki_id, page_id)
     if row:
         return row["count"]
     return 0
+
+# page_slug(page_id) -> the slug a page is at now, or "" for none held.
+def page_slug(page_id):
+    row = mochi.db.row("select page from pages where id=?", page_id) if page_id else None
+    return row["page"] if row else ""
 
 # Helper: Delete a comment and all its descendants, answering the ids deleted.
 # Collected iteratively with a worklist rather than recursively so a deeply
@@ -5355,7 +5741,7 @@ def delete_comment_tree(comment_id, wiki_id):
         i += 1
     for cid in pending:
         for att in (attachment_list(cid, wiki_id, kind="comment") or []):
-            attachment_delete(att["id"])
+            attachment_delete(att["id"])  # attachment-ok: a comment tree of this wiki, for callers that checked the author or manage, or the source's refusal
         mochi.db.execute("delete from comments where id=? and wiki=?", cid, wiki_id)
     return pending
 
@@ -5379,8 +5765,13 @@ def action_page_comments(a):
     # whole tree with no "load more", so a small default would silently hide
     # comments that load today. `truncated` says so explicitly when the cap bites.
     limit, offset = pagination(a, 200)
-    comments, total = page_comments(wiki["id"], slug, limit, offset)
-    count = page_comment_count(wiki["id"], slug)
+    # The page the slug shows, as action_page reads it; its comments are kept
+    # by its id. A slug that shows no page has none.
+    page = get_page(wiki["id"], slug)
+    if not page:
+        return {"data": {"comments": [], "count": 0, "total": 0, "truncated": False}}
+    comments, total = page_comments(wiki["id"], page["id"], limit, offset)
+    count = page_comment_count(wiki["id"], page["id"])
     return {"data": {"comments": comments, "count": count, "total": total,
                      "truncated": offset + len(comments) < total}}
 
@@ -5406,10 +5797,48 @@ def canonical_wiki(wikirow, fallback):
 
 # What the author signs on create: author, place (wiki, page, parent), content
 # and time, so a relay cannot alter any of them. `name` is bound because it is
-# the string rendered beside the comment.
+# the string rendered beside the comment. The page is its id, which a rename
+# leaves alone; a comment made before comments were kept by page id signed the
+# page's slug then (scheme 1, comment_legacy_payload).
 def comment_create_payload(id, wiki, page, parent, author, name, body, created):
-    return signature_payload("wikis.comment.create.1",
+    return signature_payload("wikis.comment.create.2",
         [id, wiki, page, parent, author, name, body, created])
+
+def comment_legacy_payload(id, wiki, slug, parent, author, name, body, created):
+    return signature_payload("wikis.comment.create.1",
+        [id, wiki, slug, parent, author, name, body, created])
+
+# comment_verified(author, id, wiki, page, slug, parent, name, body, created,
+# signature) -> bool: whether the author signed the comment: over the page's id,
+# or for a comment signed before that (slug is set), over the slug.
+def comment_verified(author, id, wiki, page, slug, parent, name, body, created, signature):
+    if slug:
+        return mochi.entity.verify(author, comment_legacy_payload(id, wiki, slug, parent, author, name, body, created), signature)
+    return mochi.entity.verify(author, comment_create_payload(id, wiki, page, parent, author, name, body, created), signature)
+
+# comments_adopt(handle, wiki, id, slug): page id has come to slug in this wiki,
+# so the comments made on that slug and held on no page are its: a sender from
+# before comments were kept by page id names the slug alone, and its comment
+# can arrive before the page. handle is the transaction that put the page there.
+def comments_adopt(handle, wiki, id, slug):
+    handle.execute("update comments set page=? where wiki=? and page='' and slug=?", id, wiki, slug)
+
+# comment_place(wiki, page, slug) -> (page, slug) or None: where a peer's comment
+# is, from its page id and the slug its signature was made over. A sender from
+# before comments were kept by page id names the slug alone, as "page" with no
+# "slug" beside it: its page is the one this wiki holds at that slug, or none
+# yet. None for a value of the wrong shape.
+def comment_place(wiki, page, slug, lookup=None):
+    if slug == None:
+        if type(page) != "string" or not page or slug_problem(page):
+            return None
+        row = (lookup or mochi.db.row)("select id from pages where wiki=? and page=?", wiki, page)
+        return (row["id"] if row else "", page)
+    if type(page) != "string" or not sync_identifier(page) or type(slug) != "string":
+        return None
+    if slug and slug_problem(slug):
+        return None
+    return (page, slug)
 
 # Helper: what a joining user signs when registering as a replica. `from` on a
 # replicate carries the replica ENTITY, which is never the subject of an access
@@ -5460,11 +5889,10 @@ def action_comment_create(a):
         a.error.label(400, "errors.missing_page_parameter")
         return
 
-    # The source's event_comment_create drops a comment whose slug fails
-    # slug_problem, and keeps one against a page that does not exist. Applying
-    # both rules here stops a replica holding a comment nobody else receives,
-    # and stops orphan rows accumulating against slugs that are not pages.
-    if slug_problem(slug) or not mochi.db.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki["id"], slug):
+    # The comment is on the page the slug shows, as action_page reads it, and
+    # is kept by that page's id: one a rename moves keeps its comments.
+    page = get_page(wiki["id"], slug) if not slug_problem(slug) else None
+    if not page:
         a.error.label(404, "errors.page_not_found")
         return
 
@@ -5472,7 +5900,7 @@ def action_comment_create(a):
     if not body:
         a.error.label(400, "errors.comment_body_is_required")
         return
-    if len(body) > 100000:
+    if text_length(body) > 100000:
         a.error.label(400, "errors.comment_too_long_max_100_000_characters")
         return
 
@@ -5492,7 +5920,7 @@ def action_comment_create(a):
     # relayed the comment - exactly the gap this closes. a.user is established
     # above, so this cannot be an anonymous caller signing as the entity owner.
     signature = mochi.entity.sign(author,
-        comment_create_payload(id, canonical_wiki(wiki, wiki["id"]), slug, parent, author, name, body, now))
+        comment_create_payload(id, canonical_wiki(wiki, wiki["id"]), page["id"], parent, author, name, body, now))
     # Refuse rather than store an unsignable comment. It would look fine locally
     # and be dropped by every peer that received it, which is a much harder thing
     # to diagnose than being told at the point of writing.
@@ -5500,8 +5928,8 @@ def action_comment_create(a):
         a.error.label(500, "errors.comment_could_not_be_signed")
         return
 
-    mochi.db.execute("insert into comments (id, wiki, page, parent, author, name, body, created, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        id, wiki["id"], slug, parent, author, name, body, now, signature)
+    mochi.db.execute("insert into comments (id, wiki, page, slug, parent, author, name, body, created, signature) values (?, ?, ?, '', ?, ?, ?, ?, ?, ?)",
+        id, wiki["id"], page["id"], parent, author, name, body, now, signature)
 
     # Save attachments (no push notification — metadata piggybacked on event)
     attachments = attachment_save(a, id, kind="comment") or []
@@ -5510,7 +5938,8 @@ def action_comment_create(a):
     data = {
         "id": id,
         "wiki": wiki["id"],
-        "page": slug,
+        "page": page["id"],
+        "slug": "",
         "parent": parent,
         "author": author,
         "name": name,
@@ -5566,7 +5995,7 @@ def action_comment_edit(a):
     if not body:
         a.error.label(400, "errors.comment_body_is_required")
         return
-    if len(body) > 100000:
+    if text_length(body) > 100000:
         a.error.label(400, "errors.comment_too_long_max_100_000_characters")
         return
 
@@ -5665,7 +6094,7 @@ def event_comment_create(e):
         return
 
     id = e.content("id")
-    page = e.content("page")
+    place = comment_place(wiki, e.content("page"), e.content("slug"))
     parent = e.content("parent") or ""
     author = e.content("author")
     name = e.content("name") or ""
@@ -5673,8 +6102,9 @@ def event_comment_create(e):
     created = e.content("created")
     signature = e.content("signature") or ""
 
-    if not id or not page or not author or not body or not created:
+    if not id or not place or not author or not body or not created:
         return
+    page, slug = place
     if not comment_identifier(id) or not content_is_number(created):
         return
 
@@ -5688,11 +6118,9 @@ def event_comment_create(e):
     # Same caps as action_comment_create; the id is attacker-chosen, so each
     # event is a permanent row. Run before the signature check so an oversized
     # body is dropped without hashing it.
-    if len(body) > 100000:
+    if text_length(body) > 100000:
         return
     if name and not mochi.text.valid(name, "name"):
-        return
-    if slug_problem(page):
         return
 
     # The author must have signed this themselves: everything above proves only
@@ -5700,7 +6128,7 @@ def event_comment_create(e):
     # key, so `author` alone verifies. Unsigned is refused, not flagged - an
     # optional signature proves nothing - so a pre-signature wikis has its
     # comments dropped here.
-    if not mochi.entity.verify(author, comment_create_payload(id, canonical_wiki(wikirow, wiki), page, parent, author, name, body, created), signature):
+    if not comment_verified(author, id, canonical_wiki(wikirow, wiki), page, slug, parent, name, body, created, signature):
         mochi.log.debug("wikis: rejected comment %s on wiki %s from %s: bad or missing author signature for %s" % (id, wiki, sender, author))
         return
 
@@ -5713,7 +6141,7 @@ def event_comment_create(e):
         if wikirow.get("source") and held["wiki"] == wiki and held["author"] == author and held["signature"] == signature:
             pull_touch(mochi.db, wiki, "comments", id)
             pull_attachments(mochi.db, wiki, e.content("attachments"))
-            notify_websocket(wiki, "comment", page)
+            notify_websocket(wiki, "comment", page_slug(page) or slug)
         return
 
     # A parent in a different wiki is dropped locally (a missing one is kept for
@@ -5730,8 +6158,8 @@ def event_comment_create(e):
     # or delete this comment remotely (event_comment_edit / event_comment_delete).
     # It answers "which replica sent this", which is a different question from
     # "who wrote this" - the signature above answers that one, and both are kept.
-    mochi.db.execute("insert or ignore into comments (id, wiki, page, parent, author, name, body, created, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        id, wiki, page, stored_parent, author, name, body, created, sender or "", signature)
+    mochi.db.execute("insert or ignore into comments (id, wiki, page, slug, parent, author, name, body, created, origin, signature) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        id, wiki, page, slug, stored_parent, author, name, body, created, sender or "", signature)
 
     # The insert leaves an id another comment already holds untouched, here or
     # in another wiki. Only this event's own comment goes on to take
@@ -5745,7 +6173,7 @@ def event_comment_create(e):
     source = wikirow.get("source") or sender
     if attachments:
         if wikirow.get("source"):
-            attachment_store(attachments, source, id, "comment")
+            attachment_store(attachments, source, id, "comment")  # attachment-ok: validate_event_sender and replica_can edit above; onto this event's own comment, stored under this wiki
         else:
             # On the source, adopt the bytes now, as feeds, forums, crm and
             # projects do on this same path. attachment_respond answers 404 for
@@ -5762,6 +6190,7 @@ def event_comment_create(e):
         rebroadcast = {
             "id": id,
             "page": page,
+            "slug": slug,
             "parent": parent,
             "author": author,
             "name": name,
@@ -5780,18 +6209,19 @@ def event_comment_create(e):
     # Notify the local user about comments by other people. The P2P event
     # handler only fires for remote actions — the local user's own
     # comments go through the action handler directly, never here.
+    page_row = mochi.db.row("select page, title from pages where id=? and wiki=?", page, wiki) if page else None
+    address = page_row["page"] if page_row else slug
     if author:
-        page_row = mochi.db.row("select title from pages where wiki=? and page=?", wiki, page)
-        page_title = page_row.get("title") if page_row else page
+        page_title = page_row.get("title") if page_row else address
         wiki_name = wikirow.get("name") or ""
         notify_title = mochi.app.label("notifications.comment_create.title", page=page_title, wiki=wiki_name)
         # Truncate the body to a single-line preview at 140 chars so it
         # fits in a notification banner.
         excerpt = text_cut(body, 141)
-        notify_body = mochi.app.label("notifications.comment_create.body", author=name or author[:9], excerpt=excerpt)
-        notify("comment/create", id, notify_title, notify_body, "/wikis/" + wiki + "/" + page + "/comments", page_title, event_id="comment/create:" + id)
+        notify_body = mochi.app.label("notifications.comment_create.body", author=author_label(name), excerpt=excerpt)
+        notify("comment/create", id, notify_title, notify_body, wiki_path(wiki, address + "/comments"), page_title, event_id="comment/create:" + id)
 
-    notify_websocket(wiki, "comment", page)
+    notify_websocket(wiki, "comment", address)
 
 # P2P event: comment/edit
 def event_comment_edit(e):
@@ -5834,7 +6264,7 @@ def event_comment_edit(e):
     # LWW gate: skip if our locally-stored edit is at least as new.
     # `edited` is 0 for never-edited comments, so the first edit always
     # wins over the create-time state.
-    local = mochi.db.row("select edited, origin, author, page from comments where id=? and wiki=?", id, wiki)
+    local = mochi.db.row("select edited, origin, author, page, slug from comments where id=? and wiki=?", id, wiki)
     if not local:
         request_resync(wiki)
         return
@@ -5873,7 +6303,7 @@ def event_comment_edit(e):
             "edited": edited,
         })
 
-    notify_websocket(wiki, "comment", local["page"])
+    notify_websocket(wiki, "comment", page_slug(local["page"]) or local["slug"])
 
 # P2P event: comment/delete
 def event_comment_delete(e):
@@ -5922,7 +6352,7 @@ def event_comment_delete(e):
             "page": comment["page"],
         })
 
-    notify_websocket(wiki, "comment", comment["page"])
+    notify_websocket(wiki, "comment", page_slug(comment["page"]) or comment["slug"])
 
 # ATTACHMENTS
 
@@ -6152,7 +6582,7 @@ def action_attachment_update(a):
     # length failure was reported as "access denied" - telling the editor they
     # lack permission rather than that the text is too long.
     caption = a.input("caption", "")
-    if len(caption) > 1000:
+    if text_length(caption) > 1000:
         a.error.label(400, "errors.caption_too_long")
         return
 
@@ -6209,10 +6639,21 @@ def action_groups(a):
 
 # RSS FEED SUPPORT
 
-# Escape special XML characters
+# wiki_path(wiki, page="") -> string: the address of a wiki, or a page of it,
+# under the app's path, which is app.json configuration (mochi.app.url()),
+# not a constant: notification links and both feeds are built from it.
+def wiki_path(wiki, page=""):
+    return "/" + mochi.app.url() + "/" + wiki + (("/" + page) if page else "")
+
+# Escape special XML characters, dropping each character XML 1.0 has no place
+# for (a control character other than tab, newline and carriage return, and
+# U+FFFE and U+FFFF): one in a title or a comment made the whole feed
+# malformed for every reader.
 def escape_xml(s):
     if not s:
         return ""
+    if not mochi.text.valid(s, "text") or "￾" in s or "￿" in s:
+        s = "".join([c for c in s.codepoints() if c in "\t\n\r" or (ord(c) >= 32 and c != "￾" and c != "￿")])
     s = s.replace("&", "&amp;")
     s = s.replace("<", "&lt;")
     s = s.replace(">", "&gt;")
@@ -6341,7 +6782,7 @@ def action_rss(a):
     a.print('<rss version="2.0">\n')
     a.print('<channel>\n')
     a.print('<title>' + escape_xml(wiki_name) + '</title>\n')
-    a.print('<link>' + escape_xml(origin + '/wikis/' + fingerprint) + '</link>\n')
+    a.print('<link>' + escape_xml(origin + wiki_path(fingerprint)) + '</link>\n')
     a.print('<description>' + escape_xml(mochi.app.label("rss.wiki.description", name=wiki_name)) + '</description>\n')
 
     if mode == "all":
@@ -6350,15 +6791,15 @@ def action_rss(a):
             from revisions r join pages p on p.id = r.page
             where p.wiki = ? and p.deleted = 0
             union all
-            select 'comment' as type, c.id, coalesce(p.title, c.page) as title, c.name, c.created, 0 as version, c.body as description, c.page as slug
-            from comments c left join pages p on p.wiki = c.wiki and p.page = c.page and p.deleted = 0
+            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug
+            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
             where c.wiki = ? and c.deleted = 0
             order by created desc limit 100
         """, wiki["id"], wiki["id"])
     elif mode == "comments":
         rows = mochi.db.rows("""
-            select 'comment' as type, c.id, coalesce(p.title, c.page) as title, c.name, c.created, 0 as version, c.body as description, c.page as slug
-            from comments c left join pages p on p.wiki = c.wiki and p.page = c.page and p.deleted = 0
+            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug
+            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
             where c.wiki = ? and c.deleted = 0
             order by c.created desc limit 50
         """, wiki["id"])
@@ -6385,7 +6826,7 @@ def action_rss(a):
             # is otherwise fully translated.
             desc = revision_comment(row["description"]) if row["description"] else mochi.app.label("rss.version", version=str(row["version"]))
 
-        link = origin + "/wikis/" + fingerprint + "/" + row["slug"]
+        link = origin + wiki_path(fingerprint, row["slug"])
 
         a.print('<item>\n')
         a.print('<title>' + escape_xml(title) + '</title>\n')
@@ -6419,7 +6860,7 @@ def action_rss_all(a):
     a.print('<rss version="2.0">\n')
     a.print('<channel>\n')
     a.print('<title>' + escape_xml(mochi.app.label("rss.all.title")) + '</title>\n')
-    a.print('<link>' + escape_xml(origin + '/wikis') + '</link>\n')
+    a.print('<link>' + escape_xml(origin + "/" + mochi.app.url()) + '</link>\n')
     a.print('<description>' + escape_xml(mochi.app.label("rss.all.description")) + '</description>\n')
 
     # Build wiki name lookup
@@ -6438,15 +6879,15 @@ def action_rss_all(a):
             from revisions r join pages p on p.id = r.page
             where p.deleted = 0
             union all
-            select 'comment' as type, c.id, coalesce(p.title, c.page) as title, c.name, c.created, 0 as version, c.body as description, c.page as slug, c.wiki
-            from comments c left join pages p on p.wiki = c.wiki and p.page = c.page and p.deleted = 0
+            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug, c.wiki
+            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
             where c.deleted = 0
             order by created desc limit 100
         """)
     elif mode == "comments":
         rows = mochi.db.rows("""
-            select 'comment' as type, c.id, coalesce(p.title, c.page) as title, c.name, c.created, 0 as version, c.body as description, c.page as slug, c.wiki
-            from comments c left join pages p on p.wiki = c.wiki and p.page = c.page and p.deleted = 0
+            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug, c.wiki
+            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
             where c.deleted = 0
             order by c.created desc limit 50
         """)
@@ -6477,7 +6918,7 @@ def action_rss_all(a):
             # is otherwise fully translated.
             desc = revision_comment(row["description"]) if row["description"] else mochi.app.label("rss.version", version=str(row["version"]))
 
-        link = origin + "/wikis/" + wiki_fp + "/" + row["slug"]
+        link = origin + wiki_path(wiki_fp, row["slug"])
 
         a.print('<item>\n')
         a.print('<title>' + escape_xml(title) + '</title>\n')

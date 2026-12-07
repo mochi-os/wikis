@@ -28,7 +28,11 @@ import { asset, revisionAssets, revisionAvatars } from './author-assets'
 interface ChangesListProps {
   // Every change read so far, earlier pages first
   changes: Change[]
+  // The wiki segment of a class-context route, for its links
   wikiId?: string
+  // The wiki segment authors' avatars are asked for under (revisionAssets),
+  // in either context; the links' wikiId where not given
+  assets?: string
   total?: number
   onLoadMore?: () => void
   // The next page is being read
@@ -42,6 +46,7 @@ interface ChangesListProps {
 export function ChangesList({
   changes,
   wikiId,
+  assets: assetsWiki,
   total,
   onLoadMore,
   loading,
@@ -50,11 +55,12 @@ export function ChangesList({
   retrying,
 }: ChangesListProps) {
   const { formatTimestamp } = useFormat()
+  const assets = assetsWiki ?? wikiId
   // One avatar address per author across the list (revisionAvatars).
   const avatars = useMemo(
     () =>
-      wikiId ? revisionAvatars(wikiId, changes) : new Map<string, string>(),
-    [wikiId, changes]
+      assets ? revisionAvatars(assets, changes) : new Map<string, string>(),
+    [assets, changes]
   )
   const hasMore = total !== undefined && changes.length < total
   return (
@@ -128,24 +134,24 @@ export function ChangesList({
                     <span className='inline-flex items-center gap-2'>
                       <EntityAvatar
                         src={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(change.author) ??
-                                  revisionAssets(wikiId, change.id),
+                                  revisionAssets(assets, change.id),
                                 'avatar'
                               )
                             : undefined
                         }
                         styleUrl={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(change.author) ??
-                                  revisionAssets(wikiId, change.id),
+                                  revisionAssets(assets, change.id),
                                 'style'
                               )
                             : undefined
                         }
-                        fingerprint={wikiId ? undefined : change.author}
+                        fingerprint={assets ? undefined : change.author}
                         seed={change.author}
                         name={authorLabel}
                         size='xs'

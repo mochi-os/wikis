@@ -59,3 +59,12 @@ export function usePermissions(): WikiPermissions {
   const context = useContext(WikiContext)
   return context?.permissions ?? defaultPermissions
 }
+
+const noMoves: Record<string, string> = {}
+
+// The wiki's pages a schema step moved off a reserved name, old name to new,
+// which a page's links to the old name are sent on to.
+export function useWikiMoves(): Record<string, string> {
+  const context = useContext(WikiContext)
+  return context?.info?.wiki?.moves ?? noMoves
+}

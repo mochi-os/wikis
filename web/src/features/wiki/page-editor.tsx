@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useState, useRef, useMemo } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import type { WikiPage, Attachment } from '@/types/wiki'
 import { plural } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
@@ -30,6 +30,7 @@ import {
   getFileIcon,
   getErrorMessage,
   AssetImage,
+  absoluteRouteUrl,
   getAppPath,
   isDomainEntityRouting,
   Tooltip,
@@ -57,6 +58,7 @@ import {
   useEditPage,
   useCreatePage,
   useAttachments,
+  useInvalidatePages,
   useUploadAttachment,
   useDeleteAttachment,
 } from '@/hooks/use-wiki'
@@ -74,11 +76,13 @@ interface PageEditorProps {
   wikiId?: string
 }
 
+// A page URL from a title: letters and digits of any script, with the marks
+// that write them, as the server takes them; anything else becomes a hyphen.
 function slugify(text: string): string {
   return text
-    .toLowerCase()
+    .toLocaleLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{M}\p{Nd}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
 }
 
@@ -91,8 +95,10 @@ export function PageEditor({
   const { t } = useLingui()
   const { validate, describe } = useAttachmentUploadMessages()
   const navigate = useNavigate()
+  const router = useRouter()
   const editPage = useEditPage()
   const createPage = useCreatePage()
+  const refreshPage = useInvalidatePages()
   const wikiContext = useWikiBaseURLOptional()
   // Deleting an attachment takes the wiki's delete permission, not edit.
   const shellPermissions = usePermissions()
@@ -261,6 +267,17 @@ export function PageEditor({
     })
   }
 
+  // The page as it now stands, opened beside the draft, which stays as it is.
+  const reviewPage = () => {
+    const address = wikiId
+      ? absoluteRouteUrl(router, {
+          to: '/$wikiId/$page',
+          params: { wikiId, page: pageSlug },
+        })
+      : absoluteRouteUrl(router, { to: '/$page', params: { page: pageSlug } })
+    window.open(address, '_blank', 'noopener') // method-ok: the page's own address, an app page
+  }
+
   const handleSave = async () => {
     if (!title.trim()) {
       toast.error(t`Title is required`)
@@ -308,6 +325,9 @@ export function PageEditor({
           content,
           comment: comment.trim(),
           original,
+          // What the draft was made from. Refused, the page is read again and
+          // the draft kept: saved again, it replaces what was seen to change.
+          version: page?.version,
         },
         {
           onSuccess: (result) => {
@@ -326,6 +346,13 @@ export function PageEditor({
             }
           },
           onError: (error) => {
+            if ((error as { status?: number })?.status === 409) {
+              refreshPage()
+              toast.error(t`This page changed somewhere else.`, {
+                action: { label: t`Review`, onClick: reviewPage },
+              })
+              return
+            }
             toast.error(getErrorMessage(error, t`Failed to save page`))
           },
         }

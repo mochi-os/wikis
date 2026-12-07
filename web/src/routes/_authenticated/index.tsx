@@ -12,7 +12,7 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import type { WikiInfo, InfoResponse, WikiPermissions } from '@/types/wiki'
-import { t } from '@lingui/core/macro'
+import { plural, t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import {
   Button,
@@ -304,7 +304,7 @@ function WikiHomePage({
         <WikiRouteHeader title={t`Page not found`} />
         {infoErrorBanner}
         <Main>
-          <PageNotFound slug={homeSlug} wikiId={wikiId} />
+          <PageNotFound slug={homeSlug} wikiId={wikiId} deleted={data.deleted} />
         </Main>
       </>
     )
@@ -312,9 +312,13 @@ function WikiHomePage({
 
   // Page found
   if (data && 'page' in data && typeof data.page === 'object') {
+    // The page as the server names it: the home setting may be a redirect's
+    // source, and every action addresses the page itself, as the page routes
+    // do.
+    const slug = data.page.slug || homeSlug
     const actionsMenu = (
       <PageActionsMenu
-        slug={homeSlug}
+        slug={slug}
         permissions={permissions}
         comments={data && 'comments' in data ? (data.comments?.count ?? 0) : 0}
         unsubscribable={canUnsubscribe}
@@ -350,14 +354,14 @@ function WikiHomePage({
           handleConfirm={handleUnsubscribe}
         />
         <DeletePageDialog
-          slug={homeSlug}
+          slug={slug}
           title={data.page.title}
-          homePage={homeSlug}
+          homePage={slug}
           open={deleteDialogOpen}
           onOpenChange={setDeleteDialogOpen}
         />
         <RenamePageDialog
-          slug={homeSlug}
+          slug={slug}
           open={renameDialogOpen}
           onOpenChange={setRenameDialogOpen}
         />
@@ -394,7 +398,7 @@ interface RecommendationsResponse {
 
 function WikisListPage({ wikis, infoError, onRetryInfo }: WikisListPageProps) {
   usePageTitle(t`Wikis`)
-  const { formatTimestamp } = useFormat()
+  const { formatNumber, formatTimestamp } = useFormat()
   const { openCreateDialog } = useSidebarContext()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -617,6 +621,7 @@ function WikisListPage({ wikis, infoError, onRetryInfo }: WikisListPageProps) {
           <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
             {allWikis.map((wiki) => {
               const isSubscribed = wiki.type === 'subscribed'
+              const pages = formatNumber(wiki.pages ?? 0)
               return (
                 <ListCard
                   key={wiki.id}
@@ -677,9 +682,11 @@ function WikisListPage({ wikis, infoError, onRetryInfo }: WikisListPageProps) {
                 >
                   {(wiki.pages !== undefined || wiki.updated) && (
                     <p className='text-muted-foreground mt-1 text-xs'>
-                      {wiki.pages !== undefined && (
-                        <Trans>{wiki.pages} pages</Trans>
-                      )}
+                      {wiki.pages !== undefined &&
+                        plural(wiki.pages, {
+                          one: `${pages} page`,
+                          other: `${pages} pages`,
+                        })}
                       {wiki.pages !== undefined && wiki.updated && (
                         <span aria-hidden='true'> · </span>
                       )}

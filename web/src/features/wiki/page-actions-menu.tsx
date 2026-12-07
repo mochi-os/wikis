@@ -259,6 +259,8 @@ interface PageMissingMenuProps {
   permissions: WikiPermissions
   /** Share the whole wiki, offered where given. */
   share?: ShareTarget
+  /** A page was deleted here: its history is offered, to restore it from. */
+  deleted?: boolean
 }
 
 // The menu shown when the slug names no page. Same two contexts, same
@@ -268,6 +270,7 @@ export function PageMissingMenu({
   wiki,
   permissions,
   share,
+  deleted = false,
 }: PageMissingMenuProps) {
   const labels = useShareLabels()
   const to = targets(slug, wiki)
@@ -279,6 +282,12 @@ export function PageMissingMenu({
           <MenuLink target={to.edit}>
             <FilePlus className='size-4' />
             <Trans>Create this page</Trans>
+          </MenuLink>
+        )}
+        {permissions.edit && deleted && (
+          <MenuLink target={to.history}>
+            <History className='size-4' />
+            <Trans>History</Trans>
           </MenuLink>
         )}
         {permissions.edit && (

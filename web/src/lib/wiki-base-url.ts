@@ -2,7 +2,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { isDomainEntityRouting, path } from '@mochi/web'
+import {
+  getAppBasepath,
+  getEntityFingerprint,
+  isDomainEntityRouting,
+  path,
+} from '@mochi/web'
+
+/**
+ * Whether the router's base names the wiki itself, so the top-level $page
+ * tree serves it: a domain route, or a direct entity route whose base is
+ * /<fingerprint>/. Anywhere else the wiki is the first segment of the path,
+ * and the $wikiId tree serves it. Fixed for the life of the page, as the
+ * router's base is: each tree matches only in its own context, so an address
+ * of one never meets a screen of the other.
+ */
+export function wikiRouted(): boolean {
+  if (isDomainEntityRouting()) return true
+  const fingerprint = getEntityFingerprint()
+  return !!fingerprint && getAppBasepath() === `/${fingerprint}/`
+}
 
 // A 9-character fingerprint or a 50-51 character entity id.
 const ENTITY_ID_RE = /^[1-9A-HJ-NP-Za-km-z]{9}$|^[1-9A-HJ-NP-Za-km-z]{50,51}$/

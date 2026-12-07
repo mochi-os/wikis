@@ -44,7 +44,11 @@ interface RevisionViewProps {
   slug: string
   revision: RevisionDetail
   currentVersion: number
+  // The wiki segment of a class-context route, for its links
   wikiId?: string
+  // The wiki segment the author's avatar is asked for under, in either
+  // context; the links' wikiId where not given
+  assets?: string
 }
 
 // Milliseconds a comparison may take. A long page compared with a rewrite of
@@ -100,7 +104,9 @@ export function RevisionView({
   revision,
   currentVersion,
   wikiId,
+  assets: assetsWiki,
 }: RevisionViewProps) {
+  const assets = assetsWiki ?? wikiId
   const { formatTimestamp } = useFormat()
   const isCurrentVersion = revision.version === currentVersion
   const { t } = useLingui()
@@ -252,16 +258,16 @@ export function RevisionView({
           <span className='inline-flex items-center gap-2'>
             <EntityAvatar
               src={
-                wikiId
-                  ? asset(revisionAssets(wikiId, revision.id), 'avatar')
+                assets
+                  ? asset(revisionAssets(assets, revision.id), 'avatar')
                   : undefined
               }
               styleUrl={
-                wikiId
-                  ? asset(revisionAssets(wikiId, revision.id), 'style')
+                assets
+                  ? asset(revisionAssets(assets, revision.id), 'style')
                   : undefined
               }
-              fingerprint={wikiId ? undefined : revision.author}
+              fingerprint={assets ? undefined : revision.author}
               seed={revision.author}
               name={authorLabel}
               size='xs'

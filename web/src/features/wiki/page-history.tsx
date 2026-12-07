@@ -33,7 +33,11 @@ interface PageHistoryProps {
   // Every revision read so far, earlier pages first
   revisions: Revision[]
   currentVersion: number
+  // The wiki segment of a class-context route, for its links
   wikiId?: string
+  // The wiki segment authors' avatars are asked for under (revisionAssets),
+  // in either context; the links' wikiId where not given
+  assets?: string
   total?: number
   onLoadMore?: () => void
   // The next page is being read
@@ -49,6 +53,7 @@ export function PageHistory({
   revisions,
   currentVersion,
   wikiId,
+  assets: assetsWiki,
   total,
   onLoadMore,
   loading,
@@ -57,11 +62,12 @@ export function PageHistory({
   retrying,
 }: PageHistoryProps) {
   const { formatTimestamp } = useFormat()
+  const assets = assetsWiki ?? wikiId
   // One avatar address per author across the list (revisionAvatars).
   const avatars = useMemo(
     () =>
-      wikiId ? revisionAvatars(wikiId, revisions) : new Map<string, string>(),
-    [wikiId, revisions]
+      assets ? revisionAvatars(assets, revisions) : new Map<string, string>(),
+    [assets, revisions]
   )
   const hasMore = total !== undefined && revisions.length < total
   return (
@@ -173,24 +179,24 @@ export function PageHistory({
                     <span className='inline-flex items-center gap-2'>
                       <EntityAvatar
                         src={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(revision.author) ??
-                                  revisionAssets(wikiId, revision.id),
+                                  revisionAssets(assets, revision.id),
                                 'avatar'
                               )
                             : undefined
                         }
                         styleUrl={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(revision.author) ??
-                                  revisionAssets(wikiId, revision.id),
+                                  revisionAssets(assets, revision.id),
                                 'style'
                               )
                             : undefined
                         }
-                        fingerprint={wikiId ? undefined : revision.author}
+                        fingerprint={assets ? undefined : revision.author}
                         seed={revision.author}
                         name={authorLabel}
                         size='xs'

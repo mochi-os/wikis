@@ -17,7 +17,7 @@ import {
   getErrorMessage,
   tryPath,
 } from '@mochi/web'
-import { wikiBaseURL } from '@/lib/wiki-base-url'
+import { wikiBaseURL, wikiRouted } from '@/lib/wiki-base-url'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
 import { scoped, wikiInfoKey } from '@/hooks/use-wiki'
 
@@ -29,7 +29,10 @@ interface WikiRouteData {
   infoError?: string
 }
 
+// Matches only where the wiki is the path's first segment; where the router's
+// base names the wiki the $page tree serves it (wikiRouted).
 export const Route = createFileRoute('/_authenticated/$wikiId')({
+  params: { parse: (params) => (wikiRouted() ? false : params) },
   loader: async ({ params, context }): Promise<WikiRouteData> => {
     const wikiId = params.wikiId
     if (!wikiId) {

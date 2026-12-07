@@ -2,15 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { GeneralError, getApiBasepath, usePageTitle, Main } from '@mochi/web'
-import { pageRevisionQuery, usePageRevision } from '@/hooks/use-wiki'
-import {
-  RevisionView,
-  RevisionViewSkeleton,
-} from '@/features/wiki/revision-view'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { createFileRoute } from '@tanstack/react-router'
+import { getApiBasepath } from '@mochi/web'
+import { pageRevisionQuery } from '@/hooks/use-wiki'
+import { RevisionScreen } from '@/features/wiki/page-screens'
 
 export const Route = createFileRoute('/_authenticated/$page/history/$version')({
   // As the wiki route's view: asked for beside the info.
@@ -26,61 +21,6 @@ export const Route = createFileRoute('/_authenticated/$page/history/$version')({
 })
 
 function RevisionViewRoute() {
-  const { t } = useLingui()
-  const params = Route.useParams()
-  const slug = params.page ?? ''
-  const version = parseInt(params.version, 10)
-  const navigate = useNavigate()
-  const goBackToPage = () => navigate({ to: '/$page', params: { page: slug } })
-  usePageTitle(t`${slug} version ${version}`)
-
-  const { data, isLoading, error, refetch } = usePageRevision(slug, version)
-
-  if (isLoading) {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`${slug} version ${version}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <RevisionViewSkeleton />
-        </Main>
-      </>
-    )
-  }
-
-  if (error) {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`${slug} version ${version}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <GeneralError error={error} minimal mode='inline' reset={refetch} />
-        </Main>
-      </>
-    )
-  }
-
-  if (data) {
-    return (
-      <>
-        <WikiRouteHeader
-          title={t`${slug} version ${version}`}
-          back={{ label: t`Back to page`, onFallback: goBackToPage }}
-        />
-        <Main>
-          <RevisionView
-            slug={slug}
-            revision={data.revision}
-            currentVersion={data.version.current}
-          />
-        </Main>
-      </>
-    )
-  }
-
-  return null
+  const { page, version } = Route.useParams()
+  return <RevisionScreen slug={page ?? ''} version={parseInt(version, 10)} />
 }

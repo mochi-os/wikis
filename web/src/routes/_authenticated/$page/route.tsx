@@ -13,6 +13,7 @@ import {
   getErrorMessage,
   getEntityFingerprint,
 } from '@mochi/web'
+import { wikiRouted } from '@/lib/wiki-base-url'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
 import { scoped, wikiInfoKey } from '@/hooks/use-wiki'
 
@@ -25,8 +26,12 @@ interface WikiRouteData {
 
 // Layout for the top-level $page tree: the wiki is named by the URL context
 // (domain route or direct entity routing) rather than a path segment. Mirrors
-// $wikiId/route.tsx.
+// $wikiId/route.tsx. Each tree matches only in its own context (wikiRouted):
+// on the app's own path the address /<wiki>/<page> would otherwise meet
+// /$page/<screen> wherever the page's name is a screen's (history, edit,
+// comments, ...), and the router prefers the static segment.
 export const Route = createFileRoute('/_authenticated/$page')({
+  params: { parse: (params) => (wikiRouted() ? params : false) },
   loader: async ({ context }): Promise<WikiRouteData> => {
     // getApiBasepath resolves the entity endpoint prefix for whichever
     // context mounted us: "/-/" on a whole-domain route, "/<route>/-/" on a

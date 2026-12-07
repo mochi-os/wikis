@@ -9,9 +9,8 @@ interface ValueLinkChipProps {
   className?: string
 }
 
-// Shows one identifier-ish value: a redirect's source or target slug, or the
-// entity id of the wiki this one replicates. Never rendered as a link - these
-// are slugs and ids, not URLs.
+// Shows one identifier-ish value: a redirect's source or target slug. Never
+// rendered as a link - these are slugs, not URLs.
 export function ValueLinkChip({ value, className }: ValueLinkChipProps) {
   return (
     <div className={cn('flex min-w-0 items-center', className)}>

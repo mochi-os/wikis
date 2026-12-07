@@ -159,7 +159,7 @@ function WikiLayoutInner() {
         }}
         icon={BookOpen}
         title={t`Create wiki`}
-        entityLabel={t`wiki`}
+        submitLabel={t`Create wiki`}
         showPrivacyToggle
         privacyLabel={t`Allow anyone to search for wiki`}
         onSubmit={handleCreateWiki}

@@ -29,6 +29,7 @@ import {
   useFormat,
   getFileIcon,
   isImage,
+  isVideo,
   getErrorMessage,
   AssetImage,
   AttachmentCaptionDialog,
@@ -52,6 +53,7 @@ import {
   ArrowUpDown,
   X,
   Image,
+  Download,
   ExternalLink,
 } from 'lucide-react'
 import {
@@ -73,6 +75,12 @@ import { attachmentAddress, attachmentMarkdown } from './attachment-url'
 
 type ViewMode = 'grid' | 'list'
 type FilterType = 'all' | 'images' | 'documents'
+
+// An attachment a browser shows, which opens in the viewer; core serves any
+// other to save.
+function viewable(attachment: Attachment): boolean {
+  return isImage(attachment.type) || isVideo(attachment.type)
+}
 type SortBy = 'name' | 'date' | 'size'
 const EMPTY_ATTACHMENTS: Attachment[] = []
 
@@ -264,17 +272,17 @@ export function AttachmentsPage() {
     other: '# documents',
   })
 
-  // Build lightbox media from filtered image attachments, each that has an
-  // address
+  // Build lightbox media from the filtered attachments a browser shows,
+  // images and videos, each that has an address
   const imageAttachments = filteredAttachments.flatMap((a) => {
-    const url = isImage(a.type) ? attachmentAddress(baseURL, a.id) : undefined
+    const url = viewable(a) ? attachmentAddress(baseURL, a.id) : undefined
     return url === undefined ? [] : [{ ...a, url }]
   })
   const lightboxMedia: LightboxMedia[] = imageAttachments.map((a) => ({
     id: a.id,
     name: a.name,
     url: a.url,
-    type: 'image' as const,
+    type: isVideo(a.type) ? ('video' as const) : ('image' as const),
     caption: a.caption,
   }))
 
@@ -756,7 +764,8 @@ function AttachmentListItem({
         </p>
       </div>
 
-      {/* Actions */}
+      {/* Actions: an image or a video opens in the viewer; any other file
+          is served to save, so its button says so. */}
       <div className='flex gap-1'>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -764,12 +773,20 @@ function AttachmentListItem({
               variant='ghost'
               size='icon'
               onClick={() => onOpen(attachment)}
-              aria-label={t`Open attachment`}
+              aria-label={
+                viewable(attachment) ? t`Open attachment` : t`Download`
+              }
             >
-              <ExternalLink className='h-4 w-4' />
+              {viewable(attachment) ? (
+                <ExternalLink className='h-4 w-4' />
+              ) : (
+                <Download className='h-4 w-4' />
+              )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{t`Open attachment`}</TooltipContent>
+          <TooltipContent>
+            {viewable(attachment) ? t`Open attachment` : t`Download`}
+          </TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
