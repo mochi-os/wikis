@@ -56,11 +56,21 @@ describe('attachmentAddress', () => {
   })
 
   // A peer's id that is not one segment would aim the image at another
-  // action: core routes on the decoded path, so a slash is refused.
+  // action. Core keeps an encoded slash inside its segment, so only the dot
+  // segments and the empty id have no address.
   it('has no address for an id that is not one segment', () => {
-    for (const id of ['../delete', 'a/thumbnail', '.', '..', '']) {
+    for (const id of ['.', '..', '']) {
       expect(attachmentAddress('/wikis/w/-/', id)).toBeUndefined()
     }
+  })
+
+  it('keeps a slash or a climb in an id inside its segment', () => {
+    expect(attachmentAddress('/wikis/w/-/', '../delete')).toBe(
+      '/wikis/w/-/attachments/..%2Fdelete?token=asset'
+    )
+    expect(attachmentAddress('/wikis/w/-/', 'a/thumbnail')).toBe(
+      '/wikis/w/-/attachments/a%2Fthumbnail?token=asset'
+    )
   })
 
   it('keeps a query in an id inside its segment', () => {

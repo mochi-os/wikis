@@ -15,6 +15,8 @@ import {
   requestHelpers,
   GeneralError,
   getErrorMessage,
+  guardParams,
+  paramShapes,
   tryPath,
 } from '@mochi/web'
 import { wikiBaseURL, wikiRouted } from '@/lib/wiki-base-url'
@@ -29,10 +31,20 @@ interface WikiRouteData {
   infoError?: string
 }
 
+// A wiki is named in an address by its fingerprint or its entity id. The
+// router hands a route its parameters percent-decoded, so anything else could
+// carry a `/`, `?` or `#` into the paths the page requests; such an address
+// renders not-found and the page asks for nothing.
+const parseWikiParams = guardParams({
+  wikiId: [paramShapes.fingerprint, paramShapes.entity],
+})
+
 // Matches only where the wiki is the path's first segment; where the router's
 // base names the wiki the $page tree serves it (wikiRouted).
 export const Route = createFileRoute('/_authenticated/$wikiId')({
-  params: { parse: (params) => (wikiRouted() ? false : params) },
+  params: {
+    parse: (params) => (wikiRouted() ? false : parseWikiParams(params)),
+  },
   loader: async ({ params, context }): Promise<WikiRouteData> => {
     const wikiId = params.wikiId
     if (!wikiId) {
