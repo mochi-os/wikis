@@ -105,7 +105,9 @@ export function PageComments({
     try {
       await createComment.mutateAsync({ slug, body, files })
     } catch (err) {
-      toast.error(attachmentError(err, getErrorMessage(err)))
+      toast.error(
+        attachmentError(err, getErrorMessage(err), files?.length ?? 0)
+      )
       throw err
     }
   }
@@ -119,7 +121,9 @@ export function PageComments({
       setReplyDraft('')
     } catch (err) {
       // Leave the form open with its draft and files so the thread can retry.
-      toast.error(attachmentError(err, getErrorMessage(err)))
+      toast.error(
+        attachmentError(err, getErrorMessage(err), files?.length ?? 0)
+      )
       throw err
     }
   }
