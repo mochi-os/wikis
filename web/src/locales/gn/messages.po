@@ -45,9 +45,15 @@ msgstr "(nde)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[noñemoĩva]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, one {{pages} kuatiarogue} other {{pages} kuatiarogue}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# kuatiarogue ko teramoĩ reheve.} other {# kuatiarogue
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# ojejuhu} other {# ojejuhu}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {Oñetopa # ojejuhu \"{debouncedQuery}\" peguarã} other
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {Ojehechauka # comentario ypykue.} other {Ojehechauka umi # comentario ypykue.}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} kuatiarogue"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day}, {from} guive {to} peve"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# kuatia} other {# kuatia}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} réra"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -158,10 +155,8 @@ msgstr "{linksUpdated, plural, one {, # juajuha oñembohekopyahu} other {, # jua
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} oikuave'ẽ peteĩcha"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - Comentariokuéra"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, one {Téra oñemoambue # kuatiaroguépe} other {T
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} / {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} versión {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {# archivo ambue nojehechaukái} other {# archiv
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {Eipe'a menú (# momarandu noñemoñe'ẽiva)} other {Eipe'a menú (# momarandu noñemoñe'ẽiva)}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "{wikiName} ñemboheko"
 
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "Mba'ete peteĩchagua"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "Tembiapokuéra"
@@ -339,7 +325,6 @@ msgstr "Embojuaju juajuha"
 msgid "Add option"
 msgstr "Embojuaju jeporavorã"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "Embojuaju redirect"
@@ -382,24 +367,15 @@ msgstr "Opaite archivo"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "Opaite teramoĩ"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "Opaite wiki"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Emoneĩ opavavépe oheka {entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "Eipysyrõ opavavépe oheka wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Eipysyrõ emoĩporã ko'ã rupive"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ámbar"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -473,7 +454,6 @@ msgid "Are you sure you want to resign? {opponentName} will win the game."
 msgstr "Añetehápe reñeme'ẽse? {opponentName} ipu'akáta ñembosaráipe."
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
@@ -503,10 +483,8 @@ msgstr "Adjunto oñehundíma"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "Adjuntokuéra"
 
@@ -537,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "{name} avatar"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "Ejevy"
 
@@ -555,56 +529,16 @@ msgstr "Ejevy tembiasakuépe"
 msgid "Back to home"
 msgstr "Ejevy ógape"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "Ejevy kuatiaroguépe"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "Ejevy wikikuérape"
 
@@ -629,10 +563,18 @@ msgstr "Nde raẽ ekomenta ko kuatiaroguépe."
 msgid "Binary file not shown"
 msgstr "Archivo binario noñehechaukái"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Hũ"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Ejoko {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Ejoko irũ"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -650,6 +592,11 @@ msgstr "Tape ojejokóma juajuha jerovia'ỹvape"
 msgid "Blocks"
 msgstr "Ojoko"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Hovy"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Tablero"
@@ -663,7 +610,6 @@ msgstr "Embotuicha interés"
 msgid "Border colour"
 msgstr "Borde sa'y"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "Tekotevẽ heñoiha ha destino"
@@ -702,7 +648,6 @@ msgstr "Cámara ndaipóri"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -807,9 +752,15 @@ msgstr "Eiporavo peteĩ aravo"
 msgid "Choose language"
 msgstr "Eiporavo ñe'ẽ"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Clase"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -817,10 +768,6 @@ msgstr "Eiporavo ñe'ẽ"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Embopotĩ"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Embopotĩ opaite"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -839,13 +786,9 @@ msgstr "Mboty"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Mboty navegación"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Emboty panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -953,10 +896,6 @@ msgstr "Ndojejuhúi contenido."
 msgid "Content not modified"
 msgstr "Contenido noñemoambuéi"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Contexto marandu ha detalle."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Tenonde"
@@ -1033,11 +972,6 @@ msgstr "Ndaikatúi ojehechajey upe mba'ete ndive. Eha'ã jey."
 msgid "Create"
 msgstr "Emoheñói"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Emoheñói {entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "Emoheñói peteĩ redirect ohasa hag̃ua URL ambue URL-pe."
@@ -1050,8 +984,6 @@ msgstr "Emoheñói mba'e pyahu"
 msgid "Create page"
 msgstr "Emoheñói kuatiarogue"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1069,6 +1001,7 @@ msgstr "Emoheñói ko kuatiarogue"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "Emoheñói wiki"
@@ -1076,7 +1009,6 @@ msgstr "Emoheñói wiki"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "Oñemoheñói"
@@ -1085,7 +1017,6 @@ msgstr "Oñemoheñói"
 msgid "Created {field}"
 msgstr "{field} oñemoheñói"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "Ojejapohína ñemondo jey..."
@@ -1098,14 +1029,15 @@ msgstr "Ojejapohína wiki..."
 msgid "Current"
 msgstr "Ko'ãnga"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Tenda ag̃agua"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Ñemomba'e"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Hovy'asy"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1153,7 +1085,6 @@ msgstr "Ñemoĩporã ypygua"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1216,14 +1147,11 @@ msgid "Delete page"
 msgstr "Hundi kuatiarogue"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "Hundi redirect {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
 msgstr "Hundi redirect?"
@@ -1250,7 +1178,6 @@ msgstr "Oñemboguete"
 msgid "Deleted {field}"
 msgstr "{field} oñemboguete"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "Ojehundíhína ñemondo jey..."
@@ -1266,10 +1193,6 @@ msgstr "Oguejýva"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Ñemombe'u"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Detalle Panel"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1329,6 +1252,8 @@ msgstr "Oĩma"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "Emboguejy"
 
@@ -1340,6 +1265,10 @@ msgstr "Ndaikatúi oñemboguejy"
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Embosyryry ha eity ko'ápe umi archivo, térã eikutu \"Ehupi archivokuéra\" eñepyrũ hag̃ua."
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Ojejapojeýre"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1405,16 +1334,8 @@ msgstr "Ñembosako'i mombykypyre (ndaha'éi mbaretépe)"
 msgid "Edit view"
 msgstr "Embosako'i jehecha"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
 msgstr "Embosako'i: {pageTitle}"
 
@@ -1501,7 +1422,12 @@ msgstr "Ndaikatúi oñembojuaju teramoĩ"
 msgid "Failed to copy"
 msgstr "Ndaikatúi oñekopia"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "Ndaikatúi oñemoheñói artículo"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "Ndaikatúi oñemoheñói juajuha"
@@ -1510,7 +1436,6 @@ msgstr "Ndaikatúi oñemoheñói juajuha"
 msgid "Failed to create page"
 msgstr "Ndaikatúi oñemoheñói kuatiarogue"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "Ndaikatúi oñemoheñói redirección"
@@ -1541,7 +1466,6 @@ msgstr "Ndaikatúi oñehundi juajuha"
 msgid "Failed to delete page"
 msgstr "Ndaikatúi oñehundi kuatiarogue"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "Ndaikatúi oñehundi redirección"
@@ -1588,10 +1512,6 @@ msgstr "Ndaikatúi oñemyanyhẽ momarandu categoríakuéra"
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "Ndaikatúi oñemyanyhẽ promptkuéra"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "Ndaikatúi oñemyanyhẽ redirección-kuéra"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1691,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "Ndaikatúi oñembojoja wiki"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1782,6 +1701,11 @@ msgstr "Téma guive"
 msgid "Go back"
 msgstr "Ejevy"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Hovyũ"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1800,19 +1724,20 @@ msgstr "Embyaty rupive"
 msgid "Group: {0}"
 msgstr "Atypy: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Código hex"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "Tembiasakue"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
 msgstr "Tembiasakue: {pageTitle}"
 
@@ -1837,6 +1762,8 @@ msgid "Hot"
 msgstr "Akúva"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1893,8 +1820,7 @@ msgstr "Interéskuéra"
 msgid "Invalid date"
 msgstr "Ára ndovaléi"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "Versión papapy ndoikóiva"
 
@@ -1927,6 +1853,10 @@ msgstr "Ñembojoja paha"
 msgid "Layout"
 msgstr "Ñemohenda"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Tai, papapy, guion ha guion baixo añoite"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Achegety, papapy, pa'ũ, guión ha barra añoite"
@@ -1940,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "Juajuha {headingText}-pe"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Juajuhakuéra"
@@ -2026,6 +1958,7 @@ msgid "Members"
 msgstr "Irũnguéra"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menu"
 
@@ -2061,9 +1994,19 @@ msgstr "Arateĩ"
 msgid "Month"
 msgstr "Jasy"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Tembiapo hetave"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Jeporavorã hetave"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Mbohasa"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2085,6 +2028,7 @@ msgstr "che-rogue-tera"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2136,10 +2080,8 @@ msgstr "Ñembosarái pyahu"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "Kuatiarogue pyahu"
 
@@ -2159,7 +2101,6 @@ msgstr "URL pyahu oñeikotevẽ"
 msgid "New URL must be different from current URL"
 msgstr "URL pyahu iñambue va'erã URL ko'ãgagua ndive"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2254,7 +2195,6 @@ msgstr "Ndojejuhúi tapichakuéra"
 msgid "No places found"
 msgstr "Ndojejuhúi tenda"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "Ndaipóri redirección oñembosako'íva"
@@ -2268,10 +2208,6 @@ msgstr "Ndaipóri réplica gueteri"
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "Ndojejuhúi mba'eve"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "Ndojejuhúi resultado."
 
 #: src/features/wiki/page-history.tsx
 msgid "No revisions found"
@@ -2314,6 +2250,7 @@ msgstr "Ndojejuhúi wiki"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2371,14 +2308,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Papapy"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "rogue-tera-tuja"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Myendy"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2407,7 +2339,6 @@ msgstr "Eipe'a adjunto"
 msgid "Open menu"
 msgstr "Eipe'a menú"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Eipe'a navegación"
@@ -2439,6 +2370,11 @@ msgstr "Jeporavorã téra"
 msgid "Options"
 msgstr "Jeporavorã"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Narã"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Ambue"
@@ -2467,7 +2403,6 @@ msgstr "Kuatiarogue oñemoheñói"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "Kuatiarogue ndojejuhúi"
@@ -2518,6 +2453,11 @@ msgstr "Patrón (regex)"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "Tapichakuéra"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Pytãngy"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2573,6 +2513,10 @@ msgid "Processing…"
 msgstr "Oñemba'apo hína…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "Prompt ojevy ypyguápe"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Prompt oñeñongatu"
 
@@ -2602,14 +2546,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "Emboheraguapy jey nde jeike rape kuéra ko mohendahápe"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "Ñemoambue ramoguáva"
 
@@ -2637,16 +2575,15 @@ msgstr "Grabación ndoikói. Eha'ã jey."
 msgid "Recording produced no audio"
 msgstr "Pe grabación ndoguerekói mba'epu"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "Redirección \"{0}\" oñembogue"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Pytã"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "Redirección \"{source}\" oñembogue"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "Redirección oñemoheñói"
@@ -2655,11 +2592,8 @@ msgstr "Redirección oñemoheñói"
 msgid "Redirecting to login."
 msgstr "Oñembojevyhína login-pe."
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "Redirecciónkuéra"
 
@@ -2696,6 +2630,7 @@ msgstr "Mandu'arã"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2704,14 +2639,7 @@ msgstr "Mandu'arã"
 msgid "Remove"
 msgstr "Embogue"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Embogue {0} mbogua"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,7 +2674,11 @@ msgstr "Embogue mba'e"
 msgid "Remove link"
 msgstr "Embogue juajuha"
 
-#. placeholder {0}: replica.name || replica.id
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Embogue irũ"
+
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2806,11 +2738,12 @@ msgstr "Réplicakuéra"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "Embohovái"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Embohovái {0}-pe"
@@ -2866,19 +2799,18 @@ msgstr "Embojevy kuatiarogue"
 msgid "Revert to this version"
 msgstr "Embojevy ko versiónpe"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
 msgstr "Embojevy: {slug}"
 
 #: src/features/wiki/revert-page.tsx
-#: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Oñembojevy versión {version}-pe"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "Reseña"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2909,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "RSS jeike oñemboyke"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "RSS feed"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "RSS URL oñekopia clipboard-pe"
@@ -2947,17 +2879,13 @@ msgstr "Oñeñongatuhína..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "Eheka"
 
@@ -3164,6 +3092,11 @@ msgstr "Peteĩ tysýi jehaipyre añoite"
 msgid "Size"
 msgstr "Tuichakue"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Hovyhũ"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3174,13 +3107,11 @@ msgstr "Michĩ"
 msgid "Sort"
 msgstr "Emoĩporã"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "Heñoiha"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "Heñoiha URL"
@@ -3298,14 +3229,8 @@ msgstr "Teramoĩ oĩma"
 msgid "Tag must be 50 characters or less"
 msgstr "Teramoĩ oguerekova'erã 50 tai térã sa'ive"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
 msgstr "Teramoĩ: {tag}"
 
@@ -3315,15 +3240,18 @@ msgstr "Teramoĩ: {tag}"
 msgid "Tags"
 msgstr "Teramoĩnguéra"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "Destino"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "Destino URL"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Hovyũ hovy"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3384,6 +3312,10 @@ msgstr "Ndaikatúi ojejuhu tetepy ojejeruréva."
 msgid "The server returned a web page instead of data."
 msgstr "Mohendaha ombohovái peteĩ web kuatiarogue, datos rangue."
 
+#: src/features/wiki/wiki-settings.tsx
+msgid "The source wiki has been deleted."
+msgstr "Wiki ypykue oñemboguéma."
+
 #: src/features/wiki/revision-view.tsx
 msgid "These versions could not be compared."
 msgstr "Ndaikatúi oñembojoja ko'ã versión."
@@ -3404,6 +3336,10 @@ msgstr "Ko feed URL oñeme'ẽma ha ndaikatúi ojehechauka jey."
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "Ko archivo tuichaiterei mohendaha ñehupi límite ag̃aguápe g̃uarã. Eha'ã peteĩ archivo michĩvéva térã embotuichave mohendaha térã proxy ñehupi límite."
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "Ko kuatiarogue oñemoambue ambue hendápe."
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Kóva ombogue tapiaite ñembosarái ha ichat. Kóva ndaikatúi oñembojevy."
@@ -3418,13 +3354,7 @@ msgstr "Ko wiki oñesuscribi peteĩ wiki heñoihápe ha ohupyty ñembohekopyahu 
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "Kóva ombogue redirección \"{0}\"-gui \"{1}\"-pe."
 
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "Kóva ombogue redirección \"{0}\"-gui \"{1}\"-pe. Puruhárakuéra oikéva heñoiha URL-pe ndojeguerahamo'ãvéima."
-
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Kóva ndomondovéima ñembohekopyahu \"{0}\"-pe. Ikatu ojapo jey réplica oipotáramo."
@@ -3452,13 +3382,6 @@ msgstr "Moõpe"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Embojere pehẽ"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Emoambue yke panel"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3514,10 +3437,6 @@ msgstr "Arakõi"
 msgid "Type"
 msgstr "Mba'éichagua"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Ehai comando térã eheka"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Ehai ñe'ẽmondo"
@@ -3557,14 +3476,23 @@ msgstr "Estados Unidos"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "Ojekuaa'ỹva"
+
 #: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "Ojekuaa'ỹva"
 
@@ -3572,8 +3500,6 @@ msgstr "Ojekuaa'ỹva"
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3583,7 +3509,6 @@ msgid "Unsubscribe"
 msgstr "Edesuscribi"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3591,7 +3516,6 @@ msgstr "Ojedesuscribíma"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3742,6 +3666,11 @@ msgstr "Jehecha añoite"
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
 msgstr "Ojehecha <0>{slug}</0> rembiasakue, versión ko'ág̃agua {currentVersion}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violeta"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "Ko kundahára ndoipytyvõi ñe'ẽ grabación"
@@ -3752,7 +3681,6 @@ msgid "Watch"
 msgstr "Ema'ẽ"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Ojema'ẽva"
 
@@ -3774,15 +3702,15 @@ msgstr "Araapy"
 msgid "When other wikis replicate this wiki, they will appear here."
 msgstr "Ambue wiki ojapo réplica ko wiki-gui, ojehechaukáta ko'ápe."
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "wiki"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Morotĩ"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "Wiki"
 

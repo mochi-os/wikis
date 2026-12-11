@@ -45,9 +45,15 @@ msgstr "(tu)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[no definit]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, one {{pages} pàgina} other {{pages} pàgines}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# pàgina amb aquesta etiqueta.} other {# pàgines amb 
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# resultat} other {# resultats}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {S'ha trobat # resultat per a \"{debouncedQuery}\"} othe
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {Es mostra el primer # comentari.} other {Es mostren els primers # comentaris.}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} pàgines"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day}, de {from} a {to}"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# document} other {# documents}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "Nom de {entityLabel}"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -158,10 +155,8 @@ msgstr "{linksUpdated, plural, one {, s'ha actualitzat # enllaç} other {, s'han
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} ha ofert un empat"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - Comentaris"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, one {S'ha reanomenat # pàgina} other {S'han rean
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} de {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} versió {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {# fitxer més no mostrat} other {# fitxers més
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {Obre el menú (# notificació no llegida)} other {Obre el menú (# notificacions no llegides)}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "Configuració de {wikiName}"
 
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "Tipus de compte"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "Accions"
@@ -339,7 +325,6 @@ msgstr "Afegeix un enllaç"
 msgid "Add option"
 msgstr "Afegeix una opció"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "Afegeix una redirecció"
@@ -382,24 +367,15 @@ msgstr "Tots els fitxers"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "Totes les etiquetes"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "Totes les wikis"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "Permet que qualsevol persona cerqui {entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "Permet que qualsevol cerqui la wiki"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "Permet ordenar per"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "Ambre"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -473,7 +454,6 @@ msgid "Are you sure you want to resign? {opponentName} will win the game."
 msgstr "Segur que vols rendir-te? {opponentName} guanyarà la partida."
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
@@ -503,10 +483,8 @@ msgstr "Fitxer adjunt suprimit"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "Fitxers adjunts"
 
@@ -537,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "Avatar de {name}"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "Enrere"
 
@@ -555,56 +529,16 @@ msgstr "Torna a l'historial"
 msgid "Back to home"
 msgstr "Torna a l’inici"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "Torna a la pàgina"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "Torna a les wikis"
 
@@ -629,10 +563,18 @@ msgstr "Sigues el primer a comentar aquesta pàgina."
 msgid "Binary file not shown"
 msgstr "El fitxer binari no es mostra"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "Negre"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "Bloqueja {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "Bloqueja el membre"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -650,6 +592,11 @@ msgstr "S'ha bloquejat la navegació a un enllaç no fiable"
 msgid "Blocks"
 msgstr "Blocs"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "Blau"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "Tauler"
@@ -663,7 +610,6 @@ msgstr "Augmenta l'interès"
 msgid "Border colour"
 msgstr "Color de la vora"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "Es requereixen tant l'origen com el destí"
@@ -702,7 +648,6 @@ msgstr "Càmera no disponible"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -807,9 +752,15 @@ msgstr "Tria una hora"
 msgid "Choose language"
 msgstr "Tria l'idioma"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "Classe"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -817,10 +768,6 @@ msgstr "Tria l'idioma"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "Esborra"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "Esborra-ho tot"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -839,13 +786,9 @@ msgstr "Tanca"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "Tanca la navegació"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "Tanca el panell"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -953,10 +896,6 @@ msgstr "No s'ha trobat el contingut."
 msgid "Content not modified"
 msgstr "Contingut no modificat"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "Informació i detalls de context."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "Continua"
@@ -1033,11 +972,6 @@ msgstr "No s'ha pogut verificar amb aquest compte. Torneu-ho a provar."
 msgid "Create"
 msgstr "Crea"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "Crea {entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "Crea una redirecció per reenviar una URL a una altra."
@@ -1050,8 +984,6 @@ msgstr "Crea un element nou"
 msgid "Create page"
 msgstr "Crea una pàgina"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1069,6 +1001,7 @@ msgstr "Crea aquesta pàgina"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "Crea una wiki"
@@ -1076,7 +1009,6 @@ msgstr "Crea una wiki"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "Creat"
@@ -1085,7 +1017,6 @@ msgstr "Creat"
 msgid "Created {field}"
 msgstr "S'ha creat {field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "S'està creant la redirecció..."
@@ -1098,14 +1029,15 @@ msgstr "S'està creant el wiki..."
 msgid "Current"
 msgstr "Actual"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "Ubicació actual"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "Personalitzat"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "Cian"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1153,7 +1085,6 @@ msgstr "Ordre per defecte"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1216,14 +1147,11 @@ msgid "Delete page"
 msgstr "Suprimeix la pàgina"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "Suprimeix la redirecció {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
 msgstr "Vols suprimir la redirecció?"
@@ -1250,7 +1178,6 @@ msgstr "Suprimit"
 msgid "Deleted {field}"
 msgstr "S'ha suprimit {field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "S'està suprimint la redirecció..."
@@ -1266,10 +1193,6 @@ msgstr "Descendent"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "Descripció"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "Panell de detalls"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1329,6 +1252,8 @@ msgstr "Fet"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "Descarrega"
 
@@ -1340,6 +1265,10 @@ msgstr "Ha fallat la baixada"
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "Arrossega i deixa anar fitxers aquí, o fes clic a \"Penja fitxers\" per començar."
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "Duplicat per"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1405,16 +1334,8 @@ msgstr "Edita el resum (opcional)"
 msgid "Edit view"
 msgstr "Edita la vista"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
 msgstr "Edita: {pageTitle}"
 
@@ -1501,7 +1422,12 @@ msgstr "No s'ha pogut afegir l'etiqueta"
 msgid "Failed to copy"
 msgstr "No s'ha pogut copiar"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "No s'ha pogut crear l'element"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "No s'ha pogut crear l'enllaç"
@@ -1510,7 +1436,6 @@ msgstr "No s'ha pogut crear l'enllaç"
 msgid "Failed to create page"
 msgstr "No s'ha pogut crear la pàgina"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "No s'ha pogut crear la redirecció"
@@ -1541,7 +1466,6 @@ msgstr "No s'ha pogut suprimir l'enllaç"
 msgid "Failed to delete page"
 msgstr "No s'ha pogut suprimir la pàgina"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "No s'ha pogut suprimir la redirecció"
@@ -1588,10 +1512,6 @@ msgstr "No s'han pogut carregar les categories de notificacions"
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "No s'han pogut carregar els indicadors"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "No s'han pogut carregar les redireccions"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1691,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "No s'ha pogut sincronitzar el wiki"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1782,6 +1701,11 @@ msgstr "Del tema"
 msgid "Go back"
 msgstr "Torna enrere"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "Verd"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1800,19 +1724,20 @@ msgstr "Agrupa per"
 msgid "Group: {0}"
 msgstr "Grup: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "Codi hexadecimal"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "Historial"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
 msgstr "Historial: {pageTitle}"
 
@@ -1837,6 +1762,8 @@ msgid "Hot"
 msgstr "Popular"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1893,8 +1820,7 @@ msgstr "Interessos"
 msgid "Invalid date"
 msgstr "Data no vàlida"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "Número de versió no vàlid"
 
@@ -1927,6 +1853,10 @@ msgstr "Última sincronització"
 msgid "Layout"
 msgstr "Disposició"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "Només lletres, números, guionets i guions baixos"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "Només lletres, números, espais, guions i barres"
@@ -1940,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "Enllaç a {headingText}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "Enllaços"
@@ -2026,6 +1958,7 @@ msgid "Members"
 msgstr "Membres"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "Menú"
 
@@ -2061,9 +1994,19 @@ msgstr "Dilluns"
 msgid "Month"
 msgstr "Mes"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "Més accions"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "Més opcions"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "Mou a"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2085,6 +2028,7 @@ msgstr "el-meu-nom-de-pagina"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2136,10 +2080,8 @@ msgstr "Joc nou"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "Pàgina nova"
 
@@ -2159,7 +2101,6 @@ msgstr "L'URL nou és obligatori"
 msgid "New URL must be different from current URL"
 msgstr "L'URL nou ha de ser diferent de l'URL actual"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2254,7 +2195,6 @@ msgstr "No s'ha trobat ningú"
 msgid "No places found"
 msgstr "No s'ha trobat cap lloc"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "Cap redirecció configurada"
@@ -2268,10 +2208,6 @@ msgstr "Encara no hi ha rèpliques"
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "No s'han trobat resultats"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "No s'ha trobat cap resultat."
 
 #: src/features/wiki/page-history.tsx
 msgid "No revisions found"
@@ -2314,6 +2250,7 @@ msgstr "No s'ha trobat cap wiki"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2371,14 +2308,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "Número"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "antic-nom-de-pagina"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "Activat"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2407,7 +2339,6 @@ msgstr "Obre l'adjunt"
 msgid "Open menu"
 msgstr "Obre el menú"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "Obre la navegació"
@@ -2439,6 +2370,11 @@ msgstr "Nom de l'opció"
 msgid "Options"
 msgstr "Opcions"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "Taronja"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "Altres"
@@ -2467,7 +2403,6 @@ msgstr "Pàgina creada"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "Pàgina no trobada"
@@ -2518,6 +2453,11 @@ msgstr "Patró (regex)"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "Persones"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "Rosa"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2573,6 +2513,10 @@ msgid "Processing…"
 msgstr "S'està processant…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "S'ha restablert la sol·licitud per defecte"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "Sol·licitud desada"
 
@@ -2602,14 +2546,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "Torna a registrar les teves claus d'accés en aquest servidor"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "Canvis recents"
 
@@ -2637,16 +2575,15 @@ msgstr "L'enregistrament ha fallat. Torneu-ho a provar."
 msgid "Recording produced no audio"
 msgstr "L'enregistrament no ha produït àudio"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "Redirecció «{0}» suprimida"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "Vermell"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "Redirecció «{source}» suprimida"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "Redirecció creada"
@@ -2655,11 +2592,8 @@ msgstr "Redirecció creada"
 msgid "Redirecting to login."
 msgstr "Redirigint a l'inici de sessió."
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "Redireccions"
 
@@ -2696,6 +2630,7 @@ msgstr "Recordatori"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2704,14 +2639,7 @@ msgstr "Recordatori"
 msgid "Remove"
 msgstr "Elimina"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "Elimina el filtre {0}"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,7 +2674,11 @@ msgstr "Elimina l'element"
 msgid "Remove link"
 msgstr "Elimina l'enllaç"
 
-#. placeholder {0}: replica.name || replica.id
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "Elimina el membre"
+
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2806,11 +2738,12 @@ msgstr "Rèpliques"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "Respon"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "Respon a {0}"
@@ -2866,19 +2799,18 @@ msgstr "Reverteix la pàgina"
 msgid "Revert to this version"
 msgstr "Reverteix a aquesta versió"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
 msgstr "Reverteix: {slug}"
 
 #: src/features/wiki/revert-page.tsx
-#: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "Revertit a la versió {version}"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "Revisa"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2909,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "Accés RSS revocat"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "Canal RSS"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "URL RSS copiat al porta-retalls"
@@ -2947,17 +2879,13 @@ msgstr "Desant..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "Cerca"
 
@@ -3164,6 +3092,11 @@ msgstr "Només una línia de text"
 msgid "Size"
 msgstr "Mida"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "Pissarra"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3174,13 +3107,11 @@ msgstr "Petit"
 msgid "Sort"
 msgstr "Ordena"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "Origen"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "URL d'origen"
@@ -3298,14 +3229,8 @@ msgstr "L'etiqueta ja existeix"
 msgid "Tag must be 50 characters or less"
 msgstr "L'etiqueta ha de tenir 50 caràcters o menys"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
 msgstr "Etiqueta: {tag}"
 
@@ -3315,15 +3240,18 @@ msgstr "Etiqueta: {tag}"
 msgid "Tags"
 msgstr "Etiquetes"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "Destinació"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "URL de destinació"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "Verd blavós"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3384,6 +3312,10 @@ msgstr "No s'ha pogut trobar el contingut sol·licitat."
 msgid "The server returned a web page instead of data."
 msgstr "El servidor ha retornat una pàgina web en lloc de dades."
 
+#: src/features/wiki/wiki-settings.tsx
+msgid "The source wiki has been deleted."
+msgstr "S'ha suprimit el wiki d'origen."
+
 #: src/features/wiki/revision-view.tsx
 msgid "These versions could not be compared."
 msgstr "No s'han pogut comparar aquestes versions."
@@ -3404,6 +3336,10 @@ msgstr "Aquest URL de canal ja s'ha emès i no es pot tornar a mostrar."
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "Aquest fitxer és massa gran per al límit de pujada actual del servidor. Prova amb un fitxer més petit o augmenta el límit de mida de pujada del servidor o del proxy."
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "Aquesta pàgina s'ha canviat en un altre lloc."
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "Això suprimeix permanentment la partida i el seu xat. Aquesta acció no es pot desfer."
@@ -3418,13 +3354,7 @@ msgstr "Aquesta wiki està subscrita a una wiki d'origen i en rep actualitzacion
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "Això eliminarà la redirecció de \"{0}\" a \"{1}\"."
 
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "Això eliminarà la redirecció de \"{0}\" a \"{1}\". Els usuaris que visitin l'URL d'origen ja no seran redirigits."
-
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "Això aturarà l'enviament d'actualitzacions a \"{0}\". Poden tornar a replicar si volen."
@@ -3452,13 +3382,6 @@ msgstr "A"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "Mostra o amaga la secció"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "Commuta la barra lateral"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3514,10 +3437,6 @@ msgstr "Dimarts"
 msgid "Type"
 msgstr "Tipus"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "Escriu una ordre o cerca"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "Escriu un missatge"
@@ -3557,23 +3476,30 @@ msgstr "Estats Units"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
-#: src/features/wiki/wiki-settings.tsx
 msgid "Unknown"
 msgstr "Desconegut"
+
+#: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
+msgid "Unknown"
+msgstr "Desconeguda"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3583,7 +3509,6 @@ msgid "Unsubscribe"
 msgstr "Dona't de baixa"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3591,7 +3516,6 @@ msgstr "T'has donat de baixa"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3742,6 +3666,11 @@ msgstr "Només visualització"
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
 msgstr "Visualitzant l'historial de <0>{slug}</0>, versió actual {currentVersion}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "Violeta"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "L'enregistrament de veu no és compatible amb aquest navegador"
@@ -3752,7 +3681,6 @@ msgid "Watch"
 msgstr "Segueix"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "Seguit"
 
@@ -3774,15 +3702,15 @@ msgstr "Dimecres"
 msgid "When other wikis replicate this wiki, they will appear here."
 msgstr "Quan altres wikis repliquin aquesta wiki, apareixeran aquí."
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "wiki"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "Blanc"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "Wiki"
 

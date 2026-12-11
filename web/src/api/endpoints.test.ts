@@ -5,8 +5,8 @@
 // A page slug, a tag or a wiki id comes from the route or from the wiki's
 // source server, so each builder keeps it in one path segment: one holding
 // `../delete`, a query or a slash would otherwise aim the request at another
-// action. Core routes on the decoded path, so a slash is refused rather than
-// encoded.
+// action. Core keeps an encoded slash inside its segment, so only the dot
+// segments and the empty value are refused.
 import { QueryClient } from '@tanstack/react-query'
 import { isNotFound } from '@tanstack/react-router'
 import { Route } from '@/routes/_authenticated/$wikiId/route'
@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { wikiBaseURL } from '@/lib/wiki-base-url'
 import endpoints from './endpoints'
 
-const REFUSED = ['../delete', 'a/b', '.', '..', '']
+const REFUSED = ['.', '..', '']
 
 describe('wiki endpoints', () => {
   const builders = {
@@ -43,8 +43,12 @@ describe('wiki endpoints', () => {
     }
   )
 
-  it('encodes a query in a slug into the one segment', () => {
+  it('encodes a query, a slash or a climb in a slug into the one segment', () => {
     expect(endpoints.wiki.page('x?y=1')).toBe('pages/x%3Fy%3D1')
+    expect(endpoints.wiki.pageDelete('../delete')).toBe(
+      'pages/..%2Fdelete/delete'
+    )
+    expect(endpoints.wiki.share('a/b')).toBe('a%2Fb/-/share')
   })
 
   it('puts a version after the slug', () => {
@@ -52,7 +56,7 @@ describe('wiki endpoints', () => {
       'pages/install/history/3'
     )
     expect(() => endpoints.wiki.pageRevision('install', NaN)).toThrow()
-    expect(() => endpoints.wiki.pageRevision('../delete', 3)).toThrow()
+    expect(() => endpoints.wiki.pageRevision('..', 3)).toThrow()
   })
 })
 
@@ -82,9 +86,30 @@ describe('wikiBaseURL', () => {
       }
     ).loader
     const answer = loader({
-      params: { wikiId: '../delete' },
+      params: { wikiId: '..' },
       context: { queryClient: new QueryClient() },
     })
     await expect(answer).rejects.toSatisfy(isNotFound)
+  })
+
+  // A wiki is named by its fingerprint or entity id: anything else, a climb
+  // the router decoded from `%2F` included, is not-found before any request.
+  it("answers not-found for an id that names no wiki in the route's parameters", () => {
+    window.history.replaceState(null, '', '/wikis/x')
+    const parse = (
+      Route.options as unknown as {
+        params: { parse: (params: { wikiId: string }) => unknown }
+      }
+    ).params.parse
+    for (const wikiId of ['../delete', 'a/b', 'x?y=1', '']) {
+      let thrown: unknown
+      try {
+        parse({ wikiId })
+      } catch (error) {
+        thrown = error
+      }
+      expect(isNotFound(thrown)).toBe(true)
+    }
+    expect(parse({ wikiId: 'yUVSR7upX' })).toEqual({ wikiId: 'yUVSR7upX' })
   })
 })

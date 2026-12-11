@@ -13,6 +13,7 @@ import {
   Separator,
   Skeleton,
   EmptyState,
+  GeneralError,
   Table,
   TableBody,
   TableCell,
@@ -25,28 +26,43 @@ import { History } from 'lucide-react'
 import { asset, revisionAssets, revisionAvatars } from './author-assets'
 
 interface ChangesListProps {
+  // Every change read so far, earlier pages first
   changes: Change[]
+  // The wiki segment of a class-context route, for its links
   wikiId?: string
+  // The wiki segment authors' avatars are asked for under (revisionAssets),
+  // in either context; the links' wikiId where not given
+  assets?: string
   total?: number
-  offset?: number
   onLoadMore?: () => void
+  // The next page is being read
+  loading?: boolean
+  // Why the next page could not be read, and how to ask for it again
+  failure?: unknown
+  retry?: () => void
+  retrying?: boolean
 }
 
 export function ChangesList({
   changes,
   wikiId,
+  assets: assetsWiki,
   total,
-  offset = 0,
   onLoadMore,
+  loading,
+  failure,
+  retry,
+  retrying,
 }: ChangesListProps) {
   const { formatTimestamp } = useFormat()
+  const assets = assetsWiki ?? wikiId
   // One avatar address per author across the list (revisionAvatars).
   const avatars = useMemo(
     () =>
-      wikiId ? revisionAvatars(wikiId, changes) : new Map<string, string>(),
-    [wikiId, changes]
+      assets ? revisionAvatars(assets, changes) : new Map<string, string>(),
+    [assets, changes]
   )
-  const hasMore = total !== undefined && offset + changes.length < total
+  const hasMore = total !== undefined && changes.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>
@@ -87,7 +103,9 @@ export function ChangesList({
           </TableHeader>
           <TableBody>
             {changes.map((change) => {
-              const authorLabel = change.name
+              // A name the server could not resolve reads as unknown, never
+              // as the author's entity id.
+              const authorLabel = change.name || t`Unknown`
               return (
                 <TableRow key={change.id}>
                   <TableCell>
@@ -116,24 +134,24 @@ export function ChangesList({
                     <span className='inline-flex items-center gap-2'>
                       <EntityAvatar
                         src={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(change.author) ??
-                                  revisionAssets(wikiId, change.id),
+                                  revisionAssets(assets, change.id),
                                 'avatar'
                               )
                             : undefined
                         }
                         styleUrl={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(change.author) ??
-                                  revisionAssets(wikiId, change.id),
+                                  revisionAssets(assets, change.id),
                                 'style'
                               )
                             : undefined
                         }
-                        fingerprint={wikiId ? undefined : change.author}
+                        fingerprint={assets ? undefined : change.author}
                         seed={change.author}
                         name={authorLabel}
                         size='xs'
@@ -153,12 +171,28 @@ export function ChangesList({
           </TableBody>
         </Table>
       )}
-      {hasMore && onLoadMore && (
-        <div className='flex justify-center pt-4'>
-          <Button variant='outline' size='sm' onClick={onLoadMore}>
-            <Trans>Load more</Trans>
-          </Button>
-        </div>
+      {failure ? (
+        <GeneralError
+          error={failure}
+          minimal
+          mode='inline'
+          reset={retry}
+          retrying={retrying}
+        />
+      ) : (
+        hasMore &&
+        onLoadMore && (
+          <div className='flex justify-center pt-4'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onLoadMore}
+              loading={loading}
+            >
+              <Trans>Load more</Trans>
+            </Button>
+          </div>
+        )
       )}
     </div>
   )

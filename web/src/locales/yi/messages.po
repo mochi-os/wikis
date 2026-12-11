@@ -45,9 +45,15 @@ msgstr "(דו)"
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[נישט געשטעלט]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, one {{pages} זײַטל} other {{pages} זײַטלעך}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# זײַטל מיט דעם טאַג.} other {# זײַט
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# רעזולטאַט} other {# רעזולטאַטן}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {געפֿונען # רעזולטאַט פֿאַר „{de
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {ווײַזט דעם ערשטן # קאָמענטאַר.} other {ווײַזט די ערשטע # קאָמענטאַרן.}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} בלעטער"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day}, {from} ביז {to}"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# דאָקומענט} other {# דאָקומענטן}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel} נאָמען"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -158,10 +155,8 @@ msgstr "{linksUpdated, plural, one {, באַנײַט # לינק} other {, באַ
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} האָט פֿאָרגעלייגט אַ תּיקו"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - קאָמענטאַרן"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, one {איבערגעטויפֿט # זײַטל} oth
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} פֿון {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} ווערסיע {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {נאָך # טעקע ניט געוויזן} othe
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {עפֿנט מעניו (# אומגעלײענטע מעלדונג)} other {עפֿנט מעניו (# אומגעלײענטע מעלדונגען)}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "{wikiName} אײַנשטעלונגען"
 
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "קאָנטע סאָרט"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "אַקציעס"
@@ -339,7 +325,6 @@ msgstr "צולייגן לינק"
 msgid "Add option"
 msgstr "צולייגן אָפּציע"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "צולייגן רידירעקט"
@@ -382,24 +367,15 @@ msgstr "אַלע פֿײַלן"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "אַלע טאַגן"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "אַלע וויקיס"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "דערלויב יעדן צו זוכן {entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "דערלויבן עמעצן צו זוכן פֿאַר וויקי"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "דערלויבן סאָרטירן לויט"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "בורשטין"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -473,7 +454,6 @@ msgid "Are you sure you want to resign? {opponentName} will win the game."
 msgstr "זענט איר זיכער איר ווילט רעזיגנירן? {opponentName} וועט געווינען די שפּיל."
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
@@ -503,10 +483,8 @@ msgstr "בײַלאַגע אויסגעמעקט"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "בײַלאַגעס"
 
@@ -537,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "אַװאַטאַר פֿאַר {name}"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "צוריק"
 
@@ -555,56 +529,16 @@ msgstr "צוריק צו געשיכטע"
 msgid "Back to home"
 msgstr "צוריק צום הויז"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "צוריק צו זײַט"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "צוריק צו וויקיס"
 
@@ -629,10 +563,18 @@ msgstr "זײַט דער ערשטער צו קאָמענטירן אויף דעם �
 msgid "Binary file not shown"
 msgstr "בינארע טעקע ווערט נישט געוויזן"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "שוואַרץ"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "בלאָקיר {name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "בלאָקיר מיטגליד"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -650,6 +592,11 @@ msgstr "געבלאָקירט נאַוויגאַציע צו אומגעטרויט�
 msgid "Blocks"
 msgstr "בלאָקירט"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "בלוי"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "ברעט"
@@ -663,7 +610,6 @@ msgstr "פֿאַרשטאַרקן אינטערעס"
 msgid "Border colour"
 msgstr "ראַנד פֿאַרב"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "אי מקור און אי ציל זענען נייטיק"
@@ -702,7 +648,6 @@ msgstr "די קאַמערע איז נישט פֿאַראַן"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -776,7 +721,7 @@ msgstr "ענדערונגען און קאָמענטאַרן"
 #. placeholder {1}: range.to
 #: src/features/wiki/revision-view.tsx
 msgid "Changes from version {0} → {1}"
-msgstr "ענדערונגען פֿון ווערסיע {0} → {1}"
+msgstr "ענדערונגען פֿון ווערסיע {0} ← {1}"
 
 #: src/features/wiki/changes-list.tsx
 msgid "Changes will appear here when pages are edited."
@@ -807,9 +752,15 @@ msgstr "קלײַבט אַ צײַט"
 msgid "Choose language"
 msgstr "קלײַבט שפּראַך"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "קלאַס"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -817,10 +768,6 @@ msgstr "קלײַבט שפּראַך"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "רייניקן"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "רייניקן אַלץ"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -839,13 +786,9 @@ msgstr "פֿאַרמאַכן"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "פֿאַרמאַכן נאַוויגאַציע"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "פֿאַרמאַכן פּאַנעל"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -953,10 +896,6 @@ msgstr "אינהאַלט נישט געפֿונען."
 msgid "Content not modified"
 msgstr "אינהאַלט נישט מאָדיפֿיצירט"
 
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "קאָנטעקסטועלע אינפֿאָרמאַציע און פּרטים."
-
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
 msgstr "ממשיך"
@@ -1033,11 +972,6 @@ msgstr "מע האָט נישט געקענט באַשטעטיקן מיט יענע
 msgid "Create"
 msgstr "באַשאַפֿן"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "שאַף {entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "באַשאַפֿן אַ רידירעקט צו פֿאָרווערטן איין URL צו אַן אַנדערן."
@@ -1050,8 +984,6 @@ msgstr "באַשאַפֿן נײַעם פּונקט"
 msgid "Create page"
 msgstr "באַשאַפֿן זײַטל"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1069,6 +1001,7 @@ msgstr "באַשאַפֿן דעם זײַטל"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "באַשאַפֿן וויקי"
@@ -1076,7 +1009,6 @@ msgstr "באַשאַפֿן וויקי"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "באַשאַפֿן"
@@ -1085,7 +1017,6 @@ msgstr "באַשאַפֿן"
 msgid "Created {field}"
 msgstr "באַשאַפֿן {field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "שאַפֿן ווײַטערפֿירונג..."
@@ -1098,14 +1029,15 @@ msgstr "שאַפֿן וויקי..."
 msgid "Current"
 msgstr "איצטיק"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "איצטיקער אָרט"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "אָנגעפּאַסט"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "ציאַן"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1153,7 +1085,6 @@ msgstr "סטאַנדאַרד סאָרטירונג"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1216,14 +1147,11 @@ msgid "Delete page"
 msgstr "אויסמעקן זײַטל"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "אויסמעקן רידירעקט {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
 msgstr "אויסמעקן רידירעקט?"
@@ -1250,7 +1178,6 @@ msgstr "אויסגעמעקט"
 msgid "Deleted {field}"
 msgstr "אויסגעמעקט {field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "אויסמעקן ווײַטערפֿירונג..."
@@ -1266,10 +1193,6 @@ msgstr "אַראָפּגייענדיק"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "באַשרײַבונג"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "פּרטים פּאַנעל"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1329,6 +1252,8 @@ msgstr "געטאָן"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "אַראָפּלאָדן"
 
@@ -1340,6 +1265,10 @@ msgstr "אַראָפּלאָדן דורכגעפֿאַלן"
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
 msgstr "שלעפּט און וואַרפֿט פֿײַלן דאָ, אָדער קליקט „אַרויפֿלאָדן פֿײַלן“ צו אָנהייבן."
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "געטאָפּלט פֿון"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1405,16 +1334,8 @@ msgstr "רעדאַקטירן רעזומע (אַלץ פֿרײַוויליק)"
 msgid "Edit view"
 msgstr "רעדאַקטירן בליק"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
 msgstr "רעדאַקטירן: {pageTitle}"
 
@@ -1501,7 +1422,12 @@ msgstr "ניט געלונגען צוצוגעבן טאַג"
 msgid "Failed to copy"
 msgstr "ניט געלונגען צו קאָפּירן"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "ניט געלונגען צו שאַפֿן פּונקט"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "ניט געלונגען צו שאַפֿן לינק"
@@ -1510,7 +1436,6 @@ msgstr "ניט געלונגען צו שאַפֿן לינק"
 msgid "Failed to create page"
 msgstr "ניט געלונגען צו שאַפֿן בלאַט"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "ניט געלונגען צו שאַפֿן ווײַטערלייטונג"
@@ -1541,7 +1466,6 @@ msgstr "ניט געלונגען צו מעקן לינק"
 msgid "Failed to delete page"
 msgstr "ניט געלונגען צו מעקן בלאַט"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "ניט געלונגען צו מעקן ווײַטערלייטונג"
@@ -1588,10 +1512,6 @@ msgstr "ניט געלונגען צו לאָדן מעלדונג קאַטעגאָ�
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "ניט געלונגען צו לאָדן פּראָמפּטן"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "ניט געלונגען צו לאָדן ווײַטערלייטונגען"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1691,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "ניט געלונגען צו סינכראָניזירן וויקי"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1782,6 +1701,11 @@ msgstr "פֿון טעמע"
 msgid "Go back"
 msgstr "צוריק"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "גרין"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1800,19 +1724,20 @@ msgstr "גרופּירן לויט"
 msgid "Group: {0}"
 msgstr "גרופּע: {0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "העקס־קאָד"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "היסטאָריע"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
 msgstr "היסטאָריע: {pageTitle}"
 
@@ -1837,6 +1762,8 @@ msgid "Hot"
 msgstr "הייס"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1893,8 +1820,7 @@ msgstr "אינטערעסן"
 msgid "Invalid date"
 msgstr "ניט גילטיקע דאַטע"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "ניט גילטיקע ווערסיע־נומער"
 
@@ -1927,6 +1853,10 @@ msgstr "לעצט סינכראָניזירט"
 msgid "Layout"
 msgstr "אויסשטעל"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "נאָר אותיות, נומערן, מקפֿן און אונטערשטריכן"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "בלויז אותיות, ציפֿערן, ליידיקע ערטער, בינדשטריכן און שראָגשטריכן"
@@ -1940,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "לינק צו {headingText}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "לינקס"
@@ -2026,6 +1958,7 @@ msgid "Members"
 msgstr "מיטגלידער"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "מעניו"
 
@@ -2061,9 +1994,19 @@ msgstr "מאָנטיק"
 msgid "Month"
 msgstr "חודש"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "מער האַנדלונגען"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "מער אָפּציעס"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "באַוועגן צו"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2085,6 +2028,7 @@ msgstr "מײַן־זײַטל־נאָמען"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2136,10 +2080,8 @@ msgstr "נײַ שפּיל"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "נײַע זײַטל"
 
@@ -2159,7 +2101,6 @@ msgstr "נײַער URL איז נייטיק"
 msgid "New URL must be different from current URL"
 msgstr "נײַער URL מוז זײַן אַנדערש פֿון איצטיקן URL"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2254,7 +2195,6 @@ msgstr "קיין מענטשן ניט געפֿונען"
 msgid "No places found"
 msgstr "קיין ערטער ניט געפֿונען"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "קיין רעדירעקטס קאָנפֿיגורירט"
@@ -2268,10 +2208,6 @@ msgstr "נאָך קיין רעפּליקעס"
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "קײן רעזולטאַטן נישט געפֿונען"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "קיין רעזולטאַטן ניט געפֿונען."
 
 #: src/features/wiki/page-history.tsx
 msgid "No revisions found"
@@ -2314,6 +2250,7 @@ msgstr "קיין וויקיס ניט געפֿונען"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2371,14 +2308,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "נומער"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "אַלטער־זײַטל־נאָמען"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "אָן"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2407,7 +2339,6 @@ msgstr "עפֿן צוגעהעפֿט"
 msgid "Open menu"
 msgstr "עפֿן מעניו"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "עפֿן נאַוויגאַציע"
@@ -2439,6 +2370,11 @@ msgstr "אָפּציע נאָמען"
 msgid "Options"
 msgstr "אָפּציעס"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "מאַראַנץ"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "אַנדער"
@@ -2467,7 +2403,6 @@ msgstr "זײַטל באַשאַפֿן"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "זײַטל ניט געפֿונען"
@@ -2518,6 +2453,11 @@ msgstr "מוסטער (regex)"
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "מענטשן"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "ראָזע"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2573,6 +2513,10 @@ msgid "Processing…"
 msgstr "פּראָצעסירונג…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "פּראָמפּט צוריקגעזעצט צו פֿאַרשטעלונג"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "פּראָמפּט אויפֿגעהיט"
 
@@ -2602,14 +2546,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "רעגיסטרירט איבער אײַערע פּאַסקייס אויף דעם סערווער"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "לעצטיקע ענדערונגען"
 
@@ -2637,16 +2575,15 @@ msgstr "די רעקאָרדירונג איז דורכגעפֿאַלן. ביטע 
 msgid "Recording produced no audio"
 msgstr "די רעקאָרדירונג האָט קיין קלאַנג נישט"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "רעדירעקט \"{0}\" אויסגעמעקט"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "רויט"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "רעדירעקט \"{source}\" אויסגעמעקט"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "רעדירעקט באַשאַפֿן"
@@ -2655,11 +2592,8 @@ msgstr "רעדירעקט באַשאַפֿן"
 msgid "Redirecting to login."
 msgstr "רעדירעקטירן צו לאָגן."
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "רעדירעקטס"
 
@@ -2696,6 +2630,7 @@ msgstr "דערמאָנונג"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2704,14 +2639,7 @@ msgstr "דערמאָנונג"
 msgid "Remove"
 msgstr "אַראָפּנעמען"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "אַראָפּנעמען {0} פֿילטער"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2746,7 +2674,11 @@ msgstr "אַראָפּנעמען עלעמענט"
 msgid "Remove link"
 msgstr "אַראָפּנעמען לינק"
 
-#. placeholder {0}: replica.name || replica.id
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "אַראָפּנעמען מיטגליד"
+
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2806,11 +2738,12 @@ msgstr "רעפּליקעס"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "ענטפֿער"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "ענטפֿער צו {0}"
@@ -2866,19 +2799,18 @@ msgstr "אומקערן זײַטל"
 msgid "Revert to this version"
 msgstr "אומקערן צו דער ווערסיע"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
 msgstr "אומקערן: {slug}"
 
 #: src/features/wiki/revert-page.tsx
-#: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "אומגעקערט צו ווערסיע {version}"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "רעצענזיע"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2909,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "RSS צוטריט צוריקגענומען"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "RSS פֿיד"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "RSS URL קאָפּירט צו קלעמברעט"
@@ -2947,17 +2879,13 @@ msgstr "היטן..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "זוך"
 
@@ -3164,6 +3092,11 @@ msgstr "בלויז איין שורה טעקסט"
 msgid "Size"
 msgstr "גרייס"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "שיפֿער־גרוי"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3174,13 +3107,11 @@ msgstr "קליין"
 msgid "Sort"
 msgstr "סאָרטיר"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "מקור"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "מקור־URL"
@@ -3298,14 +3229,8 @@ msgstr "טאַג עקזיסטירט שוין"
 msgid "Tag must be 50 characters or less"
 msgstr "דער טאַג מוז זײַן 50 שריפֿטצײכנס אָדער װײניקער"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
 msgstr "טאַג: {tag}"
 
@@ -3315,15 +3240,18 @@ msgstr "טאַג: {tag}"
 msgid "Tags"
 msgstr "טאַגן"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "ציל"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "ציל־URL"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "בלוי־גרין"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3384,6 +3312,10 @@ msgstr "דער פֿאַרלאַנגטער אינהאַלט איז נישט גע�
 msgid "The server returned a web page instead of data."
 msgstr "דער סערװער האָט צוריקגעגעבן אַ וועב-בלאַט אַנשטאָט דאַטן."
 
+#: src/features/wiki/wiki-settings.tsx
+msgid "The source wiki has been deleted."
+msgstr "דער מקור־וויקי איז אויסגעמעקט געוואָרן."
+
 #: src/features/wiki/revision-view.tsx
 msgid "These versions could not be compared."
 msgstr "מען האָט ניט געקענט פֿאַרגלײַכן די ווערסיעס."
@@ -3404,6 +3336,10 @@ msgstr "דער דאָזיקער פֿיד URL איז שוין אַרויסגעג�
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "די טעקע איז צו גרויס פֿאַר דער איצטיקער סערווער־אַרויפֿלאָד־גרענעץ. פּרוּוו אַ קלענערע טעקע אָדער פֿאַרגרעסער די סערווער- אָדער פּראָקסי־אַרויפֿלאָד־גרייס־גרענעץ."
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "דאָס זײַטל איז געביטן געוואָרן ערגעץ אַנדערש."
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "דאָס וועט אויף שטענדיק אויסמעקן דעם שפּיל און זײַן טשאַט. מע קען דעם ניט מבֿטל מאַכן."
@@ -3418,13 +3354,7 @@ msgstr "דער Wiki איז אַבאָנירט צו אַ מקור־Wiki און ב
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "דאָס וועט אַראָפּנעמען די רעדירעקציע פֿון „{0}\" צו „{1}\"."
 
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "דאָס וועט אַראָפּנעמען די רעדירעקציע פֿון „{0}\" צו „{1}\". באַניצערס וואָס באַזוכן די מקור־URL וועלן מער נישט ווערן רעדירעקטירט."
-
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
 msgstr "דאָס וועט אויפֿהערן שיקן באַנײַונגען צו „{0}\". זיי קאָנען ווידער רעפּליצירן אויב זיי ווילן."
@@ -3452,13 +3382,6 @@ msgstr "צו"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "עפֿן/פֿאַרמאַך אָפּטייל"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "טאָגלען זייט באַר"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3514,10 +3437,6 @@ msgstr "דינסטיק"
 msgid "Type"
 msgstr "טיפּ"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "טיפּט אַ באַפֿעל אָדער זוכט"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "טיפּט אַ מעלדונג"
@@ -3557,14 +3476,23 @@ msgstr "פֿאַראייניקטע שטאַטן"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "אומבאַקאַנט"
+
 #: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "אומבאַקאַנט"
 
@@ -3572,8 +3500,6 @@ msgstr "אומבאַקאַנט"
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3583,7 +3509,6 @@ msgid "Unsubscribe"
 msgstr "אַבאַבאָנירן"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3591,7 +3516,6 @@ msgstr "אַבאַבאָנירט"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3742,6 +3666,11 @@ msgstr "בלויז זען"
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
 msgstr "זען געשיכטע פֿאַר <0>{slug}</0>, איצטיקע ווערסיע {currentVersion}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "פֿיאָלעט"
+
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
 msgstr "קול רעקאָרדירונג ווערט נישט געשטיצט אין דעם בלעטערער"
@@ -3752,7 +3681,6 @@ msgid "Watch"
 msgstr "נאָכקוק"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "נאָכגעקוקט"
 
@@ -3774,15 +3702,15 @@ msgstr "מיטוואָך"
 msgid "When other wikis replicate this wiki, they will appear here."
 msgstr "ווען אַנדערע Wikis רעפּליצירן דעם Wiki, וועלן זיי דאָ אַרויסקומען."
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "וויקי"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "ווײַס"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "וויקי"
 

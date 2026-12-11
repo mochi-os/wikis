@@ -11,6 +11,7 @@ import {
   Button,
   EntityAvatar,
   EmptyState,
+  GeneralError,
   useFormat,
   Separator,
   Skeleton,
@@ -29,12 +30,22 @@ import { asset, revisionAssets, revisionAvatars } from './author-assets'
 
 interface PageHistoryProps {
   slug: string
+  // Every revision read so far, earlier pages first
   revisions: Revision[]
   currentVersion: number
+  // The wiki segment of a class-context route, for its links
   wikiId?: string
+  // The wiki segment authors' avatars are asked for under (revisionAssets),
+  // in either context; the links' wikiId where not given
+  assets?: string
   total?: number
-  offset?: number
   onLoadMore?: () => void
+  // The next page is being read
+  loading?: boolean
+  // Why the next page could not be read, and how to ask for it again
+  failure?: unknown
+  retry?: () => void
+  retrying?: boolean
 }
 
 export function PageHistory({
@@ -42,18 +53,23 @@ export function PageHistory({
   revisions,
   currentVersion,
   wikiId,
+  assets: assetsWiki,
   total,
-  offset = 0,
   onLoadMore,
+  loading,
+  failure,
+  retry,
+  retrying,
 }: PageHistoryProps) {
   const { formatTimestamp } = useFormat()
+  const assets = assetsWiki ?? wikiId
   // One avatar address per author across the list (revisionAvatars).
   const avatars = useMemo(
     () =>
-      wikiId ? revisionAvatars(wikiId, revisions) : new Map<string, string>(),
-    [wikiId, revisions]
+      assets ? revisionAvatars(assets, revisions) : new Map<string, string>(),
+    [assets, revisions]
   )
-  const hasMore = total !== undefined && offset + revisions.length < total
+  const hasMore = total !== undefined && revisions.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>
@@ -98,7 +114,9 @@ export function PageHistory({
           </TableHeader>
           <TableBody>
             {revisions.map((revision) => {
-              const authorLabel = revision.name
+              // A name the server could not resolve reads as unknown, never
+              // as the author's entity id.
+              const authorLabel = revision.name || t`Unknown`
               return (
                 <TableRow key={revision.id}>
                   <TableCell className='font-mono'>
@@ -161,24 +179,24 @@ export function PageHistory({
                     <span className='inline-flex items-center gap-2'>
                       <EntityAvatar
                         src={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(revision.author) ??
-                                  revisionAssets(wikiId, revision.id),
+                                  revisionAssets(assets, revision.id),
                                 'avatar'
                               )
                             : undefined
                         }
                         styleUrl={
-                          wikiId
+                          assets
                             ? asset(
                                 avatars.get(revision.author) ??
-                                  revisionAssets(wikiId, revision.id),
+                                  revisionAssets(assets, revision.id),
                                 'style'
                               )
                             : undefined
                         }
-                        fingerprint={wikiId ? undefined : revision.author}
+                        fingerprint={assets ? undefined : revision.author}
                         seed={revision.author}
                         name={authorLabel}
                         size='xs'
@@ -276,12 +294,28 @@ export function PageHistory({
           </TableBody>
         </Table>
       )}
-      {hasMore && onLoadMore && (
-        <div className='flex justify-center pt-4'>
-          <Button variant='outline' size='sm' onClick={onLoadMore}>
-            <Trans>Load more</Trans>
-          </Button>
-        </div>
+      {failure ? (
+        <GeneralError
+          error={failure}
+          minimal
+          mode='inline'
+          reset={retry}
+          retrying={retrying}
+        />
+      ) : (
+        hasMore &&
+        onLoadMore && (
+          <div className='flex justify-center pt-4'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={onLoadMore}
+              loading={loading}
+            >
+              <Trans>Load more</Trans>
+            </Button>
+          </div>
+        )
       )}
     </div>
   )

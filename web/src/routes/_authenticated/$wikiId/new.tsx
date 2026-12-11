@@ -3,12 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { z } from 'zod'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { usePageTitle, Main } from '@mochi/web'
-import { useWikiBaseURL } from '@/context/wiki-base-url-context'
-import { PageEditor } from '@/features/wiki/page-editor'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { createFileRoute } from '@tanstack/react-router'
+import { NewScreen } from '@/features/wiki/wiki-screens'
 
 const searchSchema = z.object({
   slug: z.string().optional(),
@@ -20,25 +16,7 @@ export const Route = createFileRoute('/_authenticated/$wikiId/new')({
 })
 
 function NewPageRoute() {
-  const { t } = useLingui()
-  usePageTitle(t`New page`)
   const { wikiId } = Route.useParams()
-  const navigate = useNavigate()
-  const { wiki } = useWikiBaseURL()
-  const homeSlug = wiki.home ?? 'home'
-  const goBackToWiki = () =>
-    navigate({ to: '/$wikiId/$page', params: { wikiId, page: homeSlug } })
   const { slug } = Route.useSearch()
-
-  return (
-    <>
-      <WikiRouteHeader
-        title={t`New page`}
-        back={{ label: wiki.name ?? t`Back`, onFallback: goBackToWiki }}
-      />
-      <Main>
-        <PageEditor slug={slug ?? ''} isNew wikiId={wikiId} />
-      </Main>
-    </>
-  )
+  return <NewScreen wikiId={wikiId} slug={slug} />
 }

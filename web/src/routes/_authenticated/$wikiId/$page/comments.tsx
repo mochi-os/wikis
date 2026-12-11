@@ -2,14 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { usePageTitle, useAuthStore, Main } from '@mochi/web'
+import { createFileRoute } from '@tanstack/react-router'
 import { wikiBaseURL } from '@/lib/wiki-base-url'
-import { useWikiBaseURL } from '@/context/wiki-base-url-context'
-import { pageCommentsQuery, pageQuery, usePage } from '@/hooks/use-wiki'
-import { PageComments } from '@/features/wiki/page-comments'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { pageCommentsQuery, pageQuery } from '@/hooks/use-wiki'
+import { CommentsScreen } from '@/features/wiki/page-screens'
 
 export const Route = createFileRoute('/_authenticated/$wikiId/$page/comments')({
   // The address names what the view shows, so it is asked for beside the
@@ -27,38 +23,6 @@ export const Route = createFileRoute('/_authenticated/$wikiId/$page/comments')({
 })
 
 function CommentsRoute() {
-  const { t } = useLingui()
-  const { wikiId, page: slug } = Route.useParams()
-  const navigate = useNavigate()
-  const goBackToPage = () =>
-    navigate({ to: '/$wikiId/$page', params: { wikiId, page: slug } })
-  const { permissions } = useWikiBaseURL()
-  const identity = useAuthStore((s) => s.identity)
-
-  const { data: pageData } = usePage(slug)
-  const pageTitle =
-    pageData &&
-    'page' in pageData &&
-    typeof pageData.page === 'object' &&
-    pageData.page?.title
-      ? pageData.page.title
-      : slug
-  usePageTitle(t`${pageTitle} - Comments`)
-
-  return (
-    <>
-      <WikiRouteHeader
-        title={t`${pageTitle} - Comments`}
-        back={{ label: t`Back to page`, onFallback: goBackToPage }}
-      />
-      <Main>
-        <PageComments
-          slug={slug}
-          currentUserId={identity || undefined}
-          isOwner={permissions.owner}
-          canComment={permissions.edit}
-        />
-      </Main>
-    </>
-  )
+  const { wikiId, page } = Route.useParams()
+  return <CommentsScreen slug={page} wikiId={wikiId} />
 }

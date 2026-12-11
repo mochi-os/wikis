@@ -17,7 +17,6 @@ import { Route as AuthenticatedWikiIdRouteRouteImport } from './routes/_authenti
 import { Route as AuthenticatedChangesRouteImport } from './routes/_authenticated/changes'
 import { Route as AuthenticatedFindRouteImport } from './routes/_authenticated/find'
 import { Route as AuthenticatedNewRouteImport } from './routes/_authenticated/new'
-import { Route as AuthenticatedRedirectsRouteImport } from './routes/_authenticated/redirects'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTagsRouteImport } from './routes/_authenticated/tags'
@@ -82,11 +81,6 @@ const AuthenticatedFindRoute = AuthenticatedFindRouteImport.update({
 const AuthenticatedNewRoute = AuthenticatedNewRouteImport.update({
   id: '/new',
   path: '/new',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedRedirectsRoute = AuthenticatedRedirectsRouteImport.update({
-  id: '/redirects',
-  path: '/redirects',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSearchRoute = AuthenticatedSearchRouteImport.update({
@@ -239,7 +233,6 @@ export interface FileRoutesByFullPath {
   '/changes': typeof AuthenticatedChangesRoute
   '/find': typeof AuthenticatedFindRoute
   '/new': typeof AuthenticatedNewRoute
-  '/redirects': typeof AuthenticatedRedirectsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tags': typeof AuthenticatedTagsRoute
@@ -271,7 +264,6 @@ export interface FileRoutesByTo {
   '/changes': typeof AuthenticatedChangesRoute
   '/find': typeof AuthenticatedFindRoute
   '/new': typeof AuthenticatedNewRoute
-  '/redirects': typeof AuthenticatedRedirectsRoute
   '/search': typeof AuthenticatedSearchRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tags': typeof AuthenticatedTagsRoute
@@ -308,7 +300,6 @@ export interface FileRoutesById {
   '/_authenticated/changes': typeof AuthenticatedChangesRoute
   '/_authenticated/find': typeof AuthenticatedFindRoute
   '/_authenticated/new': typeof AuthenticatedNewRoute
-  '/_authenticated/redirects': typeof AuthenticatedRedirectsRoute
   '/_authenticated/search': typeof AuthenticatedSearchRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tags': typeof AuthenticatedTagsRoute
@@ -346,7 +337,6 @@ export interface FileRouteTypes {
     | '/changes'
     | '/find'
     | '/new'
-    | '/redirects'
     | '/search'
     | '/settings'
     | '/tags'
@@ -378,7 +368,6 @@ export interface FileRouteTypes {
     | '/changes'
     | '/find'
     | '/new'
-    | '/redirects'
     | '/search'
     | '/settings'
     | '/tags'
@@ -414,7 +403,6 @@ export interface FileRouteTypes {
     | '/_authenticated/changes'
     | '/_authenticated/find'
     | '/_authenticated/new'
-    | '/_authenticated/redirects'
     | '/_authenticated/search'
     | '/_authenticated/settings'
     | '/_authenticated/tags'
@@ -504,13 +492,6 @@ declare module '@tanstack/react-router' {
       path: '/new'
       fullPath: '/new'
       preLoaderRoute: typeof AuthenticatedNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/redirects': {
-      id: '/_authenticated/redirects'
-      path: '/redirects'
-      fullPath: '/redirects'
-      preLoaderRoute: typeof AuthenticatedRedirectsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/search': {
@@ -766,7 +747,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChangesRoute: typeof AuthenticatedChangesRoute
   AuthenticatedFindRoute: typeof AuthenticatedFindRoute
   AuthenticatedNewRoute: typeof AuthenticatedNewRoute
-  AuthenticatedRedirectsRoute: typeof AuthenticatedRedirectsRoute
   AuthenticatedSearchRoute: typeof AuthenticatedSearchRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTagsRoute: typeof AuthenticatedTagsRoute
@@ -780,7 +760,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChangesRoute: AuthenticatedChangesRoute,
   AuthenticatedFindRoute: AuthenticatedFindRoute,
   AuthenticatedNewRoute: AuthenticatedNewRoute,
-  AuthenticatedRedirectsRoute: AuthenticatedRedirectsRoute,
   AuthenticatedSearchRoute: AuthenticatedSearchRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTagsRoute: AuthenticatedTagsRoute,

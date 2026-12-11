@@ -202,19 +202,27 @@ describe('page comments', () => {
 // segment left in one would send the request, with the app's token, to
 // whatever action the path then names.
 describe('an id a peer chose', () => {
-  // Core routes on the decoded path, so an encoded slash still separates: an
-  // id that is not one segment leaves the address out, and the avatar falls
-  // back to the author's initials.
-  const refused = ['../../w1/-/delete?x=', 'a/b', '..', '.', '']
+  // Core keeps an encoded slash inside its segment, so a climb stays in the
+  // one segment it was given; an id that cannot be a segment at all leaves
+  // the address out, and the avatar falls back to the author's initials.
+  const refused = ['..', '.', '']
   it('leaves out a revision address that would not be one segment', () => {
     for (const id of refused) expect(revisionAssets('w1', id)).toBeUndefined()
-    expect(revisionAssets('../delete', 'r1')).toBeUndefined()
+    expect(revisionAssets('..', 'r1')).toBeUndefined()
   })
   it('leaves out a comment address that would not be one segment', () => {
     for (const id of refused) {
       expect(commentAssets({ wiki: 'w1', id })).toBeUndefined()
     }
-    expect(commentAssets({ wiki: 'a/b', id: 'c1' })).toBeUndefined()
+    expect(commentAssets({ wiki: '', id: 'c1' })).toBeUndefined()
+  })
+  it('keeps a climb in an id inside its segment', () => {
+    expect(revisionAssets('w1', '../../w1/-/delete?x=')).toBe(
+      '/wikis/w1/-/revision/..%2F..%2Fw1%2F-%2Fdelete%3Fx%3D/asset'
+    )
+    expect(commentAssets({ wiki: 'a/b', id: 'c1' })).toBe(
+      '/wikis/a%2Fb/-/comment/c1/asset'
+    )
   })
   it('keeps a query in an id inside its segment', () => {
     expect(revisionAssets('w1', 'x?y=1')).toBe(
@@ -225,7 +233,7 @@ describe('an id a peer chose', () => {
     )
   })
   it('shows the initials for an author whose only address is refused', () => {
-    show(<ChangesList changes={[row('a/b', 'Ann')] as Change[]} wikiId='w1' />)
+    show(<ChangesList changes={[row('..', 'Ann')] as Change[]} wikiId='w1' />)
     expect(sources('Ann')).toEqual([null])
   })
 })

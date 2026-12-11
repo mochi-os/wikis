@@ -10,7 +10,23 @@
 // from the package root, so the path is resolved from there.
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { describe, it, expect } from 'vitest'
+import { QueryClient } from '@tanstack/react-query'
+import { createMemoryHistory, createRouter } from '@tanstack/react-router'
+import { beforeAll, describe, it, expect, vi } from 'vitest'
+
+// The routing context, as the page's metas and address give it.
+const context = vi.hoisted(() => ({
+  domain: false,
+  fingerprint: null as string | null,
+  base: '/wikis/',
+}))
+
+vi.mock('@mochi/web', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mochi/web')>()),
+  isDomainEntityRouting: () => context.domain,
+  getEntityFingerprint: () => context.fingerprint,
+  getAppBasepath: () => context.base,
+}))
 
 describe('app router', () => {
   it('gives every route its own error boundary', async () => {
@@ -19,5 +35,56 @@ describe('app router', () => {
       'utf8'
     )
     expect(source).toMatch(/defaultErrorComponent:\s*RouteError/)
+  })
+})
+
+// The app mounts the $wikiId tree (/<wiki>/<page>/...) and the $page tree
+// (/<page>/...) side by side; each matches only in its own context, so a page
+// named after one of the other tree's screens can be reached.
+describe('app router contexts', () => {
+  async function found(pathname: string) {
+    const { routeTree } = await import('./routeTree.gen')
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory(),
+    })
+    return router.getMatchedRoutes(pathname).foundRoute?.id
+  }
+
+  // The first import transforms every route, @mochi/web and the rest of the
+  // module graph, seconds of work no later import repeats; done here under its
+  // own limit, so no case's limit is spent on it.
+  beforeAll(async () => {
+    await import('./routeTree.gen')
+  }, 60_000)
+
+  it.each(['history', 'edit', 'comments', 'attachments', 'revert'])(
+    'reads /<wiki>/%s on the app path as the page of that name',
+    async (page) => {
+      Object.assign(context, { domain: false, fingerprint: null, base: '/wikis/' })
+      expect(await found(`/w1/${page}`)).toBe('/_authenticated/$wikiId/$page/')
+    }
+  )
+
+  it('reads a page screen on the app path in the $wikiId tree', async () => {
+    Object.assign(context, { domain: false, fingerprint: null, base: '/wikis/' })
+    expect(await found('/w1/home/history')).toBe(
+      '/_authenticated/$wikiId/$page/history/'
+    )
+  })
+
+  it.each([
+    ['a domain route', { domain: true, fingerprint: 'abcdefghi', base: '/' }],
+    [
+      'a direct entity route',
+      { domain: false, fingerprint: 'abcdefghi', base: '/abcdefghi/' },
+    ],
+  ])('reads /<page> as the page on %s', async (_, where) => {
+    Object.assign(context, where)
+    expect(await found('/history')).toBe('/_authenticated/$page/')
+    expect(await found('/history/edit')).toBe('/_authenticated/$page/edit')
+    // Nor does the $wikiId tree answer there for an address of its shape.
+    expect(await found('/w1/home')).not.toBe('/_authenticated/$wikiId/$page/')
   })
 })

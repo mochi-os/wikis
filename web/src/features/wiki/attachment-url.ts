@@ -2,7 +2,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { authenticatedUrl, path, tryPath } from '@mochi/web'
+import type { Attachment } from '@/types/wiki'
+import { authenticatedUrl, isImage, path, tryPath } from '@mochi/web'
+
+/**
+ * An attachment's name as markdown link text. A `[` or `]` in it ends the
+ * text early, or keeps the link from being read as one at all, and a `\`
+ * escapes whatever follows it, so each is escaped.
+ */
+function attachmentLabel(name: string): string {
+  return name.replace(/[\\[\]]/g, '\\$&')
+}
+
+/**
+ * The markdown a page embeds an attachment with: an image's thumbnail, or a
+ * link to any other file. The address is relative, as page content keeps it.
+ */
+export function attachmentMarkdown(
+  attachment: Pick<Attachment, 'id' | 'name' | 'type'>
+): string {
+  const url = `attachments/${encodeURIComponent(attachment.id)}`
+  const label = attachmentLabel(attachment.name)
+  return isImage(attachment.type)
+    ? `![${label}](${url}/thumbnail)`
+    : `[${label}](${url})`
+}
 
 /**
  * A wiki attachment's address, or one of its variants ('/thumbnail'). The

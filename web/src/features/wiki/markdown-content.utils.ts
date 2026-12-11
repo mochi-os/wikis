@@ -11,7 +11,7 @@ export interface TocHeading {
   level: TocHeadingLevel
 }
 
-export type WikiLinkKind = 'attachment' | 'external' | 'internal'
+type WikiLinkKind = 'attachment' | 'external' | 'internal'
 
 const ATTACHMENT_PATTERNS = [
   /^attachments\//,
@@ -110,7 +110,14 @@ export function extractTocHeadings(content: string): TocHeading[] {
 // deeper address, where the router would have read `changelog` as
 // `<page>/history/changelog`. `wiki` is the wiki's path segment, or undefined
 // where the wiki is the domain's root. A query or fragment is kept as written.
-export function wikiPagePath(href: string, wiki?: string): string {
+// `moves` is the wiki's pages a schema step moved off a name the app keeps for
+// its own screens, old name to new: a link naming the old name alone goes to
+// the page, where the router would open the screen.
+export function wikiPagePath(
+  href: string,
+  wiki?: string,
+  moves: Record<string, string> = {}
+): string {
   const cut = href.search(/[?#]/)
   const path = cut < 0 ? href : href.slice(0, cut)
   const rest = cut < 0 ? '' : href.slice(cut)
@@ -122,6 +129,14 @@ export function wikiPagePath(href: string, wiki?: string): string {
   for (const segment of relative.split('/')) {
     if (segment === '..') segments.pop()
     else if (segment !== '.' && segment !== '') segments.push(segment)
+  }
+  const page = wiki ? 1 : 0
+  if (
+    segments.length === page + 1 &&
+    (!wiki || segments[0] === wiki) &&
+    Object.prototype.hasOwnProperty.call(moves, segments[page])
+  ) {
+    segments[page] = moves[segments[page]]
   }
   return `/${segments.join('/')}${rest}`
 }

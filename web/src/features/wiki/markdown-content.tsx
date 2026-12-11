@@ -21,12 +21,15 @@ import {
   authenticatedUrl,
   AssetImage,
   isDomainEntityRouting,
+  isInShell,
   markdownUrlTransform,
+  shellDownload,
 } from '@mochi/web'
 import { ExternalLink, Hash } from 'lucide-react'
 import Markdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
+import { useWikiMoves } from '@/context/wiki-context'
 import {
   classifyWikiLink,
   extractTocHeadings,
@@ -60,10 +63,12 @@ function getFullSizeUrl(baseURL: string, url: string): string {
   return resolved.replace(/\/thumbnail$/, '')
 }
 
-// <img src> and <a href> send neither the Bearer header nor cookies from the
-// shell's sandboxed iframe, so same-origin attachment URLs carry the token as a
-// query parameter or a private wiki's images and links are refused.
-// authenticatedUrl leaves external and out-of-shell URLs untouched.
+// A request from the shell's sandboxed iframe carries neither the Bearer header
+// nor cookies, so a same-origin attachment URL carries the asset token as a
+// query parameter, or a private wiki's images and files are refused: an image
+// hands it to the shell, which fetches with the token in a header, and a link
+// hands it to the shell's download. authenticatedUrl leaves external and
+// out-of-shell URLs untouched.
 function attachmentResourceUrl(baseURL: string, url: string): string {
   return authenticatedUrl(resolveAttachmentUrl(baseURL, url))
 }
@@ -80,13 +85,17 @@ function attachmentResourceUrl(baseURL: string, url: string): string {
 // building the lightbox from an unfiltered regex handed that fetch straight
 // back: the lightbox preloads its neighbours and opens itself from an
 // #attachment-N hash.
+//
+// The alt text admits backslash escapes, as the renderer reads them: an
+// attachment named "plan [v2].png" is embedded as `![plan \[v2\].png](...)`,
+// and an alt text that stopped at the first `]` left that image out.
 function extractImageUrls(
   content: string,
   allowed: (url: string) => boolean
 ): string[] {
   const urls: string[] = []
   const regex =
-    /!\[[^\]]*\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g
+    /!\[(?:\\.|[^\\\]])*\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g
   let fenced = false
   for (const line of content.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) {
@@ -137,6 +146,7 @@ export function MarkdownContent({
 }: MarkdownContentProps) {
   const { t } = useLingui()
   const { baseURL } = useWikiBaseURL()
+  const moves = useWikiMoves()
   const { wikiId } = useParams({ strict: false })
   const headings = useMemo(() => extractTocHeadings(content), [content])
   const currentPathWithQuery =
@@ -397,13 +407,26 @@ export function MarkdownContent({
               const kind = classifyWikiLink(href)
 
               if (kind === 'attachment') {
-                const resolvedHref = attachmentResourceUrl(baseURL, href)
+                // The link names the file and carries no credential; in the
+                // shell's frame, where opening it would put the asset token
+                // in the address, a click saves it through the shell instead.
+                const resolvedHref = resolveAttachmentUrl(baseURL, href)
                 return (
                   <a
                     href={resolvedHref}
                     target='_blank'
                     rel='noopener noreferrer'
                     {...props}
+                    onClick={(event) => {
+                      if (!isInShell()) return
+                      event.preventDefault()
+                      void shellDownload(
+                        attachmentResourceUrl(baseURL, href),
+                        getNodeText(children) ||
+                          resolvedHref.split('/').pop() ||
+                          ''
+                      ) // method-ok: an attachment's address, an asset route
+                    }}
                   >
                     {children}
                   </a>
@@ -424,10 +447,12 @@ export function MarkdownContent({
               }
               if (kind !== 'external') {
                 // Another page of the wiki. On a domain (docs.mochi-os.org) the
-                // wiki is the root and has no segment of its own.
+                // wiki is the root and has no segment of its own. A link to a
+                // page's name before a schema step moved it goes to the page.
                 const pageHref = wikiPagePath(
                   href,
-                  isDomainEntityRouting() ? undefined : wikiId
+                  isDomainEntityRouting() ? undefined : wikiId,
+                  moves
                 )
                 // Check if this is a link to a non-existent page (Wikipedia-style "red link")
                 const cleanHref = href.split('#')[0].split('?')[0] // Remove anchors and query strings

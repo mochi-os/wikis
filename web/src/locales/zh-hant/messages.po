@@ -21,12 +21,12 @@ msgstr "請檢查您的網際網路連線後再試一次。"
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "(edited)"
-msgstr "(已編輯)"
+msgstr "（已編輯）"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "(expand)"
-msgstr "(展開)"
+msgstr "（展開）"
 
 #. placeholder {0}: file.oldPath
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -40,14 +40,20 @@ msgstr "（無標題）"
 
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "(you)"
-msgstr "(你)"
+msgstr "（你）"
 
+#: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-board-container.tsx
 #: ../../../lib/web/src/components/entity/entity-tree-view.tsx
 msgid "[not set]"
 msgstr "[未設定]"
+
+#. placeholder {0}: wiki.pages
+#: src/routes/_authenticated/index.tsx
+msgid "{0, plural, one {{pages} page} other {{pages} pages}}"
+msgstr "{0, plural, other {{pages} 個頁面}}"
 
 #. placeholder {0}: files.length
 #: ../../../lib/web/src/components/diff-viewer.tsx
@@ -69,7 +75,7 @@ msgstr "{0, plural, one {# 個頁面有此標籤。} other {# 個頁面有此標
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# 個結果} other {# 個結果}}"
 
-#. placeholder {0}: displayInfo.count
+#. placeholder {0}: displayInfo.rest
 #. placeholder {0}: selectedIds.length
 #. placeholder {0}: unknownIds.length
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -92,11 +98,6 @@ msgstr "{0, plural, one {找到 # 個與「{debouncedQuery}」相關的結果} o
 #: src/features/wiki/page-comments.tsx
 msgid "{0, plural, one {Showing the first # comment.} other {Showing the first # comments.}}"
 msgstr "{0, plural, one {正在顯示前 # 則留言。} other {正在顯示前 # 則留言。}}"
-
-#. placeholder {0}: wiki.pages
-#: src/routes/_authenticated/index.tsx
-msgid "{0} pages"
-msgstr "{0} 個頁面"
 
 #: src/features/wiki/page-actions-menu.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
@@ -127,10 +128,6 @@ msgstr "{day} {from} 至 {to}"
 msgid "{documentCount, plural, one {# document} other {# documents}}"
 msgstr "{documentCount, plural, one {# 個文件} other {# 個文件}}"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "{entityLabel} name"
-msgstr "{entityLabel}名稱"
-
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "{fileCount, plural, one {# file uploaded} other {# files uploaded}}"
@@ -138,7 +135,7 @@ msgstr "{fileCount, plural, other {已上傳 # 個檔案}}"
 
 #: src/features/wiki/attachments-page.tsx
 msgid "{files} ({images}, {documents})"
-msgstr "{files} ({images}, {documents})"
+msgstr "{files}（{images}，{documents}）"
 
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
 #: ../../../lib/web/src/components/calendar/time-grid.tsx
@@ -152,16 +149,14 @@ msgstr "{imageCount, plural, one {# 張圖片} other {# 張圖片}}"
 
 #: src/features/wiki/rename-page-dialog.tsx
 msgid "{linksUpdated, plural, one {, updated # link} other {, updated # links}}"
-msgstr "{linksUpdated, plural, other {,已更新 # 個連結}}"
+msgstr "{linksUpdated, plural, other {，已更新 # 個連結}}"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "{opponentName} offered a draw"
 msgstr "{opponentName} 提議和棋"
 
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{pageTitle} - Comments"
 msgstr "{pageTitle} - 留言"
 
@@ -174,14 +169,8 @@ msgstr "{renamedCount, plural, other {已重新命名 # 個頁面}}"
 msgid "{sentLabel} of {totalLabel}"
 msgstr "{sentLabel} / {totalLabel}"
 
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "{slug} version {version}"
 msgstr "{slug} 版本 {version}"
 
@@ -206,10 +195,8 @@ msgstr "{truncated, plural, one {另有 # 個檔案未顯示} other {另有 # �
 msgid "{unreadCount, plural, one {Open menu (# unread notification)} other {Open menu (# unread notifications)}}"
 msgstr "{unreadCount, plural, one {開啟選單（# 則未讀通知）} other {開啟選單（# 則未讀通知）}}"
 
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "{wikiName} settings"
 msgstr "{wikiName} 設定"
 
@@ -231,7 +218,7 @@ msgstr "已有錄音正在進行。"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Absolute (date and time)"
-msgstr "絕對 (日期與時間)"
+msgstr "絕對（日期與時間）"
 
 #: ../../../lib/web/src/components/game/game-draw-offer-banner.tsx
 msgid "Accept"
@@ -267,7 +254,6 @@ msgid "Account type"
 msgstr "帳戶類型"
 
 #: src/features/wiki/page-history.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Actions"
 msgstr "操作"
@@ -339,7 +325,6 @@ msgstr "新增連結"
 msgid "Add option"
 msgstr "新增選項"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Add redirect"
 msgstr "新增重新導向"
@@ -382,24 +367,15 @@ msgstr "所有檔案"
 
 #: src/features/wiki/tag-pages.tsx
 #: src/features/wiki/tags-list.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/$wikiId/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "All tags"
 msgstr "所有標籤"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "All wikis"
 msgstr "所有維基"
-
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Allow anyone to search for {entityLabel}"
-msgstr "允許任何人搜尋{entityLabel}"
 
 #: src/components/layout/wiki-layout.tsx
 msgid "Allow anyone to search for wiki"
@@ -408,6 +384,11 @@ msgstr "允許任何人搜尋維基"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Allow sort by"
 msgstr "允許排序依據"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Amber"
+msgstr "琥珀色"
 
 #: ../../../lib/web/src/lib/api-response-interceptors.ts
 msgid "An error occurred"
@@ -437,47 +418,46 @@ msgstr "任何訂閱此訂閱源的程式都將無法再接收更新。之後你
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Are you absolutely sure?"
-msgstr "您確定嗎?"
+msgstr "您確定嗎？"
 
 #. placeholder {0}: deleteTarget?.name
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 msgid "Are you sure you want to delete \"{0}\"?"
-msgstr "您確定要刪除「{0}」嗎?"
+msgstr "您確定要刪除「{0}」嗎？"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Are you sure you want to delete \"{title}\"? This action cannot be undone."
-msgstr "您確定要刪除「{title}」嗎?此操作無法復原。"
+msgstr "您確定要刪除「{title}」嗎？此操作無法復原。"
 
 #: ../../../lib/web/src/components/entity/entity-board-column.tsx
 msgid "Are you sure you want to delete the \"{name}\" column? This cannot be undone."
-msgstr "您確定要刪除「{name}」欄位嗎?此操作無法復原。"
+msgstr "您確定要刪除「{name}」欄位嗎？此操作無法復原。"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Are you sure you want to delete this comment? This will also delete all replies."
-msgstr "您確定要刪除此留言嗎?這也會刪除所有回覆。"
+msgstr "您確定要刪除此留言嗎？這也會刪除所有回覆。"
 
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Are you sure you want to delete this comment? This will also delete all replies. This action cannot be undone."
-msgstr "您確定要刪除此留言嗎?這也會刪除所有回覆。此操作無法復原。"
+msgstr "您確定要刪除此留言嗎？這也會刪除所有回覆。此操作無法復原。"
 
 #: ../../../lib/web/src/components/sign-out-dialog.tsx
 msgid "Are you sure you want to log out? You will need to log in again to access your account."
-msgstr "您確定要登出嗎?您將需要再次登入才能存取您的帳戶。"
+msgstr "您確定要登出嗎？您將需要再次登入才能存取您的帳戶。"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign?"
-msgstr "確定要認輸嗎?"
+msgstr "確定要認輸嗎？"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Are you sure you want to resign? {opponentName} will win the game."
-msgstr "確定要認輸嗎?{opponentName} 將贏得比賽。"
+msgstr "確定要認輸嗎？{opponentName} 將贏得比賽。"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Are you sure you want to unsubscribe from this wiki?"
-msgstr "您確定要退訂此維基嗎?"
+msgstr "您確定要退訂此維基嗎？"
 
 #: ../../../lib/web/src/components/ui/sort-direction-button.tsx
 msgid "Ascending"
@@ -503,10 +483,8 @@ msgstr "附件已刪除"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Attachments"
 msgstr "附件"
 
@@ -537,11 +515,7 @@ msgid "Avatar for {name}"
 msgstr "{name} 的頭像"
 
 #: ../../../lib/web/src/components/place-picker.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Back"
 msgstr "返回"
 
@@ -555,56 +529,16 @@ msgstr "返回歷史記錄"
 msgid "Back to home"
 msgstr "返回首頁"
 
-#: src/routes/_authenticated/$page/attachments.tsx
-#: src/routes/_authenticated/$page/comments.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/$version.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/attachments.tsx
-#: src/routes/_authenticated/$wikiId/$page/comments.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/$version.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Back to page"
 msgstr "返回頁面"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/settings.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
-#: src/routes/_authenticated/tags.tsx
 msgid "Back to wikis"
 msgstr "返回維基列表"
 
@@ -629,10 +563,18 @@ msgstr "成為第一個在此頁面留言的人。"
 msgid "Binary file not shown"
 msgstr "未顯示二進位檔案"
 
-#: ../../../lib/web/src/components/member-list.tsx
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Black"
+msgstr "黑色"
+
 #: ../../../lib/web/src/components/member-list.tsx
 msgid "Block {name}"
 msgstr "封鎖{name}"
+
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Block member"
+msgstr "封鎖成員"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -650,6 +592,11 @@ msgstr "已封鎖前往不受信任連結的導航"
 msgid "Blocks"
 msgstr "阻擋"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Blue"
+msgstr "藍色"
+
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Board"
 msgstr "看板"
@@ -663,7 +610,6 @@ msgstr "提升興趣"
 msgid "Border colour"
 msgstr "邊框顏色"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Both source and target are required"
 msgstr "來源與目標皆為必填"
@@ -702,7 +648,6 @@ msgstr "相機不可用"
 #: ../../../lib/web/src/features/accounts/account-add.tsx
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
@@ -780,7 +725,7 @@ msgstr "從版本 {0} → {1} 的變更"
 
 #: src/features/wiki/changes-list.tsx
 msgid "Changes will appear here when pages are edited."
-msgstr "編輯頁面時,變更將顯示在此處。"
+msgstr "編輯頁面時，變更將顯示在此處。"
 
 #: ../../../lib/web/src/hooks/use-field-type-labels.ts
 msgid "Checkbox"
@@ -807,9 +752,15 @@ msgstr "選擇時間"
 msgid "Choose language"
 msgstr "選擇語言"
 
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+msgid "Class"
+msgstr "類別"
+
 #: ../../../lib/web/src/components/banner-section.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
+#: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
 #: ../../../lib/web/src/components/travelling-picker.tsx
@@ -817,10 +768,6 @@ msgstr "選擇語言"
 #: ../../../lib/web/src/components/travelling-picker.tsx
 msgid "Clear"
 msgstr "清除"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Clear all"
-msgstr "全部清除"
 
 #: ../../../lib/web/src/components/search-input.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -839,13 +786,9 @@ msgstr "關閉"
 
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
 #: ../../../lib/web/src/components/layout/app-sidebar.tsx
+#: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Close navigation"
 msgstr "關閉導航"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Close panel"
-msgstr "關閉面板"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Close panel / cancel"
@@ -910,7 +853,7 @@ msgstr "留言"
 #. placeholder {0}: data.comments.count || 0
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Comments ({0})"
-msgstr "留言 ({0})"
+msgstr "留言（{0}）"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Compact"
@@ -952,10 +895,6 @@ msgstr "找不到內容。"
 #: ../../../lib/web/src/lib/query-client.ts
 msgid "Content not modified"
 msgstr "內容未修改"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Contextual information and details."
-msgstr "情境資訊與詳細資料。"
 
 #: ../../../lib/web/src/components/responsive-confirm-dialog.tsx
 msgid "Continue"
@@ -1007,7 +946,7 @@ msgstr "複製連結"
 
 #: ../../../lib/web/src/features/document/document-page.tsx
 msgid "Could not load this document. Please try again later."
-msgstr "無法載入此文件,請稍後再試。"
+msgstr "無法載入此文件，請稍後再試。"
 
 #: ../../../lib/web/src/components/layout/notification-menu.tsx
 msgid "Couldn't load notifications"
@@ -1033,11 +972,6 @@ msgstr "無法使用該帳戶進行驗證。請重試。"
 msgid "Create"
 msgstr "建立"
 
-#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
-msgid "Create {entityLabel}"
-msgstr "建立{entityLabel}"
-
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create a redirect to forward one URL to another."
 msgstr "建立重新導向以將某個 URL 轉發至另一個 URL。"
@@ -1050,8 +984,6 @@ msgstr "建立新項目"
 msgid "Create page"
 msgstr "建立頁面"
 
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Create redirect"
@@ -1069,6 +1001,7 @@ msgstr "建立此頁面"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/components/layout/wiki-layout.tsx
+#: src/components/layout/wiki-layout.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Create wiki"
 msgstr "建立維基"
@@ -1076,7 +1009,6 @@ msgstr "建立維基"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Created"
 msgstr "已建立"
@@ -1085,7 +1017,6 @@ msgstr "已建立"
 msgid "Created {field}"
 msgstr "已建立{field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Creating redirect..."
 msgstr "正在建立重新導向..."
@@ -1098,14 +1029,15 @@ msgstr "正在建立 wiki..."
 msgid "Current"
 msgstr "目前"
 
-#: ../../../lib/web/src/components/map-view.tsx
-msgid "Current location"
-msgstr "目前位置"
-
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgid "Custom"
 msgstr "自訂"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Cyan"
+msgstr "青色"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Dark"
@@ -1153,7 +1085,6 @@ msgstr "預設排序"
 #: src/features/wiki/delete-page.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-editor.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -1164,7 +1095,7 @@ msgstr "刪除"
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "Delete \"{0}\"? This cannot be undone."
-msgstr "刪除「{0}」?此動作無法復原。"
+msgstr "刪除「{0}」？此動作無法復原。"
 
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: src/features/wiki/attachments-page.tsx
@@ -1193,7 +1124,7 @@ msgstr "刪除欄位"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Delete game?"
-msgstr "刪除對局?"
+msgstr "刪除對局？"
 
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -1216,17 +1147,14 @@ msgid "Delete page"
 msgstr "刪除頁面"
 
 #. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect {0}"
 msgstr "刪除重新導向 {0}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Delete redirect?"
-msgstr "刪除重新導向?"
+msgstr "刪除重新導向？"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Delete view"
@@ -1250,7 +1178,6 @@ msgstr "已刪除"
 msgid "Deleted {field}"
 msgstr "已刪除{field}"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Deleting redirect..."
 msgstr "正在刪除重新導向..."
@@ -1266,10 +1193,6 @@ msgstr "降冪"
 #: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 msgid "Description"
 msgstr "說明"
-
-#: ../../../lib/web/src/components/layout/right-panel.tsx
-msgid "Details Panel"
-msgstr "詳細資料面板"
 
 #: ../../../lib/web/src/components/language-picker.tsx
 #: ../../../lib/web/src/components/timezone-select.tsx
@@ -1297,7 +1220,7 @@ msgstr "捨棄變更？"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 msgid "Discard draft?"
-msgstr "捨棄草稿?"
+msgstr "捨棄草稿？"
 
 #: ../../../lib/web/src/lib/chat-ui.ts
 #: ../../../lib/web/src/lib/chat-ui.ts
@@ -1329,6 +1252,8 @@ msgstr "完成"
 #: ../../../lib/web/src/components/entity/entity-object-attachments.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
 #: ../../../lib/web/src/components/ui/image-lightbox.tsx
+#: src/features/wiki/attachments-page.tsx
+#: src/features/wiki/attachments-page.tsx
 msgid "Download"
 msgstr "下載"
 
@@ -1339,7 +1264,11 @@ msgstr "下載失敗"
 
 #: src/features/wiki/attachments-page.tsx
 msgid "Drag and drop files here, or click \"Upload files\" to get started."
-msgstr "將檔案拖曳到這裡,或點擊「上傳檔案」開始。"
+msgstr "將檔案拖曳到這裡，或點擊「上傳檔案」開始。"
+
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+msgid "Duplicated by"
+msgstr "被以下重複"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
@@ -1399,24 +1328,16 @@ msgstr "編輯選取的卡片"
 #: src/features/wiki/page-editor.tsx
 #: src/features/wiki/page-editor.tsx
 msgid "Edit summary (optional)"
-msgstr "編輯摘要(選填)"
+msgstr "編輯摘要（選填）"
 
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "Edit view"
 msgstr "編輯檢視"
 
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
-#: src/routes/_authenticated/$wikiId/$page/edit.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Edit: {pageTitle}"
-msgstr "編輯:{pageTitle}"
+msgstr "編輯：{pageTitle}"
 
 #: ../../../lib/web/src/features/accounts/types.ts
 msgid "Email"
@@ -1440,7 +1361,7 @@ msgstr "請輸入搜尋字詞"
 
 #: ../../../lib/web/src/components/banner-section.tsx
 msgid "Enter banner text (markdown supported)"
-msgstr "輸入橫幅文字 (支援 markdown)"
+msgstr "輸入橫幅文字（支援 markdown）"
 
 #: src/features/wiki/tag-manager.tsx
 msgid "Enter tag name"
@@ -1456,7 +1377,7 @@ msgstr "錯誤"
 
 #: src/features/wiki/wiki-page-content.tsx
 msgid "Error: Received invalid response from server."
-msgstr "錯誤:收到伺服器的無效回應。"
+msgstr "錯誤：收到伺服器的無效回應。"
 
 #: ../../../lib/web/src/components/ui/time-picker.tsx
 msgid "Every minute"
@@ -1501,7 +1422,12 @@ msgstr "新增標籤失敗"
 msgid "Failed to copy"
 msgstr "複製失敗"
 
+#: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+msgid "Failed to create item"
+msgstr "建立項目失敗"
+
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/share-menu.tsx
 #: ../../../lib/web/src/components/share-menu.tsx
 msgid "Failed to create link"
 msgstr "建立連結失敗"
@@ -1510,7 +1436,6 @@ msgstr "建立連結失敗"
 msgid "Failed to create page"
 msgstr "建立頁面失敗"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to create redirect"
 msgstr "建立重新導向失敗"
@@ -1541,7 +1466,6 @@ msgstr "刪除連結失敗"
 msgid "Failed to delete page"
 msgstr "刪除頁面失敗"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to delete redirect"
 msgstr "刪除重新導向失敗"
@@ -1588,10 +1512,6 @@ msgstr "載入通知類別失敗"
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Failed to load prompts"
 msgstr "載入提示失敗"
-
-#: src/features/wiki/wiki-settings.tsx
-msgid "Failed to load redirects"
-msgstr "載入重新導向失敗"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Failed to load replicas"
@@ -1691,7 +1611,6 @@ msgid "Failed to sync wiki"
 msgstr "同步 wiki 失敗"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Failed to unsubscribe"
@@ -1782,6 +1701,11 @@ msgstr "來自主題"
 msgid "Go back"
 msgstr "返回"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Green"
+msgstr "綠色"
+
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/attachments-page.tsx
 msgid "Grid view"
@@ -1800,21 +1724,22 @@ msgstr "分組依據"
 msgid "Group: {0}"
 msgstr "群組：{0}"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgid "Hex code"
+msgstr "十六進位代碼"
+
 #: ../../../lib/web/src/components/audit-timeline.tsx
 #: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-actions-menu.tsx
+#: src/features/wiki/page-view.tsx
+#: src/features/wiki/page-view.tsx
 msgid "History"
 msgstr "記錄"
 
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
-#: src/routes/_authenticated/$wikiId/$page/history/index.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "History: {pageTitle}"
-msgstr "歷史:{pageTitle}"
+msgstr "歷史：{pageTitle}"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "home"
@@ -1837,6 +1762,8 @@ msgid "Hot"
 msgstr "熱門"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-tree-view.tsx
+#: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
 msgid "ID"
 msgstr "ID"
 
@@ -1893,8 +1820,7 @@ msgstr "興趣"
 msgid "Invalid date"
 msgstr "無效的日期"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Invalid version number"
 msgstr "無效的版本號碼"
 
@@ -1927,6 +1853,10 @@ msgstr "上次同步"
 msgid "Layout"
 msgstr "版面"
 
+#: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
+msgid "Letters, numbers, hyphens, and underscores only"
+msgstr "僅限字母、數字、連字號和底線"
+
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Letters, numbers, spaces, hyphens, and slashes only"
 msgstr "僅限字母、數字、空格、連字號和斜線"
@@ -1940,6 +1870,8 @@ msgid "Link to {headingText}"
 msgstr "連結到 {headingText}"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
+#: ../../../lib/web/src/components/entity/entity-object-links.tsx
 #: ../../../lib/web/src/components/entity/entity-object-links.tsx
 msgid "Links"
 msgstr "連結"
@@ -2026,6 +1958,7 @@ msgid "Members"
 msgstr "成員"
 
 #: ../../../lib/web/src/components/layout/mochi-menu.tsx
+#: ../../../lib/web/src/components/layout/mochi-menu.tsx
 msgid "Menu"
 msgstr "選單"
 
@@ -2061,9 +1994,19 @@ msgstr "星期一"
 msgid "Month"
 msgstr "月"
 
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "More actions"
+msgstr "更多操作"
+
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "More options"
 msgstr "更多選項"
+
+#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/tree-row.tsx
+msgid "Move to"
+msgstr "移動到"
 
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 msgid "Moved"
@@ -2085,6 +2028,7 @@ msgstr "my-page-name"
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-option-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-view-sheet.tsx
+#: ../../../lib/web/src/components/ui/create-entity-dialog.tsx
 #: src/features/wiki/attachments-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
@@ -2136,10 +2080,8 @@ msgstr "新遊戲"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/$wikiId/new.tsx
-#: src/routes/_authenticated/new.tsx
-#: src/routes/_authenticated/new.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "New page"
 msgstr "新頁面"
 
@@ -2159,7 +2101,6 @@ msgstr "需要新 URL"
 msgid "New URL must be different from current URL"
 msgstr "新 URL 必須與目前 URL 不同"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/rename-page-dialog.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "new-page-name"
@@ -2254,7 +2195,6 @@ msgstr "找不到人員"
 msgid "No places found"
 msgstr "找不到地點"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "No redirects configured"
 msgstr "未設定重新導向"
@@ -2268,10 +2208,6 @@ msgstr "尚無副本"
 #: ../../../lib/web/src/components/search-entity-page.tsx
 msgid "No results found"
 msgstr "找不到結果"
-
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "No results found."
-msgstr "找不到結果。"
 
 #: src/features/wiki/page-history.tsx
 msgid "No revisions found"
@@ -2314,6 +2250,7 @@ msgstr "找不到 Wiki"
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
+#: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
@@ -2371,14 +2308,9 @@ msgctxt "item number"
 msgid "Number"
 msgstr "編號"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "old-page-name"
 msgstr "old-page-name"
-
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "On"
-msgstr "開啟"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/page-view.tsx
@@ -2387,7 +2319,7 @@ msgstr "在此頁面上"
 
 #: ../../../lib/web/src/features/errors/not-found-error.tsx
 msgid "Oops! Page Not Found!"
-msgstr "糟糕!找不到頁面!"
+msgstr "糟糕！找不到頁面！"
 
 #. placeholder {0}: wiki.name
 #: src/routes/_authenticated/index.tsx
@@ -2407,7 +2339,6 @@ msgstr "開啟附件"
 msgid "Open menu"
 msgstr "開啟選單"
 
-#: ../../../lib/web/src/components/layout/top-bar.tsx
 #: ../../../lib/web/src/components/layout/top-bar.tsx
 msgid "Open navigation"
 msgstr "開啟導覽"
@@ -2439,6 +2370,11 @@ msgstr "選項名稱"
 msgid "Options"
 msgstr "選項"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Orange"
+msgstr "橙色"
+
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Other"
 msgstr "其他"
@@ -2467,7 +2403,6 @@ msgstr "已建立頁面"
 
 #: src/features/wiki/page-view.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Page not found"
 msgstr "找不到頁面"
@@ -2513,11 +2448,16 @@ msgstr "此瀏覽器不支援通行密鑰"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Pattern (regex)"
-msgstr "格式(正規表示式)"
+msgstr "格式（正規表示式）"
 
 #: ../../../lib/web/src/components/person-picker.tsx
 msgid "People"
 msgstr "聯絡人"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Pink"
+msgstr "粉紅色"
 
 #: ../../../lib/web/src/components/comment-composer.tsx
 #: ../../../lib/web/src/features/errors/general-error.tsx
@@ -2573,6 +2513,10 @@ msgid "Processing…"
 msgstr "處理中…"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
+msgid "Prompt reset to default"
+msgstr "已將提示重設為預設值"
+
+#: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Prompt saved"
 msgstr "已儲存提示"
 
@@ -2602,14 +2546,8 @@ msgid "Re-register your passkeys on this server"
 msgstr "在此伺服器上重新註冊您的通行密鑰"
 
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/$wikiId/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
-#: src/routes/_authenticated/changes.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Recent changes"
 msgstr "近期變更"
 
@@ -2627,7 +2565,7 @@ msgstr "推薦的 Wiki"
 
 #: ../../../lib/web/src/lib/chat-ui.ts
 msgid "Reconnecting ({retries})..."
-msgstr "正在重新連線 ({retries})..."
+msgstr "正在重新連線（{retries}）..."
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Recording failed. Please try again."
@@ -2637,16 +2575,15 @@ msgstr "錄音失敗。請再試一次。"
 msgid "Recording produced no audio"
 msgstr "錄音沒有聲音"
 
-#. placeholder {0}: redirect.source
-#: src/features/wiki/redirects-page.tsx
-msgid "Redirect \"{0}\" deleted"
-msgstr "已刪除重新導向「{0}」"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Red"
+msgstr "紅色"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect \"{source}\" deleted"
 msgstr "已刪除重新導向「{source}」"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Redirect created"
 msgstr "已建立重新導向"
@@ -2655,11 +2592,8 @@ msgstr "已建立重新導向"
 msgid "Redirecting to login."
 msgstr "重新導向至登入。"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
-#: src/routes/_authenticated/redirects.tsx
-#: src/routes/_authenticated/redirects.tsx
 msgid "Redirects"
 msgstr "重新導向"
 
@@ -2675,11 +2609,11 @@ msgstr "關聯"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative (5m, 3h, 2d)"
-msgstr "相對(5m、3h、2d)"
+msgstr "相對（5m、3h、2d）"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Relative within 24 hours, else absolute"
-msgstr "24 小時內相對,否則絕對"
+msgstr "24 小時內相對，否則絕對"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 msgid "Relevance {relevance}"
@@ -2696,6 +2630,7 @@ msgstr "提醒"
 
 #: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/attachment-composer.tsx
+#: ../../../lib/web/src/components/attachment-composer.tsx
 #: ../../../lib/web/src/components/entity/add-field-dialog.tsx
 #: ../../../lib/web/src/features/access/access-list.tsx
 #: src/features/wiki/tag-manager.tsx
@@ -2704,14 +2639,7 @@ msgstr "提醒"
 msgid "Remove"
 msgstr "移除"
 
-#. placeholder {0}: filter.label
-#: ../../../lib/web/src/components/filter-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
-msgid "Remove {0} filter"
-msgstr "移除 {0} 篩選"
-
 #: ../../../lib/web/src/components/entity/entity-create-object-dialog.tsx
-#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
@@ -2730,7 +2658,7 @@ msgstr "移除「{0}」的存取規則？"
 
 #: ../../../lib/web/src/features/access/access-list.tsx
 msgid "Remove access?"
-msgstr "移除存取權?"
+msgstr "移除存取權？"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -2746,7 +2674,11 @@ msgstr "移除項目"
 msgid "Remove link"
 msgstr "移除連結"
 
-#. placeholder {0}: replica.name || replica.id
+#: ../../../lib/web/src/components/member-list.tsx
+msgid "Remove member"
+msgstr "移除成員"
+
+#. placeholder {0}: replicaName(replica.name)
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica {0}"
@@ -2754,7 +2686,7 @@ msgstr "移除副本 {0}"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Remove replica?"
-msgstr "移除副本?"
+msgstr "移除副本？"
 
 #: src/features/wiki/wiki-settings.tsx
 msgid "Removing access..."
@@ -2806,11 +2738,12 @@ msgstr "副本"
 
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
 msgid "Reply"
 msgstr "回覆"
 
-#. placeholder {0}: comment.name || comment.author
+#. placeholder {0}: comment.name
 #: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 msgid "Reply to {0}"
 msgstr "回覆 {0}"
@@ -2821,7 +2754,7 @@ msgstr "回覆 {authorName}"
 
 #: src/features/wiki/wiki-page-content.tsx
 msgid "Request URL: {baseURL}{slug}"
-msgstr "請求 URL:{baseURL}{slug}"
+msgstr "請求 URL：{baseURL}{slug}"
 
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
 msgid "Required"
@@ -2837,7 +2770,7 @@ msgstr "認輸"
 
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "Resign game?"
-msgstr "認輸?"
+msgstr "認輸？"
 
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Resize sidebar"
@@ -2866,19 +2799,18 @@ msgstr "還原頁面"
 msgid "Revert to this version"
 msgstr "還原至此版本"
 
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
-#: src/routes/_authenticated/$wikiId/$page/revert.tsx
+#: src/features/wiki/page-screens.tsx
+#: src/features/wiki/page-screens.tsx
 msgid "Revert: {slug}"
-msgstr "還原:{slug}"
+msgstr "還原：{slug}"
 
-#: src/features/wiki/revert-page.tsx
 #: src/features/wiki/revert-page.tsx
 msgid "Reverted to version {version}"
 msgstr "已還原到版本 {version}"
+
+#: src/features/wiki/page-editor.tsx
+msgid "Review"
+msgstr "評論"
 
 #: ../../../lib/web/src/components/options-menu.tsx
 msgid "Revoke"
@@ -2909,12 +2841,12 @@ msgid "RSS access revoked"
 msgstr "已撤銷 RSS 存取權限"
 
 #: ../../../lib/web/src/components/options-menu.tsx
+#: ../../../lib/web/src/components/options-menu.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "RSS feed"
 msgstr "RSS 訂閱源"
 
-#: ../../../lib/web/src/components/options-menu.tsx
 #: src/hooks/use-rss-copy.ts
 msgid "RSS URL copied to clipboard"
 msgstr "已複製 RSS URL 至剪貼簿"
@@ -2947,17 +2879,13 @@ msgstr "儲存中..."
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 #: ../../../lib/web/src/components/header-search.tsx
 #: ../../../lib/web/src/components/inline-entity-search.tsx
 #: ../../../lib/web/src/components/person-picker.tsx
 #: ../../../lib/web/src/components/search-entity-page.tsx
-#: ../../../lib/web/src/components/search.tsx
 #: src/features/wiki/page-actions-menu.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/$wikiId/search.tsx
-#: src/routes/_authenticated/search.tsx
-#: src/routes/_authenticated/search.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Search"
 msgstr "搜尋"
 
@@ -2980,7 +2908,7 @@ msgstr "搜尋地點"
 
 #: src/routes/_authenticated/index.tsx
 msgid "Search for a wiki to subscribe, or create one to publish your own documentation."
-msgstr "搜尋 wiki 以訂閱,或建立一個以發佈你自己的文件。"
+msgstr "搜尋 wiki 以訂閱，或建立一個以發佈你自己的文件。"
 
 #: src/features/wiki/inline-wiki-search.tsx
 msgid "Search for wikis"
@@ -3055,7 +2983,7 @@ msgstr "選擇上一張卡片"
 #. placeholder {0}: getSelectedName()
 #: ../../../lib/web/src/features/access/access-dialog.tsx
 msgid "Selected: <0>{0}</0>"
-msgstr "已選擇: <0>{0}</0>"
+msgstr "已選擇：<0>{0}</0>"
 
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "Send again"
@@ -3164,6 +3092,11 @@ msgstr "僅限單行文字"
 msgid "Size"
 msgstr "大小"
 
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Slate"
+msgstr "石板灰"
+
 #: ../../../lib/web/src/lib/preference-utils.ts
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Small"
@@ -3174,13 +3107,11 @@ msgstr "小"
 msgid "Sort"
 msgstr "排序"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source"
 msgstr "來源"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Source URL"
 msgstr "來源網址"
@@ -3298,16 +3229,10 @@ msgstr "標籤已存在"
 msgid "Tag must be 50 characters or less"
 msgstr "標籤不得超過 50 個字元"
 
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/$wikiId/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
-#: src/routes/_authenticated/tag/$tag.tsx
+#: src/features/wiki/wiki-screens.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Tag: {tag}"
-msgstr "標籤:{tag}"
+msgstr "標籤：{tag}"
 
 #: ../../../lib/web/src/components/post-tags.tsx
 #: ../../../lib/web/src/components/post-tags.tsx
@@ -3315,15 +3240,18 @@ msgstr "標籤:{tag}"
 msgid "Tags"
 msgstr "標籤"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target"
 msgstr "目標"
 
-#: src/features/wiki/redirects-page.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "Target URL"
 msgstr "目標網址"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Teal"
+msgstr "藍綠色"
 
 #: ../../../lib/web/src/components/calendar/status.ts
 msgctxt "event status"
@@ -3384,6 +3312,10 @@ msgstr "找不到要求的內容。"
 msgid "The server returned a web page instead of data."
 msgstr "伺服器傳回網頁而非資料。"
 
+#: src/features/wiki/wiki-settings.tsx
+msgid "The source wiki has been deleted."
+msgstr "來源 Wiki 已被刪除。"
+
 #: src/features/wiki/revision-view.tsx
 msgid "These versions could not be compared."
 msgstr "無法比較這些版本。"
@@ -3404,6 +3336,10 @@ msgstr "此訂閱 URL 已發放，無法再次顯示。"
 msgid "This file is too large for the current server upload limit. Try a smaller file or increase the server or proxy upload size limit."
 msgstr "此檔案超出目前伺服器的上傳限制。請嘗試較小的檔案，或提高伺服器或代理的上傳大小限制。"
 
+#: src/features/wiki/page-editor.tsx
+msgid "This page changed somewhere else."
+msgstr "此頁面已在其他地方變更。"
+
 #: ../../../lib/web/src/components/game/game-end-dialogs.tsx
 msgid "This permanently deletes the game and its chat. This cannot be undone."
 msgstr "此操作將永久刪除對局及其聊天記錄，且無法復原。"
@@ -3418,16 +3354,10 @@ msgstr "此 wiki 已訂閱來源 wiki 並接收其更新。"
 msgid "This will remove the redirect from \"{0}\" to \"{1}\"."
 msgstr "這將移除從「{0}」到「{1}」的重新導向。"
 
-#. placeholder {0}: redirect.source
-#. placeholder {1}: redirect.target
-#: src/features/wiki/redirects-page.tsx
-msgid "This will remove the redirect from \"{0}\" to \"{1}\". Users visiting the source URL will no longer be redirected."
-msgstr "這將移除從「{0}」到「{1}」的重新導向。造訪來源 URL 的使用者將不再被重新導向。"
-
-#. placeholder {0}: removeReplica?.name || `${removeReplica?.id.slice(0, 16)}...`
+#. placeholder {0}: replicaName(removeReplica?.name ?? '')
 #: src/features/wiki/wiki-settings.tsx
 msgid "This will stop sending updates to \"{0}\". They can replicate again if they want."
-msgstr "這將停止向「{0}」傳送更新。如果他們願意,可以再次複製。"
+msgstr "這將停止向「{0}」傳送更新。如果他們願意，可以再次複製。"
 
 #: ../../../lib/web/src/lib/preference-utils.ts
 msgid "Thursday"
@@ -3452,13 +3382,6 @@ msgstr "到"
 #: ../../../lib/web/src/components/layout/nav-group.tsx
 msgid "Toggle section"
 msgstr "展開/收合區段"
-
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-#: ../../../lib/web/src/components/ui/sidebar.tsx
-msgid "Toggle sidebar"
-msgstr "切換側邊欄"
 
 #: ../../../lib/web/src/components/entity/keyboard-shortcuts-help.tsx
 msgid "Toggle view options"
@@ -3514,10 +3437,6 @@ msgstr "星期二"
 msgid "Type"
 msgstr "類型"
 
-#: ../../../lib/web/src/components/command-menu.tsx
-msgid "Type a command or search"
-msgstr "輸入指令或搜尋"
-
 #: ../../../lib/web/src/components/game/game-chat-input.tsx
 msgid "Type a message"
 msgstr "輸入訊息"
@@ -3557,14 +3476,23 @@ msgstr "美國"
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
 #: ../../../lib/web/src/components/entity/entity-activity-list.tsx
-#: ../../../lib/web/src/components/entity/entity-board-card.tsx
+#: ../../../lib/web/src/components/entity/entity-comment-thread.tsx
 #: ../../../lib/web/src/components/entity/entity-field-dialog.tsx
-#: ../../../lib/web/src/components/tree-row.tsx
+#: ../../../lib/web/src/components/entity/entity-queries.ts
+#: ../../../lib/web/src/components/member-list.tsx
 #: ../../../lib/web/src/components/tree-row.tsx
 #: ../../../lib/web/src/components/tree-table-header.tsx
 #: ../../../lib/web/src/features/accounts/types.ts
+#: src/features/wiki/changes-list.tsx
+#: src/features/wiki/page-history.tsx
+#: src/features/wiki/revision-view.tsx
 #: src/features/wiki/wiki-comment-thread.tsx
+msgid "Unknown"
+msgstr "未知"
+
 #: src/features/wiki/wiki-settings.tsx
+#: src/features/wiki/wiki-settings.tsx
+msgctxt "replica"
 msgid "Unknown"
 msgstr "未知"
 
@@ -3572,8 +3500,6 @@ msgstr "未知"
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3583,7 +3509,6 @@ msgid "Unsubscribe"
 msgstr "退訂"
 
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 msgid "Unsubscribed"
@@ -3591,7 +3516,6 @@ msgstr "已退訂"
 
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$page/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
 #: src/routes/_authenticated/index.tsx
@@ -3678,7 +3602,7 @@ msgstr "使用者"
 
 #: ../../../lib/web/src/components/ai-prompts-editor.tsx
 msgid "Variables: {variables}"
-msgstr "變數:{variables}"
+msgstr "變數：{variables}"
 
 #: ../../../lib/web/src/features/accounts/account-verify.tsx
 msgid "Verification code"
@@ -3740,7 +3664,12 @@ msgstr "僅檢視"
 
 #: src/features/wiki/page-history.tsx
 msgid "Viewing history for <0>{slug}</0>, current version {currentVersion}"
-msgstr "正在檢視 <0>{slug}</0> 的歷史,目前版本 {currentVersion}"
+msgstr "正在檢視 <0>{slug}</0> 的歷史，目前版本 {currentVersion}"
+
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "Violet"
+msgstr "紫羅蘭色"
 
 #: ../../../lib/web/src/lib/shell-errors.ts
 msgid "Voice recording is not supported in this browser"
@@ -3752,7 +3681,6 @@ msgid "Watch"
 msgstr "關注"
 
 #: ../../../lib/web/src/components/entity/entity-view-options-bar.tsx
-#: ../../../lib/web/src/components/filter-bar.tsx
 msgid "Watched"
 msgstr "已關注"
 
@@ -3772,17 +3700,17 @@ msgstr "星期三"
 #: src/features/wiki/wiki-settings.tsx
 #: src/features/wiki/wiki-settings.tsx
 msgid "When other wikis replicate this wiki, they will appear here."
-msgstr "當其他 wiki 複製此 wiki 時,它們將顯示於此。"
+msgstr "當其他 wiki 複製此 wiki 時，它們將顯示於此。"
 
-#: src/components/layout/wiki-layout.tsx
-msgid "wiki"
-msgstr "維基"
+#: ../../../lib/web/src/components/colour-picker.tsx
+msgctxt "colour"
+msgid "White"
+msgstr "白色"
 
 #: src/components/layout/wiki-layout.tsx
 #: src/features/wiki/page-actions-menu.tsx
 #: src/features/wiki/wiki-page-content.tsx
-#: src/routes/_authenticated/$wikiId/settings.tsx
-#: src/routes/_authenticated/settings.tsx
+#: src/features/wiki/wiki-screens.tsx
 msgid "Wiki"
 msgstr "Wiki"
 
@@ -3851,7 +3779,7 @@ msgstr "是"
 
 #: src/features/wiki/delete-page.tsx
 msgid "You are about to delete the page <0>\"{title}\"</0> ({slug}). This action can be undone by restoring from history."
-msgstr "你即將刪除頁面 <0>「{title}」</0> ({slug})。此動作可以透過從歷史記錄中還原來復原。"
+msgstr "你即將刪除頁面 <0>「{title}」</0>（{slug}）。此動作可以透過從歷史記錄中還原來復原。"
 
 #: src/features/wiki/revert-page.tsx
 msgid "You are about to revert <0>{slug}</0> to version <1>{version}</1>. This will create a new revision with the content from version {version}."

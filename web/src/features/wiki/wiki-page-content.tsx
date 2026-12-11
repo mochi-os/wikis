@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback, useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
 import { Trans, useLingui } from '@lingui/react/macro'
 import {
@@ -37,26 +37,23 @@ import { usePageShare, useWikiShare } from '@/features/wiki/share'
 import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
 
 interface WikiPageContentProps {
-  wikiId: string
+  // The wiki segment of a class-context route ($wikiId/$page); absent on an
+  // entity- or domain-routed one ($page), where the address names the wiki.
+  wikiId?: string
   slug: string
-  // Set by the $wikiId index route's domain branch, where the URL is a single
-  // page-slug segment rather than /$wikiId/$page.
-  domain?: boolean
 }
 
-// Shared page content component used by both the $wikiId/$page route and
-// the $wikiId index route (for domain routing where $wikiId is a page slug).
-export function WikiPageContent({
-  wikiId,
-  slug,
-  domain,
-}: WikiPageContentProps) {
+// A wiki page, written once for both routing contexts, as the page's other
+// screens are (page-screens.tsx).
+export function WikiPageContent({ wikiId, slug }: WikiPageContentProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const goBackToWikis = () => navigate({ to: '/' })
   const { baseURL, wiki, permissions } = useWikiBaseURL()
   const backLabel = wiki.name ?? t`Back to wikis`
-  const wikiShare = useWikiShare(wiki.fingerprint ?? wiki.id, wiki.name)
+  const wikiEntity = wiki.fingerprint ?? wiki.id
+  const wikiShare = useWikiShare(wikiEntity, wiki.name)
 
   // Can unsubscribe if viewing a subscribed wiki (has source)
   const canUnsubscribe = !!wiki.source
@@ -75,11 +72,12 @@ export function WikiPageContent({
         }
       )
       setUnsubscribeConfirmOpen(false)
+      void queryClient.invalidateQueries({ queryKey: ['wiki', 'info'] })
       void navigate({ to: '/' })
     } catch {
       setIsUnsubscribing(false)
     }
-  }, [baseURL, navigate, t])
+  }, [baseURL, navigate, queryClient, t])
 
   const shouldRedirect = !slug
 
@@ -113,8 +111,8 @@ export function WikiPageContent({
   // Store last visited location (prefer fingerprint for shorter URLs)
   useEffect(() => {
     if (shouldRedirect) return
-    setLastLocation(wiki.fingerprint ?? wiki.id, slug)
-  }, [shouldRedirect, wiki.fingerprint, wiki.id, slug])
+    setLastLocation(wikiEntity, slug)
+  }, [shouldRedirect, wikiEntity, slug])
 
   // A page reached through a redirect renders under the requested slug while
   // its canonical slug differs. Replace the URL with the canonical slug so
@@ -125,36 +123,36 @@ export function WikiPageContent({
       : undefined
   useEffect(() => {
     if (shouldRedirect || !canonical || canonical === slug) return
-    if (domain) {
-      void navigate({
-        to: '/$wikiId',
-        params: { wikiId: canonical },
-        replace: true,
-      })
-    } else {
+    if (wikiId) {
       void navigate({
         to: '/$wikiId/$page',
         params: { wikiId, page: canonical },
         replace: true,
       })
+    } else {
+      void navigate({ to: '/$page', params: { page: canonical }, replace: true })
     }
-  }, [shouldRedirect, canonical, slug, wikiId, domain, navigate])
+  }, [shouldRedirect, canonical, slug, wikiId, navigate])
 
   // Rename dialog state (controlled mode so menu closes when dialog opens)
   const [renameDialogOpen, setRenameDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   // RSS feed handler
-  const rss = useRssCopy(wikiId)
+  const rss = useRssCopy(wikiId ?? wikiEntity)
   const pageShare = usePageShare(
     isValidResponse && 'page' in data && typeof data.page === 'object'
       ? data.page
       : undefined,
-    wiki.fingerprint ?? wiki.id
+    wikiEntity
   )
 
   if (shouldRedirect) {
-    return <Navigate to='/$wikiId' params={{ wikiId }} />
+    return wikiId ? (
+      <Navigate to='/$wikiId' params={{ wikiId }} />
+    ) : (
+      <Navigate to='/' />
+    )
   }
 
   if (isLoading) {
@@ -223,6 +221,7 @@ export function WikiPageContent({
         wiki={wikiId}
         permissions={permissions}
         share={wikiShare}
+        deleted={data.deleted}
       />
     )
 
@@ -234,7 +233,7 @@ export function WikiPageContent({
           back={{ label: backLabel, onFallback: goBackToWikis }}
         />
         <Main>
-          <PageNotFound slug={slug} wikiId={wikiId} />
+          <PageNotFound slug={slug} wikiId={wikiId} deleted={data.deleted} />
         </Main>
       </>
     )

@@ -21,6 +21,12 @@ vi.mock('@/context/wiki-base-url-context', () => ({
   useWikiBaseURL: () => ({ baseURL: '/wikis/w1/' }),
 }))
 
+// The wiki's moves, as its information names them; none unless a test sets them.
+const wiki = vi.hoisted(() => ({ moves: {} as Record<string, string> }))
+vi.mock('@/context/wiki-context', () => ({
+  useWikiMoves: () => wiki.moves,
+}))
+
 // A page's body as the app renders it: under the router, on one of the
 // screens that show it.
 function renderAt(path: string, routes: string[], body: ReactNode) {
@@ -86,6 +92,22 @@ const WIKI_ROUTES = [
   '/$wikiId/new',
 ]
 
+// An attachment whose name holds brackets is embedded with them escaped, as
+// the editor and the attachments page write it. The renderer reads the
+// escapes; the lightbox's own reading of the source must too, or the image
+// shows but does not open.
+describe('Wiki page images', () => {
+  it.each([
+    ['plain', '![photo.png](attachments/a1/thumbnail)'],
+    ['escaped', '![plan \\[v2\\].png](attachments/a1/thumbnail)'],
+  ])('open a %s image name in the lightbox', async (_kind, content) => {
+    renderAt('/w1/home', WIKI_ROUTES, <MarkdownContent content={content} />)
+    await waitFor(() =>
+      expect(document.querySelector('button > img')).not.toBeNull()
+    )
+  })
+})
+
 describe('Wiki page links', () => {
   afterEach(() => {
     document.querySelector('meta[name="mochi:domain"]')?.remove()
@@ -140,4 +162,61 @@ describe('Wiki page links', () => {
       ])
     }
   )
+})
+
+// A page a schema step moved off a name the router keeps for one of its own
+// screens (Settings -> Settings-2): a link in another page's text still names
+// the old name, and goes to the page rather than to the screen.
+describe('Wiki page links to a moved page', () => {
+  const MOVED = [
+    '[Moved](Settings)',
+    '[Moved up](../Settings#top)',
+    '[Screen](settings)',
+    '[Tagged](tag/recipes)',
+    '[Inherited](constructor)',
+  ].join('\n\n')
+
+  async function moved() {
+    const names = ['Moved', 'Moved up', 'Screen', 'Tagged', 'Inherited']
+    return Promise.all(
+      names.map(async (name) =>
+        (await screen.findByRole('link', { name })).getAttribute('href')
+      )
+    )
+  }
+
+  afterEach(() => {
+    wiki.moves = {}
+    document.querySelector('meta[name="mochi:domain"]')?.remove()
+  })
+
+  it.each(['/w1/new-1', '/w1/new-1/history/39'])(
+    'lead to the page at its new name from %s',
+    async (path) => {
+      wiki.moves = { Settings: 'Settings-2', tag: 'tag-2' }
+      renderAt(path, WIKI_ROUTES, <MarkdownContent content={MOVED} />)
+      expect(await moved()).toEqual([
+        '/w1/Settings-2',
+        '/w1/Settings-2#top',
+        // Another name, the screen's own; a tag's screen; a name only an
+        // object's prototype holds.
+        '/w1/settings',
+        '/w1/tag/recipes',
+        '/w1/constructor',
+      ])
+    }
+  )
+
+  it('lead to the page at its new name at the domain root', async () => {
+    const meta = document.createElement('meta')
+    meta.name = 'mochi:domain'
+    meta.content = '/'
+    document.head.appendChild(meta)
+    wiki.moves = { Settings: 'Settings-2' }
+    renderAt('/new-1', ['/$page'], <MarkdownContent content={MOVED} />)
+    expect((await moved()).slice(0, 2)).toEqual([
+      '/Settings-2',
+      '/Settings-2#top',
+    ])
+  })
 })

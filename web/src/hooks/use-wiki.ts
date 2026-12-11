@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import {
   queryOptions,
   useMutation,
@@ -166,22 +166,25 @@ export function pageQuery(scope: string, slug: string) {
 
 /**
  * @param options.fresh Read the page afresh before answering: the editor
- *   seeds its draft once, from the first page it is given, and a save does not
- *   check what it was based on, so a held copy another edit has since passed
- *   would be written back over it. Until the page has been read since this
- *   mount, the answer stays loading.
+ *   seeds its draft once, from the first page it is given, and the version a
+ *   save names is that page's, so a held copy another edit has since passed
+ *   would be refused on saving. The fresh read is kept under a key of this
+ *   mount's own, below the page's, so no held copy answers it: it loads until
+ *   the page has been read since the mount, and every invalidation that
+ *   reaches the page reaches it.
  */
 export function usePage(slug: string, options: { fresh?: boolean } = {}) {
   const scope = useWikiScope()
-  const query = useQuery({
-    ...pageQuery(scope, slug),
-    ...(options.fresh ? { staleTime: 0 } : {}),
+  const mount = useId()
+  const page = pageQuery(scope, slug)
+  return useQuery({
+    queryKey: options.fresh ? [...page.queryKey, 'fresh', mount] : page.queryKey,
+    queryFn: page.queryFn,
+    staleTime: options.fresh ? 0 : page.staleTime,
+    // A fresh read is this mount's alone, and goes with it.
+    ...(options.fresh ? { gcTime: 0 } : {}),
     enabled: !!slug,
   })
-  if (options.fresh && !query.isFetchedAfterMount && !query.error && !!slug) {
-    return { ...query, isLoading: true }
-  }
-  return query
 }
 
 // How long the queries below count as fresh, as pageQuery's do: their route
@@ -342,6 +345,9 @@ export function useEditPage() {
       content: string
       comment?: string
       original?: { title: string; content: string }
+      // The version of the page the edit was made from: the server refuses
+      // the save (409) when the page has moved on since. None for a new page.
+      version?: number
     }
   >({
     mutationFn: async (data) => {
@@ -358,6 +364,7 @@ export function useEditPage() {
           title: data.title,
           content: data.content,
           comment: data.comment,
+          ...(data.version ? { version: String(data.version) } : {}),
         }
       )
     },
@@ -415,7 +422,7 @@ export function useDeletePage() {
   })
 }
 
-export interface PageRenameResponse {
+interface PageRenameResponse {
   renamed: Array<{ old: string; new: string }>
   links: { updated: number }
 }
@@ -427,14 +434,12 @@ export function useRenamePage() {
     mutationFn: (data: {
       slug: string
       newSlug: string
-      children?: boolean
       redirects?: boolean
     }) =>
       requestHelpers.post<PageRenameResponse>(
         e(endpoints.wiki.pageRename(data.slug)),
         {
           slug: data.newSlug,
-          children: data.children !== false ? 'true' : 'false',
           redirects: data.redirects ? 'true' : 'false',
         }
       ),
@@ -979,7 +984,7 @@ interface UserSearchResult {
   name: string
 }
 
-export interface UserSearchResponse {
+interface UserSearchResponse {
   results: UserSearchResult[]
 }
 
@@ -1005,7 +1010,7 @@ interface Group {
   description?: string
 }
 
-export interface GroupListResponse {
+interface GroupListResponse {
   groups: Group[]
 }
 
@@ -1049,7 +1054,7 @@ export function useCreateWiki() {
 
 // Join a remote wiki
 
-export interface JoinWikiResponse {
+interface JoinWikiResponse {
   id: string
   name: string
   fingerprint: string

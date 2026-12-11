@@ -2,15 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { useCallback } from 'react'
 import { z } from 'zod'
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useLingui } from '@lingui/react/macro'
-import { usePageTitle, Main } from '@mochi/web'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { isEntityContext } from '@/api/request'
 import { searchQuery } from '@/hooks/use-wiki'
-import { SearchPage } from '@/features/wiki/search-page'
-import { WikiRouteHeader } from '@/features/wiki/wiki-route-header'
+import { SearchScreen } from '@/features/wiki/wiki-screens'
 
 const searchSchema = z.object({
   q: z.string().optional(),
@@ -35,32 +31,6 @@ export const Route = createFileRoute('/_authenticated/search')({
 })
 
 function SearchRoute() {
-  const { t } = useLingui()
-  const navigate = useNavigate()
-  const goBackToWikis = () => navigate({ to: '/' })
-  usePageTitle(t`Search`)
   const { q } = Route.useSearch()
-
-  const handleQueryChange = useCallback(
-    (query: string) => {
-      void navigate({
-        to: '/search',
-        search: { q: query || undefined },
-        replace: true,
-      })
-    },
-    [navigate]
-  )
-
-  return (
-    <>
-      <WikiRouteHeader
-        title={t`Search`}
-        back={{ label: t`Back to wikis`, onFallback: goBackToWikis }}
-      />
-      <Main>
-        <SearchPage initialQuery={q} onQueryChange={handleQueryChange} />
-      </Main>
-    </>
-  )
+  return <SearchScreen query={q} />
 }

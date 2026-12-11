@@ -5,18 +5,19 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "4.3",
+	"version": "4.5",
 	"label": "app.name",
 	"classes": ["wiki"],
+	"domains": ["wiki"],
 	"paths": ["wikis"],
 	"services": ["wikis"],
 
 	"architecture": {"engine": "starlark", "version": 4},
 	"execute": ["lib/attachments.star", "lib/content.star", "lib/assets.star", "lib/recommendations.star", "wikis.star"],
-	"require": {"version": {"minimum": "2.0.19"}},
+	"require": {"version": {"minimum": "2.0.26"}},
 
 	"database": {
-		"schema": 16,
+		"schema": 23,
 		"file": "wikis.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -40,7 +41,6 @@
 		":wiki/new": {"file": "web/dist/index.html"},
 		":wiki/-/share": {"function": "action_share"},
 		":wiki/-/info": {"function": "action_info_entity", "public": true, "read": true},
-		":wiki/-/resync": {"function": "action_resync"},
 		":wiki/-/new": {"file": "web/dist/index.html"},
 		":wiki/-/page/create": {"function": "action_new"},
 		":wiki/-/search": {"function": "action_search", "public": true, "read": true},
@@ -61,8 +61,7 @@
 		":wiki/-/redirect/set": {"function": "action_redirect_set"},
 		":wiki/-/redirect/delete": {"function": "action_redirect_delete"},
 		":wiki/-/redirects": {"function": "action_redirects", "public": true, "read": true},
-		":wiki/-/sync": {"function": "action_sync"},
-		":wiki/-/subscribe": {"function": "action_subscribe"},
+		":wiki/-/sync": {"function": "action_resync"},
 		":wiki/-/unsubscribe": {"function": "action_unsubscribe"},
 		":wiki/-/attachment/list": {"function": "action_attachments", "public": true, "read": true},
 		":wiki/-/attachment/upload": {"function": "action_attachment_upload"},
@@ -111,6 +110,8 @@
 		"information": {"function": "event_information"},
 		"replicate": {"function": "event_replicate"},
 		"unreplicate": {"function": "event_unreplicate"},
+		"refused": {"function": "event_refused"},
+		"deleted": {"function": "event_deleted"},
 		"rename": {"function": "event_rename"},
 		"sync": {"function": "event_sync"},
 		"page/create": {"function": "event_page_create"},

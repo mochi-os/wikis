@@ -29,10 +29,12 @@ import {
   useFormat,
   getFileIcon,
   isImage,
+  isVideo,
   getErrorMessage,
   AssetImage,
   AttachmentCaptionDialog,
   shellClipboardWrite,
+  shellDownload,
   naturalCompare,
   Tooltip,
   TooltipTrigger,
@@ -51,12 +53,14 @@ import {
   ArrowUpDown,
   X,
   Image,
+  Download,
   ExternalLink,
 } from 'lucide-react'
 import {
   useWikiBaseURL,
   useWikiBaseURLOptional,
 } from '@/context/wiki-base-url-context'
+import { usePermissions } from '@/context/wiki-context'
 import {
   useAttachments,
   useUploadAttachment,
@@ -67,10 +71,16 @@ import {
   ATTACHMENT_ACCEPT,
   useAttachmentUploadMessages,
 } from './attachment-upload'
-import { attachmentAddress } from './attachment-url'
+import { attachmentAddress, attachmentMarkdown } from './attachment-url'
 
 type ViewMode = 'grid' | 'list'
 type FilterType = 'all' | 'images' | 'documents'
+
+// An attachment a browser shows, which opens in the viewer; core serves any
+// other to save.
+function viewable(attachment: Attachment): boolean {
+  return isImage(attachment.type) || isVideo(attachment.type)
+}
 type SortBy = 'name' | 'date' | 'size'
 const EMPTY_ATTACHMENTS: Attachment[] = []
 
@@ -94,6 +104,12 @@ export function AttachmentsPage() {
   const deleteMutation = useDeleteAttachment()
   const wikiContext = useWikiBaseURLOptional()
   const baseURL = wikiContext?.baseURL ?? ''
+  // What the server lets this reader do here: uploading and captioning take
+  // edit, deleting takes delete. A reader still copies and opens files.
+  const shellPermissions = usePermissions()
+  const permissions = wikiContext?.permissions ?? shellPermissions
+  const editable = permissions.edit
+  const deletable = permissions.delete
 
   const attachments = data?.attachments ?? EMPTY_ATTACHMENTS
 
@@ -175,8 +191,14 @@ export function AttachmentsPage() {
     }
   }
 
+  // A reader cannot upload, so the zone refuses a drop. The drag is still
+  // taken, or the browser would open the dropped file in place of the page.
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
+    if (!editable) {
+      e.dataTransfer.dropEffect = 'none'
+      return
+    }
     setIsDragging(true)
   }
 
@@ -188,6 +210,7 @@ export function AttachmentsPage() {
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
+    if (!editable) return
     const files = e.dataTransfer.files
     if (files.length > 0) {
       handleUpload(files)
@@ -195,10 +218,7 @@ export function AttachmentsPage() {
   }
 
   const handleCopy = (attachment: Attachment) => {
-    const url = `attachments/${encodeURIComponent(attachment.id)}`
-    const markdown = isImage(attachment.type)
-      ? `![${attachment.name}](${url}/thumbnail)`
-      : `[${attachment.name}](${url})`
+    const markdown = attachmentMarkdown(attachment)
 
     void shellClipboardWrite(markdown).then((ok) => {
       if (ok) {
@@ -252,17 +272,17 @@ export function AttachmentsPage() {
     other: '# documents',
   })
 
-  // Build lightbox media from filtered image attachments, each that has an
-  // address
+  // Build lightbox media from the filtered attachments a browser shows,
+  // images and videos, each that has an address
   const imageAttachments = filteredAttachments.flatMap((a) => {
-    const url = isImage(a.type) ? attachmentAddress(baseURL, a.id) : undefined
+    const url = viewable(a) ? attachmentAddress(baseURL, a.id) : undefined
     return url === undefined ? [] : [{ ...a, url }]
   })
   const lightboxMedia: LightboxMedia[] = imageAttachments.map((a) => ({
     id: a.id,
     name: a.name,
     url: a.url,
-    type: 'image' as const,
+    type: isVideo(a.type) ? ('video' as const) : ('image' as const),
     caption: a.caption,
   }))
 
@@ -282,9 +302,10 @@ export function AttachmentsPage() {
     if (index !== undefined) {
       openLightbox(index)
     } else {
-      // Non-image: open in new tab
+      // Non-image: saved through the shell, which fetches it with the token
+      // in a header. Opened in a tab, the address carried the asset token.
       const address = attachmentAddress(baseURL, attachment.id)
-      if (address) window.open(address, '_blank')
+      if (address) void shellDownload(address, attachment.name) // method-ok: an attachment's address, an asset route
     }
   }
 
@@ -297,23 +318,25 @@ export function AttachmentsPage() {
             {files} ({images}, {documents})
           </Trans>
         </p>
-        <div>
-          <input
-            ref={fileInputRef}
-            type='file'
-            multiple
-            onChange={handleFileInput}
-            className='hidden'
-            accept={ATTACHMENT_ACCEPT}
-          />
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            loading={uploadMutation.isPending}
-            icon={<Upload className='me-2 h-4 w-4' />}
-          >
-            <Trans>Upload files</Trans>
-          </Button>
-        </div>
+        {editable && (
+          <div>
+            <input
+              ref={fileInputRef}
+              type='file'
+              multiple
+              onChange={handleFileInput}
+              className='hidden'
+              accept={ATTACHMENT_ACCEPT}
+            />
+            <Button
+              onClick={() => fileInputRef.current?.click()}
+              loading={uploadMutation.isPending}
+              icon={<Upload className='me-2 h-4 w-4' />}
+            >
+              <Trans>Upload files</Trans>
+            </Button>
+          </div>
+        )}
       </div>
 
       <UploadProgress progress={uploadMutation.progress} />
@@ -455,9 +478,11 @@ export function AttachmentsPage() {
                 : t`No attachments match your search`
             }
             description={
-              attachments.length === 0
-                ? t`Drag and drop files here, or click "Upload files" to get started.`
-                : t`Try a different search term or filter.`
+              attachments.length > 0
+                ? t`Try a different search term or filter.`
+                : editable
+                  ? t`Drag and drop files here, or click "Upload files" to get started.`
+                  : undefined
             }
             className='h-[400px]'
           />
@@ -467,6 +492,8 @@ export function AttachmentsPage() {
               <AttachmentGridItem
                 key={attachment.id}
                 attachment={attachment}
+                editable={editable}
+                deletable={deletable}
                 copiedId={copiedId}
                 isDeleting={
                   deleteMutation.isPending &&
@@ -485,6 +512,8 @@ export function AttachmentsPage() {
               <AttachmentListItem
                 key={attachment.id}
                 attachment={attachment}
+                editable={editable}
+                deletable={deletable}
                 copiedId={copiedId}
                 isDeleting={
                   deleteMutation.isPending &&
@@ -544,6 +573,9 @@ export function AttachmentsPage() {
 
 interface AttachmentItemProps {
   attachment: Attachment
+  // Whether the reader may caption the file, and delete it
+  editable: boolean
+  deletable: boolean
   copiedId: string | null
   isDeleting: boolean
   onCopy: (attachment: Attachment) => void
@@ -554,6 +586,8 @@ interface AttachmentItemProps {
 
 function AttachmentGridItem({
   attachment,
+  editable,
+  deletable,
   copiedId,
   isDeleting,
   onCopy,
@@ -569,7 +603,7 @@ function AttachmentGridItem({
 
   return (
     <div className='group bg-card hover:bg-hover relative overflow-hidden rounded-lg border transition-colors'>
-      {/* Preview - clickable to open lightbox (images) or new tab (files) */}
+      {/* Preview - clickable to open lightbox (images) or save (files) */}
       <button
         type='button'
         onClick={() => onOpen(attachment)}
@@ -626,7 +660,7 @@ function AttachmentGridItem({
           </TooltipTrigger>
           <TooltipContent>{t`Copy embed link`}</TooltipContent>
         </Tooltip>
-        {isImage(attachment.type) && (
+        {editable && isImage(attachment.type) && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -648,22 +682,24 @@ function AttachmentGridItem({
             </TooltipContent>
           </Tooltip>
         )}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant='outline'
-              size='icon'
-              onClick={(e) => {
-                e.stopPropagation()
-                onDelete(attachment)
-              }}
-              loading={isDeleting}
-              icon={<Trash2 className='h-4 w-4' />}
-              aria-label={t`Delete attachment`}
-            ></Button>
-          </TooltipTrigger>
-          <TooltipContent>{t`Delete attachment`}</TooltipContent>
-        </Tooltip>
+        {deletable && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant='outline'
+                size='icon'
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onDelete(attachment)
+                }}
+                loading={isDeleting}
+                icon={<Trash2 className='h-4 w-4' />}
+                aria-label={t`Delete attachment`}
+              ></Button>
+            </TooltipTrigger>
+            <TooltipContent>{t`Delete attachment`}</TooltipContent>
+          </Tooltip>
+        )}
       </div>
     </div>
   )
@@ -671,6 +707,8 @@ function AttachmentGridItem({
 
 function AttachmentListItem({
   attachment,
+  editable,
+  deletable,
   copiedId,
   isDeleting,
   onCopy,
@@ -726,7 +764,8 @@ function AttachmentListItem({
         </p>
       </div>
 
-      {/* Actions */}
+      {/* Actions: an image or a video opens in the viewer; any other file
+          is served to save, so its button says so. */}
       <div className='flex gap-1'>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -734,12 +773,20 @@ function AttachmentListItem({
               variant='ghost'
               size='icon'
               onClick={() => onOpen(attachment)}
-              aria-label={t`Open attachment`}
+              aria-label={
+                viewable(attachment) ? t`Open attachment` : t`Download`
+              }
             >
-              <ExternalLink className='h-4 w-4' />
+              {viewable(attachment) ? (
+                <ExternalLink className='h-4 w-4' />
+              ) : (
+                <Download className='h-4 w-4' />
+              )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{t`Open attachment`}</TooltipContent>
+          <TooltipContent>
+            {viewable(attachment) ? t`Open attachment` : t`Download`}
+          </TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -758,7 +805,7 @@ function AttachmentListItem({
           </TooltipTrigger>
           <TooltipContent>{t`Copy embed link`}</TooltipContent>
         </Tooltip>
-        {isImage(attachment.type) && (
+        {editable && isImage(attachment.type) && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -777,20 +824,22 @@ function AttachmentListItem({
             </TooltipContent>
           </Tooltip>
         )}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant='ghost'
-              size='icon'
-              onClick={() => onDelete(attachment)}
-              loading={isDeleting}
-              icon={<Trash2 className='h-4 w-4' />}
-              className='text-muted-foreground'
-              aria-label={t`Delete attachment`}
-            ></Button>
-          </TooltipTrigger>
-          <TooltipContent>{t`Delete attachment`}</TooltipContent>
-        </Tooltip>
+        {deletable && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant='ghost'
+                size='icon'
+                onClick={() => onDelete(attachment)}
+                loading={isDeleting}
+                icon={<Trash2 className='h-4 w-4' />}
+                className='text-muted-foreground'
+                aria-label={t`Delete attachment`}
+              ></Button>
+            </TooltipTrigger>
+            <TooltipContent>{t`Delete attachment`}</TooltipContent>
+          </Tooltip>
+        )}
       </div>
     </div>
   )

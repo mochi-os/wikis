@@ -16,7 +16,13 @@ import {
   Separator,
   cn,
 } from '@mochi/web'
-import { ChevronDown, Plus, FileQuestion, ListTree } from 'lucide-react'
+import {
+  ChevronDown,
+  Plus,
+  FileQuestion,
+  History,
+  ListTree,
+} from 'lucide-react'
 import { useWikiBaseURLOptional } from '@/context/wiki-base-url-context'
 import { usePermissions } from '@/context/wiki-context'
 import { MarkdownContent } from './markdown-content'
@@ -282,9 +288,15 @@ export function PageView({ page, missingLinks, wikiId }: PageViewProps) {
 interface PageNotFoundProps {
   slug: string
   wikiId?: string
+  /** A page was deleted here: its history is offered, to restore it from. */
+  deleted?: boolean
 }
 
-export function PageNotFound({ slug, wikiId: wikiIdProp }: PageNotFoundProps) {
+export function PageNotFound({
+  slug,
+  wikiId: wikiIdProp,
+  deleted = false,
+}: PageNotFoundProps) {
   // Get permissions from WikiContext (entity context) or WikiBaseURLContext ($wikiId context)
   const wikiContextPermissions = usePermissions()
   const wikiBaseURLContext = useWikiBaseURLOptional()
@@ -315,6 +327,25 @@ export function PageNotFound({ slug, wikiId: wikiIdProp }: PageNotFoundProps) {
             <Link preload={false} to='/$page/edit' params={{ page: slug }}>
               <Plus className='me-2 h-4 w-4' />
               <Trans>Create this page</Trans>
+            </Link>
+          )}
+        </Button>
+      )}
+      {permissions.edit && deleted && (
+        <Button asChild variant='outline'>
+          {wikiId ? (
+            <Link
+              preload={false}
+              to='/$wikiId/$page/history'
+              params={{ wikiId, page: slug }}
+            >
+              <History className='me-2 h-4 w-4' />
+              <Trans>History</Trans>
+            </Link>
+          ) : (
+            <Link preload={false} to='/$page/history' params={{ page: slug }}>
+              <History className='me-2 h-4 w-4' />
+              <Trans>History</Trans>
             </Link>
           )}
         </Button>
