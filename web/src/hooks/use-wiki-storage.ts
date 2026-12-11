@@ -15,7 +15,7 @@ interface LastLocation {
   timestamp: number
 }
 
-// Store last visited location
+// Store the wiki picked in the sidebar, and the page it reopens at
 export function setLastLocation(wikiId: string, pageSlug?: string): void {
   const location: LastLocation = {
     wikiId,
@@ -23,6 +23,18 @@ export function setLastLocation(wikiId: string, pageSlug?: string): void {
     timestamp: Date.now(),
   }
   shellStorage.setItem(STORAGE_KEYS.LAST_LOCATION, JSON.stringify(location))
+}
+
+// The page the wiki the app opens on reopens at: kept only when names, one
+// wiki's id and fingerprint, include the wiki picked in the sidebar. A page
+// of another wiki, opened from a notification or a link, changes nothing.
+export async function setLastPage(
+  names: (string | undefined)[],
+  pageSlug: string
+): Promise<void> {
+  const last = await getLastLocation()
+  if (!last || !names.includes(last.wikiId)) return
+  setLastLocation(last.wikiId, pageSlug)
 }
 
 // Get last visited location

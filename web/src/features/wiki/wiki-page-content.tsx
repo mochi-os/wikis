@@ -20,7 +20,7 @@ import endpoints from '@/api/endpoints'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
 import { useRssCopy } from '@/hooks/use-rss-copy'
 import { pageQuery, scoped } from '@/hooks/use-wiki'
-import { setLastLocation } from '@/hooks/use-wiki-storage'
+import { setLastPage } from '@/hooks/use-wiki-storage'
 import { DeletePageDialog } from '@/features/wiki/delete-page'
 import {
   PageActionsMenu,
@@ -108,11 +108,11 @@ export function WikiPageContent({ wikiId, slug }: WikiPageContentProps) {
       : slug
   usePageTitle(pageTitle)
 
-  // Store last visited location (prefer fingerprint for shorter URLs)
+  // The page the wiki reopens at, if it is the wiki the app opens on
   useEffect(() => {
     if (shouldRedirect) return
-    setLastLocation(wikiEntity, slug)
-  }, [shouldRedirect, wikiEntity, slug])
+    void setLastPage([wikiEntity, wiki.id, wiki.fingerprint], slug)
+  }, [shouldRedirect, wikiEntity, wiki.id, wiki.fingerprint, slug])
 
   // A page reached through a redirect renders under the requested slug while
   // its canonical slug differs. Replace the URL with the canonical slug so
