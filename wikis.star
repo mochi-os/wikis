@@ -2359,6 +2359,28 @@ def pagination(a, default_limit=50):
     offset = int(offset_input) if offset_input != None and mochi.text.valid(str(offset_input), "integer") else 0
     return min(max(limit, 1), 200), max(offset, 0)
 
+# The place a list's next page starts, as the answer before named it in
+# `next`: "<number>:<id>", the sort value and id of the last row it sent. A
+# page read from there neither repeats a row nor skips one when rows are
+# written meanwhile, as an offset does. Answers (None, True) when no cursor
+# was sent and (None, False) when the one sent cannot be read.
+def paging_cursor(a):
+    value = a.input("cursor")
+    if value == None:
+        return None, True
+    parts = str(value).split(":", 1)
+    if len(parts) != 2 or not parts[1] or not mochi.text.valid(parts[0], "integer"):
+        return None, False
+    return (int(parts[0]), parts[1]), True
+
+# The rows of a page read one past its limit, and the cursor of the page after
+# it, None when no row remains: key names the sort value the cursor carries.
+def paging_next(rows, limit, key):
+    if len(rows) <= limit:
+        return rows, None
+    rows = rows[:limit]
+    return rows, "%d:%s" % (rows[-1][key], rows[-1]["id"])
+
 # Page history
 def action_page_history(a):
     wiki = get_wiki(a)
@@ -2381,10 +2403,19 @@ def action_page_history(a):
         return
 
     limit, offset = pagination(a)
+    place, readable = paging_cursor(a)
+    if not readable:
+        a.error.label(400, "errors.invalid_data")
+        return
 
     total_row = mochi.db.row("select count(*) as cnt from revisions where page=?", page["id"])
     total = total_row["cnt"] if total_row else 0
-    revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? order by version desc limit ? offset ?", page["id"], limit, offset)
+    # One row past the page says whether another follows.
+    if place:
+        revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? and (version<? or (version=? and id<?)) order by version desc, id desc limit ?", page["id"], place[0], place[0], place[1], limit + 1)
+    else:
+        revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? order by version desc, id desc limit ? offset ?", page["id"], limit + 1, offset)
+    revisions, following = paging_next(revisions, limit, "version")
     for r in revisions:
         r["comment"] = revision_comment(r["comment"])
 
@@ -2393,7 +2424,7 @@ def action_page_history(a):
         if not rev["name"]:
             rev["name"] = author_name(rev["author"])
 
-    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset, "deleted": page["deleted"] != 0}}
+    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset, "next": following, "deleted": page["deleted"] != 0}}
 
 # View a specific revision
 def action_page_revision(a):
@@ -2963,20 +2994,37 @@ def action_changes(a):
         return
 
     limit, offset = pagination(a)
+    place, readable = paging_cursor(a)
+    if not readable:
+        a.error.label(400, "errors.invalid_data")
+        return
 
     total_row = mochi.db.row("select count(*) as cnt from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0", wiki["id"])
     total = total_row["cnt"] if total_row else 0
 
-    # Get recent revisions with page info
-    changes = mochi.db.rows("""
-        select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
-               p.page as slug
-        from revisions r
-        join pages p on p.id=r.page
-        where p.wiki=? and p.deleted=0
-        order by r.created desc
-        limit ? offset ?
-    """, wiki["id"], limit, offset)
+    # Get recent revisions with page info, one row past the page to say
+    # whether another follows
+    if place:
+        changes = mochi.db.rows("""
+            select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
+                   p.page as slug
+            from revisions r
+            join pages p on p.id=r.page
+            where p.wiki=? and p.deleted=0 and (r.created<? or (r.created=? and r.id<?))
+            order by r.created desc, r.id desc
+            limit ?
+        """, wiki["id"], place[0], place[0], place[1], limit + 1)
+    else:
+        changes = mochi.db.rows("""
+            select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
+                   p.page as slug
+            from revisions r
+            join pages p on p.id=r.page
+            where p.wiki=? and p.deleted=0
+            order by r.created desc, r.id desc
+            limit ? offset ?
+        """, wiki["id"], limit + 1, offset)
+    changes, following = paging_next(changes, limit, "created")
 
     # Resolve author names where not stored, and render system comments in the
     # reader's language, as page history does
@@ -2985,7 +3033,7 @@ def action_changes(a):
             change["name"] = author_name(change["author"])
         change["comment"] = revision_comment(change["comment"])
 
-    return {"data": {"changes": changes, "total": total, "limit": limit, "offset": offset}}
+    return {"data": {"changes": changes, "total": total, "limit": limit, "offset": offset, "next": following}}
 
 # The one or two column choice for comparing versions, a preference of the
 # person rather than of a wiki: projects and repositories read and write the

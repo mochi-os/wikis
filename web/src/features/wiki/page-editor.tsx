@@ -31,8 +31,6 @@ import {
   getErrorMessage,
   AssetImage,
   absoluteRouteUrl,
-  getAppPath,
-  isDomainEntityRouting,
   Tooltip,
   TooltipTrigger,
   TooltipContent,
@@ -104,28 +102,10 @@ export function PageEditor({
   const shellPermissions = usePermissions()
   const deletable = (wikiContext?.permissions ?? shellPermissions).delete
 
-  // Determine wikiId from multiple sources for robust routing:
-  // 1. Explicit prop (from route params)
-  // 2. Context (WikiBaseURLContext)
-  // 3. URL path (class context like /wikis/$wikiId/...)
-  let wikiId =
-    wikiIdProp ?? wikiContext?.wiki?.fingerprint ?? wikiContext?.wiki?.id
-
-  // Fall back to the URL under the app's actual prefix - "/wikis/" is app.json
-  // configuration, not a constant. Under domain-entity routing the first
-  // segment is a page slug, so there is nothing to match and the
-  // entity-relative branch is taken; core names the app there too, and a page
-  // called "wikis" must not read its next segment as the wiki.
-  if (!wikiId) {
-    const appPath = isDomainEntityRouting() ? '' : getAppPath()
-    if (appPath) {
-      const prefix = `${appPath}/`
-      const pathname = window.location.pathname
-      if (pathname.startsWith(prefix)) {
-        wikiId = pathname.slice(prefix.length).split('/')[0] || undefined
-      }
-    }
-  }
+  // The wiki segment comes from the route alone: the $wikiId tree always
+  // passes it, and where none is passed the router's base already names the
+  // wiki, so the $page tree is the one that matches.
+  const wikiId = wikiIdProp
 
   const [title, setTitle] = useState(page?.title ?? '')
   const [content, setContent] = useState(page?.content ?? '')

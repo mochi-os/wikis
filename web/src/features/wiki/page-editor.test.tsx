@@ -44,7 +44,7 @@ const state = vi.hoisted(() => ({
 vi.mock('@/context/wiki-base-url-context', () => ({
   useWikiBaseURLOptional: () => ({
     baseURL: '/wikis/w1/-/',
-    wiki: { id: 'w1', name: 'Docs', home: 'home' },
+    wiki: { id: 'w1', fingerprint: 'f1', name: 'Docs', home: 'home' },
     permissions: state.permissions,
   }),
 }))
@@ -174,6 +174,54 @@ describe('Page editor slug', () => {
     expect(state.navigate).toHaveBeenCalledWith({
       to: '/$wikiId/$page',
       params: { wikiId: 'w1', page: 'home' },
+    })
+  })
+})
+
+// A route that passes no wiki is one whose base already names it (a domain
+// route, a direct entity address): the editor stays in the $page tree there,
+// whatever wiki its context carries, as the $wikiId tree refuses to match.
+describe('Page editor without a wiki from its route', () => {
+  function showBare(isNew = false) {
+    render(
+      <I18nProvider i18n={i18n}>
+        {isNew ? (
+          <PageEditor slug='' isNew />
+        ) : (
+          <PageEditor page={page} slug='home' />
+        )}
+      </I18nProvider>
+    )
+  }
+
+  it('goes to the saved page by its slug alone', () => {
+    showBare()
+    type('Content', 'Welcome back.')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    answer(state.edit, { id: 'p1', slug: 'home', version: 2, created: false })
+    expect(state.navigate).toHaveBeenCalledWith({
+      to: '/$page',
+      params: { page: 'home' },
+    })
+  })
+
+  it('goes to a created page by its slug alone', () => {
+    showBare(true)
+    type('Title', 'Recipes')
+    fireEvent.click(screen.getByRole('button', { name: 'Create page' }))
+    answer(state.create, { slug: 'recipes' })
+    expect(state.navigate).toHaveBeenCalledWith({
+      to: '/$page',
+      params: { page: 'recipes' },
+    })
+  })
+
+  it('cancels to the page by its slug alone', () => {
+    showBare()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(state.navigate).toHaveBeenCalledWith({
+      to: '/$page',
+      params: { page: 'home' },
     })
   })
 })
