@@ -4,13 +4,18 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useCallback } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import type { Change } from '@/types/wiki'
+import type { Change, ChangesResponse } from '@/types/wiki'
 import { useLingui } from '@lingui/react/macro'
-import { GeneralError, Main, usePageTitle } from '@mochi/web'
+import { GeneralError, Main, useLoadMore, usePageTitle } from '@mochi/web'
 import { useWikiBaseURLOptional } from '@/context/wiki-base-url-context'
 import { WikiProvider, useWikiContext } from '@/context/wiki-context'
-import { useLoadMore } from '@/hooks/use-load-more'
-import { useChanges, useTagPages, useTags } from '@/hooks/use-wiki'
+import {
+  fetchChanges,
+  useChanges,
+  useTagPages,
+  useTags,
+  useWikiScope,
+} from '@/hooks/use-wiki'
 import { ChangesList, ChangesListSkeleton } from '@/features/wiki/changes-list'
 import { PageEditor } from '@/features/wiki/page-editor'
 import { SearchPage } from '@/features/wiki/search-page'
@@ -76,17 +81,13 @@ export function ChangesScreen({ wikiId }: WikiScreenProps) {
   const assets = useAssetsWiki(wikiId)
   usePageTitle(t`Recent changes`)
 
-  const pages = useLoadMore<Change>(CHANGES_LIMIT)
-  const offset = pages.offset
-  const { data, isLoading, isFetching, error, refetch } = useChanges({
+  const { data, isLoading, error, refetch } = useChanges({
     limit: CHANGES_LIMIT,
-    offset,
   })
-  const list = pages.shown(data?.changes, data?.total)
 
   const header = <WikiRouteHeader title={t`Recent changes`} back={back} />
 
-  if (isLoading && offset === 0) {
+  if (isLoading) {
     return (
       <>
         {header}
@@ -97,7 +98,7 @@ export function ChangesScreen({ wikiId }: WikiScreenProps) {
     )
   }
 
-  if (error && offset === 0) {
+  if (error && !data) {
     return (
       <>
         {header}
@@ -112,19 +113,53 @@ export function ChangesScreen({ wikiId }: WikiScreenProps) {
     <>
       {header}
       <Main>
-        <ChangesList
-          changes={list.items}
-          wikiId={wikiId}
-          assets={assets}
-          total={list.total}
-          onLoadMore={list.more}
-          loading={offset > 0 && isLoading}
-          failure={offset > 0 ? error : null}
-          retry={() => void refetch()}
-          retrying={isFetching}
-        />
+        <ChangesPages first={data} wikiId={wikiId} assets={assets} />
       </Main>
     </>
+  )
+}
+
+const NO_CHANGES: Change[] = []
+
+// The changes read so far: the first page as the screen's query holds it,
+// which a change to the wiki refreshes, and each page after it by the cursor
+// the page before named.
+function ChangesPages({
+  first,
+  wikiId,
+  assets,
+}: {
+  first?: ChangesResponse
+  wikiId?: string
+  assets?: string
+}) {
+  const scope = useWikiScope()
+  const list = useLoadMore<Change>({
+    fetcher: ({ after }) =>
+      fetchChanges(scope, CHANGES_LIMIT, after).then((answer) => ({
+        items: answer.changes ?? NO_CHANGES,
+        total: answer.total ?? 0,
+        next: answer.next ?? '',
+      })),
+    initial: {
+      items: first?.changes ?? NO_CHANGES,
+      total: first?.total ?? 0,
+      next: first?.next ?? '',
+    },
+    limit: CHANGES_LIMIT,
+  })
+  return (
+    <ChangesList
+      changes={list.items}
+      wikiId={wikiId}
+      assets={assets}
+      hasMore={list.hasMore}
+      onLoadMore={() => void list.loadMore()}
+      loading={list.isLoading}
+      failure={list.error}
+      retry={() => void list.loadMore()}
+      retrying={list.isLoading}
+    />
   )
 }
 

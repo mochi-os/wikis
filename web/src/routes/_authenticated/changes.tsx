@@ -19,7 +19,7 @@ export const Route = createFileRoute('/_authenticated/changes')({
   // view's query joins it. No wiki route holds this view, so its queries are
   // scoped as the view's are, to the app's own base.
   loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(changesQuery('', CHANGES_LIMIT, 0))
+    void context.queryClient.prefetchQuery(changesQuery('', CHANGES_LIMIT))
   },
   component: ChangesRoute,
 })

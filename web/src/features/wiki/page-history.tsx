@@ -32,13 +32,21 @@ interface PageHistoryProps {
   slug: string
   // Every revision read so far, earlier pages first
   revisions: Revision[]
+  // The page's own version, which no row offers a revert to; 0 on a deleted
+  // page, whose every revision can restore it
   currentVersion: number
+  // The page is deleted: the header says so in place of a version
+  deleted?: boolean
+  // The reader may edit, so may revert; a reader who may not is offered no
+  // revert, which the server would refuse
+  canRevert?: boolean
   // The wiki segment of a class-context route, for its links
   wikiId?: string
   // The wiki segment authors' avatars are asked for under (revisionAssets),
   // in either context; the links' wikiId where not given
   assets?: string
-  total?: number
+  // Another page follows the revisions read: the server named its cursor
+  hasMore?: boolean
   onLoadMore?: () => void
   // The next page is being read
   loading?: boolean
@@ -52,9 +60,11 @@ export function PageHistory({
   slug,
   revisions,
   currentVersion,
+  deleted = false,
+  canRevert = false,
   wikiId,
   assets: assetsWiki,
-  total,
+  hasMore = false,
   onLoadMore,
   loading,
   failure,
@@ -69,14 +79,19 @@ export function PageHistory({
       assets ? revisionAvatars(assets, revisions) : new Map<string, string>(),
     [assets, revisions]
   )
-  const hasMore = total !== undefined && revisions.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>
-        <Trans>
-          Viewing history for <strong>{slug}</strong>, current version{' '}
-          {currentVersion}
-        </Trans>
+        {deleted ? (
+          <Trans>
+            Viewing history for <strong>{slug}</strong>, which has been deleted
+          </Trans>
+        ) : (
+          <Trans>
+            Viewing history for <strong>{slug}</strong>, current version{' '}
+            {currentVersion}
+          </Trans>
+        )}
       </p>
 
       <Separator />
@@ -253,7 +268,7 @@ export function PageHistory({
                           {t({ message: 'View', context: 'action' })}
                         </TooltipContent>
                       </Tooltip>
-                      {revision.version !== currentVersion && (
+                      {canRevert && revision.version !== currentVersion && (
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button

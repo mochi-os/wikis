@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { Attachment, WikiPage } from '@/types/wiki'
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { toast } from '@mochi/web'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PageEditor } from './page-editor'
 
@@ -248,6 +252,125 @@ describe('Page editor base version', () => {
     expect(state.invalidate).toHaveBeenCalledTimes(1)
     expect(state.navigate).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Content')).toHaveValue('Welcome back.')
+  })
+
+  // The page given follows every read while the editor is open (a frame from
+  // the wiki, an invalidation, the window's focus). Another person's edit
+  // read so must not become the save's base, or the save replaces it with no
+  // refusal.
+  const moved: WikiPage = {
+    ...page,
+    content: 'Changed elsewhere.',
+    version: 2,
+  }
+
+  function showThenRead(next: WikiPage) {
+    const view = render(
+      <I18nProvider i18n={i18n}>
+        <PageEditor page={page} slug='home' wikiId='w1' />
+      </I18nProvider>
+    )
+    return () =>
+      view.rerender(
+        <I18nProvider i18n={i18n}>
+          <PageEditor page={next} slug='home' wikiId='w1' />
+        </I18nProvider>
+      )
+  }
+
+  function save() {
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+  }
+
+  function refuse() {
+    const options = state.edit.mock.lastCall?.[1] as {
+      onError: (error: unknown) => void
+    }
+    act(() => options.onError({ status: 409 }))
+  }
+
+  it('names the version it was made from after the page is read again', () => {
+    const read = showThenRead(moved)
+    type('Content', 'Welcome back.')
+    read()
+    save()
+    expect(state.edit.mock.lastCall?.[0]).toMatchObject({
+      version: 1,
+      original: { title: 'Home', content: 'Welcome.' },
+    })
+  })
+
+  it('says the page changed under the draft and offers to review it', () => {
+    const read = showThenRead(moved)
+    expect(screen.queryByRole('status')).toBeNull()
+    read()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'This page changed somewhere else.'
+    )
+    expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Content')).toHaveValue('Welcome.')
+  })
+
+  it('takes the page read again as its base once a save is refused', () => {
+    const read = showThenRead(moved)
+    type('Content', 'Welcome back.')
+    read()
+    save()
+    refuse()
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByLabelText('Content')).toHaveValue('Welcome back.')
+    save()
+    expect(state.edit.mock.lastCall?.[0]).toMatchObject({
+      version: 2,
+      original: { title: 'Home', content: 'Changed elsewhere.' },
+    })
+  })
+
+  it('takes the page as the refusal reads it when the read comes after', () => {
+    const read = showThenRead(moved)
+    type('Content', 'Welcome back.')
+    save()
+    refuse()
+    read()
+    save()
+    expect(state.edit.mock.lastCall?.[0]).toMatchObject({ version: 2 })
+  })
+
+  // "Review" with no context took the product-review sense in the
+  // catalogues (de Bewertung, fr Avis); the refusal's action is looking over
+  // what changed.
+  it('offers review on the refusal, in the sense of looking over changes', () => {
+    const catalogue = readFileSync(
+      resolve(__dirname, '../../locales/de/messages.po'),
+      'utf8'
+    )
+    const value = catalogue.match(
+      /msgctxt "look over changes"\nmsgid "Review"\nmsgstr "(.*)"/
+    )?.[1]
+    expect(value).toBeTruthy()
+    expect(value).not.toBe('Bewertung')
+    // The id Lingui gives a message: its source and context, hashed.
+    const id = createHash('sha256')
+      .update('Review\u001flook over changes')
+      .digest('base64')
+      .slice(0, 6)
+    const previous = i18n.locale
+    i18n.load('de', { [id]: value! })
+    i18n.activate('de')
+    const shown = vi.spyOn(toast, 'error')
+    try {
+      show()
+      type('Content', 'Welcome back.')
+      save()
+      refuse()
+      const options = shown.mock.lastCall?.[1] as {
+        action: { label: string }
+      }
+      expect(options.action.label).toBe(value)
+    } finally {
+      shown.mockRestore()
+      i18n.activate(previous)
+    }
   })
 })
 

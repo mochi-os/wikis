@@ -110,7 +110,7 @@ export function useEntityEndpoint() {
 // visit from the first one's cache. The base URL carries the fingerprint in
 // entity context; in class context one wiki is in play and '' is the stable
 // answer.
-function useWikiScope(): string {
+export function useWikiScope(): string {
   return useWikiBaseURLOptional()?.baseURL ?? ''
 }
 
@@ -193,34 +193,47 @@ export function usePage(slug: string, options: { fresh?: boolean } = {}) {
 // invalidates each of them.
 const ROUTE_FRESH = 30_000
 
+// A list's paging by the server's cursor: the first page sends none, each one
+// after sends the `next` the page before it answered, so a revision written
+// while the list is read neither repeats a row nor drops one, as an offset
+// did.
+function paged(limit: number, cursor?: string) {
+  return cursor ? { limit, cursor } : { limit }
+}
+
 /**
- * A page of a page's history, as the history view asks for it and its route's
- * loader starts it. The scope is as pageQuery's.
+ * A page of a page's history: the first, or the one after `cursor`. The scope
+ * is as pageQuery's.
  */
-export function pageHistoryQuery(
+export function fetchPageHistory(
   scope: string,
   slug: string,
   limit = 50,
-  offset = 0
+  cursor?: string
 ) {
+  return requestHelpers.get<PageHistoryResponse>(
+    scoped(scope, endpoints.wiki.pageHistory(slug)),
+    { params: paged(limit, cursor) }
+  )
+}
+
+/**
+ * The first page of a page's history, as the history view asks for it and its
+ * route's loader starts it; Load more reads the pages after it by cursor
+ * (fetchPageHistory).
+ */
+export function pageHistoryQuery(scope: string, slug: string, limit = 50) {
   return queryOptions({
-    queryKey: ['wiki', scope, 'page', slug, 'history', limit, offset],
-    queryFn: () =>
-      requestHelpers.get<PageHistoryResponse>(
-        scoped(scope, endpoints.wiki.pageHistory(slug)),
-        { params: { limit, offset } }
-      ),
+    queryKey: ['wiki', scope, 'page', slug, 'history', limit],
+    queryFn: () => fetchPageHistory(scope, slug, limit),
     staleTime: ROUTE_FRESH,
   })
 }
 
-export function usePageHistory(
-  slug: string,
-  params?: { limit?: number; offset?: number }
-) {
+export function usePageHistory(slug: string, params?: { limit?: number }) {
   const scope = useWikiScope()
   return useQuery({
-    ...pageHistoryQuery(scope, slug, params?.limit, params?.offset),
+    ...pageHistoryQuery(scope, slug, params?.limit),
     enabled: !!slug,
   })
 }
@@ -231,8 +244,9 @@ const HISTORY_PAGE_MAXIMUM = 200
 // Every version of a page that has a revision, newest first. The numbers have
 // gaps, so they are read from the history rather than counted: deleting a page
 // takes a version number and saves no revision. A history longer than one
-// answer is read page by page, and `total` ends the walk even if an answer
-// came back full for ever.
+// answer is read page by page, following each answer's cursor until one names
+// none; an answer that adds nothing, or names the cursor it was asked with,
+// also ends the walk, so a server repeating itself cannot hold it in a loop.
 export function usePageVersions(slug: string, opts?: { enabled?: boolean }) {
   const e = useEntityEndpoint()
   const scope = useWikiScope()
@@ -240,21 +254,19 @@ export function usePageVersions(slug: string, opts?: { enabled?: boolean }) {
     queryKey: ['wiki', scope, 'page', slug, 'history', 'versions'],
     queryFn: async () => {
       const versions: number[] = []
+      let cursor: string | undefined
       for (;;) {
         const answer = await requestHelpers.get<PageHistoryResponse>(
           e(endpoints.wiki.pageHistory(slug)),
-          {
-            params: { limit: HISTORY_PAGE_MAXIMUM, offset: versions.length },
-          }
+          { params: paged(HISTORY_PAGE_MAXIMUM, cursor) }
         )
         const revisions = answer.revisions ?? []
         for (const revision of revisions) versions.push(revision.version)
-        if (
-          revisions.length < HISTORY_PAGE_MAXIMUM ||
-          versions.length >= (answer.total ?? Infinity)
-        ) {
+        const next = answer.next
+        if (!next || next === cursor || revisions.length === 0) {
           return versions
         }
+        cursor = next
       }
     },
     enabled: (opts?.enabled ?? true) && !!slug,
@@ -485,22 +497,28 @@ export function useTagPages(tag: string) {
 
 // Recent changes
 
-/** A page of the wiki's recent changes, as the changes view asks for it and
- * its route's loader starts it. */
-export function changesQuery(scope: string, limit = 50, offset = 0) {
+/** A page of the wiki's recent changes: the first, or the one after
+ * `cursor`. */
+export function fetchChanges(scope: string, limit = 50, cursor?: string) {
+  return requestHelpers.get<ChangesResponse>(
+    scoped(scope, endpoints.wiki.changes),
+    { params: paged(limit, cursor) }
+  )
+}
+
+/** The first page of the wiki's recent changes, as the changes view asks for
+ * it and its route's loader starts it; Load more reads the pages after it by
+ * cursor (fetchChanges). */
+export function changesQuery(scope: string, limit = 50) {
   return queryOptions({
-    queryKey: ['wiki', scope, 'changes', limit, offset],
-    queryFn: () =>
-      requestHelpers.get<ChangesResponse>(
-        scoped(scope, endpoints.wiki.changes),
-        { params: { limit, offset } }
-      ),
+    queryKey: ['wiki', scope, 'changes', limit],
+    queryFn: () => fetchChanges(scope, limit),
     staleTime: ROUTE_FRESH,
   })
 }
 
-export function useChanges(params?: { limit?: number; offset?: number }) {
-  return useQuery(changesQuery(useWikiScope(), params?.limit, params?.offset))
+export function useChanges(params?: { limit?: number }) {
+  return useQuery(changesQuery(useWikiScope(), params?.limit))
 }
 
 export function useAddTag() {

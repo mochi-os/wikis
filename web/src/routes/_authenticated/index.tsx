@@ -304,7 +304,10 @@ function WikiHomePage({
         <WikiRouteHeader title={t`Page not found`} />
         {infoErrorBanner}
         <Main>
-          <PageNotFound slug={homeSlug} wikiId={wikiId} deleted={data.deleted} />
+          {/* No wiki segment: the router's base names the wiki here, so
+              Create and History go through the $page routes, as the found
+              page's links do. */}
+          <PageNotFound slug={homeSlug} deleted={data.deleted} />
         </Main>
       </>
     )

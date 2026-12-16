@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_authenticated/$page/history/')({
     // asks for it.
     void context.queryClient.prefetchQuery(pageQuery(scope, params.page))
     void context.queryClient.prefetchQuery(
-      pageHistoryQuery(scope, params.page, HISTORY_LIMIT, 0)
+      pageHistoryQuery(scope, params.page, HISTORY_LIMIT)
     )
   },
   component: PageHistoryRoute,

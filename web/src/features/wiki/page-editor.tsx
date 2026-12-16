@@ -109,6 +109,28 @@ export function PageEditor({
 
   const [title, setTitle] = useState(page?.title ?? '')
   const [content, setContent] = useState(page?.content ?? '')
+  // What the draft was made from: the page as the editor first read it. The
+  // page given follows every read of it while the editor is open (a frame
+  // from the wiki, an invalidation, the window's focus), so the base is held
+  // apart: a save names the base's version, and an edit landed meanwhile is
+  // refused, not replaced. It moves only on a refused save, to the page read
+  // again, so a second save replaces what was seen to change.
+  const [base, setBase] = useState(() => ({
+    version: page?.version,
+    title: page?.title ?? '',
+    content: page?.content ?? '',
+  }))
+  const [adopting, setAdopting] = useState(false)
+  if (adopting && page && page.version !== base.version) {
+    setAdopting(false)
+    setBase({ version: page.version, title: page.title, content: page.content })
+  }
+  // The page has moved on past the draft's base, as the editor last read it.
+  const changed =
+    !isNew &&
+    !!page &&
+    base.version !== undefined &&
+    page.version !== base.version
   const [comment, setComment] = useState('')
   const [newSlug, setNewSlug] = useState(slug)
   const [slugEdited, setSlugEdited] = useState(!!slug) // pre-filled slugs are treated as edited
@@ -137,11 +159,13 @@ export function PageEditor({
 
   const isPending = editPage.isPending || createPage.isPending
 
+  // Against the draft's base, not the page as last read: once another edit
+  // lands, the draft differing from it says nothing about what was typed.
   const pageDirty = useMemo(() => {
     if (isNew) return true
     if (!page) return true
-    return textChanged(title, page.title) || content !== page.content
-  }, [isNew, page, title, content])
+    return textChanged(title, base.title) || content !== base.content
+  }, [isNew, page, title, content, base])
 
   // A new page has nothing to differ from, so anything typed is unsaved. Cancel,
   // the Attachments link and the shell's back, forward and cross-app links all
@@ -247,6 +271,10 @@ export function PageEditor({
     })
   }
 
+  // Look over the other edit, in the sense of reviewing changes: without its
+  // context the catalogues gave "Review" the product-review sense.
+  const reviewLabel = t({ message: 'Review', context: 'look over changes' })
+
   // The page as it now stands, opened beside the draft, which stays as it is.
   const reviewPage = () => {
     const address = wikiId
@@ -294,10 +322,7 @@ export function PageEditor({
       if (!pageDirty) {
         return
       }
-      const original = {
-        title: page?.title ?? '',
-        content: page?.content ?? '',
-      }
+      const original = { title: base.title, content: base.content }
       editPage.mutate(
         {
           slug: pageSlug,
@@ -307,7 +332,7 @@ export function PageEditor({
           original,
           // What the draft was made from. Refused, the page is read again and
           // the draft kept: saved again, it replaces what was seen to change.
-          version: page?.version,
+          version: base.version,
         },
         {
           onSuccess: (result) => {
@@ -327,9 +352,12 @@ export function PageEditor({
           },
           onError: (error) => {
             if ((error as { status?: number })?.status === 409) {
+              // The base moves to the page as it is read again, now or
+              // when the read arrives.
+              setAdopting(true)
               refreshPage()
               toast.error(t`This page changed somewhere else.`, {
-                action: { label: t`Review`, onClick: reviewPage },
+                action: { label: reviewLabel, onClick: reviewPage },
               })
               return
             }
@@ -411,6 +439,20 @@ export function PageEditor({
       </div>
 
       <Separator />
+
+      {changed && (
+        <div
+          role='status'
+          className='flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-sm'
+        >
+          <span>
+            <Trans>This page changed somewhere else.</Trans>
+          </span>
+          <Button variant='outline' size='sm' onClick={reviewPage}>
+            {reviewLabel}
+          </Button>
+        </div>
+      )}
 
       {showPreview ? (
         /* Preview mode */

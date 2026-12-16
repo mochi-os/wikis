@@ -13,7 +13,7 @@ export const Route = createFileRoute('/_authenticated/$wikiId/changes')({
   // view's query joins it.
   loader: ({ params, context }) => {
     void context.queryClient.prefetchQuery(
-      changesQuery(wikiBaseURL(params.wikiId), CHANGES_LIMIT, 0)
+      changesQuery(wikiBaseURL(params.wikiId), CHANGES_LIMIT)
     )
   },
   component: WikiChangesRoute,

@@ -78,12 +78,19 @@ describe('usePageVersions', () => {
       {children}
     </QueryClientProvider>
   )
-  // `count` revisions counting down from `newest`, as the history sends them.
-  const answer = (newest: number, count: number, total: number) => ({
+  // `count` revisions counting down from `newest`, as the history sends them,
+  // with the cursor of the page after, null when none follows.
+  const answer = (
+    newest: number,
+    count: number,
+    total: number,
+    next: string | null = null
+  ) => ({
     revisions: Array.from({ length: count }, (_, i) => ({
       version: newest - i,
     })),
     total,
+    next,
   })
 
   beforeEach(() => get.mockReset())
@@ -102,25 +109,38 @@ describe('usePageVersions', () => {
     expect(get).toHaveBeenCalledTimes(1)
   })
 
-  // The history sends 200 at most, so a longer one takes a second request.
-  it('reads a long history page by page', async () => {
+  // The history sends 200 at most, so a longer one takes a second request,
+  // from the cursor the first named: an edit made during the walk shifts no
+  // page onto versions already read, as an offset did.
+  it('reads a long history page by page, by cursor', async () => {
     get
-      .mockResolvedValueOnce(answer(250, 200, 250))
-      .mockResolvedValueOnce(answer(50, 50, 250))
+      .mockResolvedValueOnce(answer(250, 200, 250, '100:r51'))
+      .mockResolvedValueOnce(answer(50, 50, 251))
     const { result } = renderHook(() => usePageVersions('install'), {
       wrapper: withQueries,
     })
     await waitFor(() => expect(result.current.data).toHaveLength(250))
     expect(get.mock.calls.map(([url, config]) => [url, config.params])).toEqual(
       [
-        ['pages/install/history', { limit: 200, offset: 0 }],
-        ['pages/install/history', { limit: 200, offset: 200 }],
+        ['pages/install/history', { limit: 200 }],
+        ['pages/install/history', { limit: 200, cursor: '100:r51' }],
       ]
     )
   })
 
-  it('stops at the total when every answer comes back full', async () => {
-    get.mockResolvedValue(answer(400, 200, 400))
+  it('stops where the server names no page after, whatever the total', async () => {
+    get.mockResolvedValueOnce(answer(200, 200, 450))
+    const { result } = renderHook(() => usePageVersions('install'), {
+      wrapper: withQueries,
+    })
+    await waitFor(() => expect(result.current.data).toHaveLength(200))
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops on a cursor the server answers again', async () => {
+    get
+      .mockResolvedValueOnce(answer(400, 200, 400, '1:a'))
+      .mockResolvedValue(answer(200, 200, 400, '1:a'))
     const { result } = renderHook(() => usePageVersions('install'), {
       wrapper: withQueries,
     })
