@@ -358,26 +358,18 @@ ACCESS_LEVELS = ["view", "edit"]
 # action_access_set and the step that rewrites levels stored before this share
 # it. A group's "none" is a single "*" deny instead: core takes a group's "*"
 # deny as a veto over every group's grant on the resource, where its denies of
-# both levels lost to another of the member's groups allowing one.
+# both levels lost to another of the member's groups allowing one. The rules
+# go in one write, replacing every rule the subject held on the resource, so
+# a failure part way cannot leave it with some of them or none - "View only"
+# without its edit deny. No rule wikis does not set is lost: "manage" is
+# never granted here.
 def access_ceiling(subject, resource, level, granter):
     if subject.startswith("@") and level == "none":
-        # In one write where core offers it, so a failure part way cannot
-        # leave the group with some of its rules or none.
-        if hasattr(mochi.access, "replace"):
-            mochi.access.replace(subject, resource, {"*": False}, granter)
-            return
-        for op in ACCESS_LEVELS + ["*"]:
-            mochi.access.revoke(subject, resource, op)
-        mochi.access.deny(subject, resource, "*", granter)
-        return
-    for op in ACCESS_LEVELS + ["*"]:
-        mochi.access.revoke(subject, resource, op)
-    top = ACCESS_LEVELS.index(level) if level in ACCESS_LEVELS else -1
-    for i in range(len(ACCESS_LEVELS)):
-        if i <= top:
-            mochi.access.allow(subject, resource, ACCESS_LEVELS[i], granter)
-        else:
-            mochi.access.deny(subject, resource, ACCESS_LEVELS[i], granter)
+        rules = {"*": False}
+    else:
+        top = ACCESS_LEVELS.index(level) if level in ACCESS_LEVELS else -1
+        rules = {op: i <= top for i, op in enumerate(ACCESS_LEVELS)}
+    mochi.access.replace(subject, resource, rules, granter)
 
 # access_fold turns a resource's rules into one row per subject, the row the
 # access list shows: the subject's widest allow (* above manage above the
@@ -4508,9 +4500,14 @@ def event_refused(e):
     # it, even where an event from the source marked it meanwhile
     # (pull_discard).
     event = e.content("event")
+    # The refused page edit, kept to tell its author (refused_notice): who
+    # wrote it, the page as they named it, and the key of the telling.
+    refused = None
     if event == "page/create":
         id = e.content("id")
         if type(id) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", id, wiki):
+            page = mochi.db.row("select title, author from pages where id=? and wiki=?", id, wiki)
+            refused = {"author": page["author"], "title": page["title"], "slug": "", "key": id}
             mochi.db.execute("delete from tags where page=?", id)
             mochi.db.execute("delete from revisions where page=?", id)
             mochi.db.execute("delete from pages where id=? and wiki=?", id, wiki)
@@ -4522,7 +4519,18 @@ def event_refused(e):
             # refusals named it does not name: the pull's end drops it then,
             # as one the source does not hold.
             revision = e.content("revision")
+            page = mochi.db.row("select page, title, version, deleted from pages where id=? and wiki=?", id, wiki)
+            if event == "page/delete" and page["deleted"]:
+                # A delete keeps no author, and on a replica only its own
+                # person deletes: its rules give no one else edit. One whose
+                # page shows again was taken back already, and told.
+                refused = {"author": "", "title": page["title"], "slug": page["page"], "key": id + ":" + str(page["version"])}
             if type(revision) == "string" and revision:
+                # An edit is told of only where it names the revision it
+                # wrote, still held: a refusal heard again finds it gone.
+                written = mochi.db.row("select title, author from revisions where id=? and page=?", revision, id)
+                if written and event == "page/update":
+                    refused = {"author": written["author"], "title": written["title"] or page["title"], "slug": page["page"], "key": revision}
                 mochi.db.execute("delete from revisions where id=? and page=?", revision, id)
             newest = mochi.db.row("select title, content, author, created, version from revisions where page=? order by version desc, rowid desc limit 1", id)
             if newest:
@@ -4566,6 +4574,28 @@ def event_refused(e):
         mochi.db.execute("update wikis set edit=0 where id=?", wiki)
     request_resync(wiki)
     notify_websocket(wiki)
+    if refused:
+        refused_notice(wikirow, refused, e.content("operation"))
+
+# refused_notice tells the author of a page edit the source refused that it
+# was not kept, and why: the page changed at the source first, another page
+# there has its address, or editing the wiki is no longer open to them. Only
+# where the author is this replica's own person, whom the notification
+# reaches (an author of "" is that person); keyed on the edit, so a refusal
+# delivered again tells no one twice.
+def refused_notice(wikirow, refused, operation):
+    info = mochi.entity.info(wikirow["id"])
+    if not info or (refused["author"] and refused["author"] != info.get("creator")):
+        return
+    name = wikirow.get("name") or ""
+    title = mochi.app.label("notifications.page_refused.title", page=refused["title"], wiki=name)
+    if operation == "version":
+        body = mochi.app.label("notifications.page_refused.version")
+    elif operation == "slug":
+        body = mochi.app.label("notifications.page_refused.slug")
+    else:
+        body = mochi.app.label("notifications.page_refused.access", wiki=name)
+    notify("page/refused", refused["key"], title, body, wiki_path(wikirow["id"], refused["slug"]), refused["title"], event_id="page/refused:" + refused["key"])
 
 # INITIAL SYNC
 
