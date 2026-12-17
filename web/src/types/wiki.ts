@@ -31,7 +31,7 @@ export interface WikiInfo {
   moves?: Record<string, string>
 }
 
-// The `-/info` answer, in both routing contexts.
+// The `-/information` answer, in both routing contexts.
 export interface InfoResponse {
   entity: boolean
   wiki?: WikiInfo

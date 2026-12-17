@@ -66,7 +66,7 @@ describe('class-scoped requests', () => {
   it('stay at the domain base on a whole-domain route', () => {
     path.domain = true
     path.base = '/'
-    expect(toClassScopedUrl('-/info')).toBe('/-/info')
+    expect(toClassScopedUrl('-/information')).toBe('/-/information')
   })
 
   it('reach the routed wiki by its id on a whole-domain route', () => {
@@ -79,7 +79,7 @@ describe('class-scoped requests', () => {
   it('stay under the route on a subpath domain route', () => {
     path.domain = true
     path.base = '/docs/'
-    expect(toClassScopedUrl('-/info')).toBe('/docs/-/info')
+    expect(toClassScopedUrl('-/information')).toBe('/docs/-/information')
     expect(classPath()).toBe('/docs')
   })
 

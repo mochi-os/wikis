@@ -42,7 +42,7 @@ export const Route = createFileRoute('/_authenticated/$page')({
     let info: InfoResponse | null = null
     let infoError: string | undefined
     try {
-      info = await requestHelpers.get<InfoResponse>(scoped(baseURL, 'info'))
+      info = await requestHelpers.get<InfoResponse>(scoped(baseURL, 'information'))
       // Seed the query cache so the provider that mounts under this route
       // reads the answer instead of asking for it a second time.
       context.queryClient.setQueryData(wikiInfoKey(), info)

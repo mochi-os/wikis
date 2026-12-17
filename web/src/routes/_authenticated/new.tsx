@@ -49,7 +49,7 @@ export const Route = createFileRoute('/_authenticated/new')({
 
     try {
       const info = await requestHelpers.get<InfoResponse>(
-        scoped(baseURL, 'info')
+        scoped(baseURL, 'information')
       )
       context.queryClient.setQueryData(wikiInfoKey(), info)
       return {

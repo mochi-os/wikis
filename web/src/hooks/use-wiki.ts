@@ -133,7 +133,7 @@ export function useWikiInfo(wikiId?: string) {
     queryKey: wikiInfoKey(wikiId),
     queryFn: () =>
       wikisRequest.get<WikiInfoResponse>(
-        wikiId ? path`${wikiId}/-/info` : endpoints.wiki.info
+        wikiId ? path`${wikiId}/-/information` : endpoints.wiki.info
       ),
     // Long enough that the loader's seed is still fresh when the provider
     // mounts; without it React Query refetches in the background on every
