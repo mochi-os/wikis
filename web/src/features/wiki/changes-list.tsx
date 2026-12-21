@@ -33,7 +33,8 @@ interface ChangesListProps {
   // The wiki segment authors' avatars are asked for under (revisionAssets),
   // in either context; the links' wikiId where not given
   assets?: string
-  total?: number
+  // Another page follows the changes read: the server named its cursor
+  hasMore?: boolean
   onLoadMore?: () => void
   // The next page is being read
   loading?: boolean
@@ -47,7 +48,7 @@ export function ChangesList({
   changes,
   wikiId,
   assets: assetsWiki,
-  total,
+  hasMore = false,
   onLoadMore,
   loading,
   failure,
@@ -62,7 +63,6 @@ export function ChangesList({
       assets ? revisionAvatars(assets, changes) : new Map<string, string>(),
     [assets, changes]
   )
-  const hasMore = total !== undefined && changes.length < total
   return (
     <div className='space-y-6'>
       <p className='text-muted-foreground'>

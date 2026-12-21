@@ -5,7 +5,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 {
-	"version": "4.5",
+	"version": "4.8",
 	"label": "app.name",
 	"classes": ["wiki"],
 	"domains": ["wiki"],
@@ -17,7 +17,7 @@
 	"require": {"version": {"minimum": "2.0.26"}},
 
 	"database": {
-		"schema": 23,
+		"schema": 24,
 		"file": "wikis.db",
 		"create": {"function": "database_create"},
 		"upgrade": {"function": "database_upgrade"},
@@ -29,6 +29,9 @@
 
 	"actions": {
 		"": {"file": "web/dist/index.html", "public": true},
+		"-/information": {"function": "action_info_class", "public": true, "read": true},
+		// The old name, kept for one release of the Android client, which still
+		// asks for it.
 		"-/info": {"function": "action_info_class", "public": true, "read": true},
 		"-/create": {"function": "action_create"},
 		"-/probe": {"function": "action_probe"},
@@ -40,6 +43,8 @@
 		":wiki": {"file": "web/dist/index.html", "public": true, "opengraph": "opengraph_wiki"},
 		":wiki/new": {"file": "web/dist/index.html"},
 		":wiki/-/share": {"function": "action_share"},
+		":wiki/-/information": {"function": "action_info_entity", "public": true, "read": true},
+		// The old name, kept for one release of the Android client.
 		":wiki/-/info": {"function": "action_info_entity", "public": true, "read": true},
 		":wiki/-/new": {"file": "web/dist/index.html"},
 		":wiki/-/page/create": {"function": "action_new"},

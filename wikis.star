@@ -306,6 +306,16 @@ def database_upgrade(version):
         # filled the table itself.
         mochi.db.execute("create table if not exists moves (wiki text not null references wikis(id), source text not null, target text not null, primary key (wiki, source))")
 
+    if version == 24:
+        # A live page beats a redirect from its own slug (canonical), so such
+        # a redirect only hides the page from a client that reads redirects
+        # first, and would shadow the page again should it move. Each goes.
+        # Every host runs this step over the same pages and redirects, so a
+        # replica drops its copy as its source does and nothing is sent; one
+        # whose copy differs is put right by its next pull, which drops a
+        # redirect the source no longer names.
+        mochi.db.execute("delete from redirects where exists (select 1 from pages where pages.wiki=redirects.wiki and pages.page=redirects.source and pages.deleted=0)")
+
 # Has this outbound operation run within `seconds`? Records the attempt when
 # not. Core rate-limits inbound P2P and outbound HTTP but not outbound
 # mochi.remote.request, so the app bounds itself.
@@ -348,26 +358,18 @@ ACCESS_LEVELS = ["view", "edit"]
 # action_access_set and the step that rewrites levels stored before this share
 # it. A group's "none" is a single "*" deny instead: core takes a group's "*"
 # deny as a veto over every group's grant on the resource, where its denies of
-# both levels lost to another of the member's groups allowing one.
+# both levels lost to another of the member's groups allowing one. The rules
+# go in one write, replacing every rule the subject held on the resource, so
+# a failure part way cannot leave it with some of them or none - "View only"
+# without its edit deny. No rule wikis does not set is lost: "manage" is
+# never granted here.
 def access_ceiling(subject, resource, level, granter):
     if subject.startswith("@") and level == "none":
-        # In one write where core offers it, so a failure part way cannot
-        # leave the group with some of its rules or none.
-        if hasattr(mochi.access, "replace"):
-            mochi.access.replace(subject, resource, {"*": False}, granter)
-            return
-        for op in ACCESS_LEVELS + ["*"]:
-            mochi.access.revoke(subject, resource, op)
-        mochi.access.deny(subject, resource, "*", granter)
-        return
-    for op in ACCESS_LEVELS + ["*"]:
-        mochi.access.revoke(subject, resource, op)
-    top = ACCESS_LEVELS.index(level) if level in ACCESS_LEVELS else -1
-    for i in range(len(ACCESS_LEVELS)):
-        if i <= top:
-            mochi.access.allow(subject, resource, ACCESS_LEVELS[i], granter)
-        else:
-            mochi.access.deny(subject, resource, ACCESS_LEVELS[i], granter)
+        rules = {"*": False}
+    else:
+        top = ACCESS_LEVELS.index(level) if level in ACCESS_LEVELS else -1
+        rules = {op: i <= top for i, op in enumerate(ACCESS_LEVELS)}
+    mochi.access.replace(subject, resource, rules, granter)
 
 # access_fold turns a resource's rules into one row per subject, the row the
 # access list shows: the subject's widest allow (* above manage above the
@@ -576,7 +578,9 @@ def replica_can(wikirow, wiki, sender, operation, e=None):
 # validate_event_sender has already found among the replicas.
 def replica_refuse(e, wiki, sender, operation):
     content = {"event": e.header("event"), "operation": operation}
-    for field in ["id", "page", "tag", "source"]:
+    # revision: the one a refused page edit wrote, which the replica drops
+    # while keeping the page.
+    for field in ["id", "page", "tag", "source", "revision"]:
         value = e.content(field)
         if type(value) == "string" and value and len(value) <= SYNC_KEY:
             content[field] = value
@@ -924,11 +928,16 @@ def remove_attachment_references(content, attachment_id):
 
     return "\n".join(result)
 
-# The slug a page is read and written at: a redirect's target where the slug
-# is a redirect's source, else the slug itself. Reads and writes both resolve
-# through it, so a name that shows one page saves and deletes that page and
-# not a second one the redirect would then hide.
+# The slug a page is read and written at: the slug itself where a live page
+# holds it, else a redirect's target where the slug is a redirect's source,
+# else the slug. Reads and writes both resolve through it, so a name that
+# shows one page saves and deletes that page and not a second one the
+# redirect would then hide; and a live page beats a redirect from its own
+# slug, so no redirect held from before that rule, or brought by a pull,
+# hides a page or sends its edits to another.
 def canonical(wiki, slug):
+    if mochi.db.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki, slug):
+        return slug
     redirect = mochi.db.row("select target from redirects where wiki=? and source=?", wiki, slug)
     if redirect:
         return redirect["target"]
@@ -1184,8 +1193,9 @@ def page_clash(handle, wiki, id, page):
     return row != None and row["id"] != id
 
 # redirect_clash(handle, wiki, page, existing) -> whether a page event names a
-# slug this wiki holds a redirect from, which reads and local writes follow
-# (canonical): stored there, the page would be one no read of its name shows.
+# slug this wiki holds a redirect from, which local writes to that name
+# follow while no live page holds it (canonical): stored there, the page and
+# the redirect would both claim the name.
 # A redirect that leads to the page itself, as a rename back to a name it left
 # meets, goes with the event instead, in its transaction (handle). Only an
 # event that puts the page at the slug is judged: one for a page already there
@@ -2176,6 +2186,14 @@ def action_page_edit(a):
         return
 
     if existing:
+        # An edit that changes neither the title nor the content is answered
+        # with the page as it stands: no version, revision or event, as the
+        # web editor skips such a save. A Save on an untouched editor
+        # otherwise wrote an empty revision that every replica, the changes
+        # list and the feeds then carried.
+        if not existing["deleted"] and existing["title"] == title and existing["content"] == content:
+            handle.rollback()
+            return {"data": {"id": existing["id"], "slug": slug, "version": existing["version"], "created": False}}
         # What the edit was made from, which a replica's source checks
         # (base_current); read before the page moves on.
         base = page_base(existing["id"], existing["version"], handle)
@@ -2359,6 +2377,28 @@ def pagination(a, default_limit=50):
     offset = int(offset_input) if offset_input != None and mochi.text.valid(str(offset_input), "integer") else 0
     return min(max(limit, 1), 200), max(offset, 0)
 
+# The place a list's next page starts, as the answer before named it in
+# `next`: "<number>:<id>", the sort value and id of the last row it sent. A
+# page read from there neither repeats a row nor skips one when rows are
+# written meanwhile, as an offset does. Answers (None, True) when no cursor
+# was sent and (None, False) when the one sent cannot be read.
+def paging_cursor(a):
+    value = a.input("cursor")
+    if value == None:
+        return None, True
+    parts = str(value).split(":", 1)
+    if len(parts) != 2 or not parts[1] or not mochi.text.valid(parts[0], "integer"):
+        return None, False
+    return (int(parts[0]), parts[1]), True
+
+# The rows of a page read one past its limit, and the cursor of the page after
+# it, None when no row remains: key names the sort value the cursor carries.
+def paging_next(rows, limit, key):
+    if len(rows) <= limit:
+        return rows, None
+    rows = rows[:limit]
+    return rows, "%d:%s" % (rows[-1][key], rows[-1]["id"])
+
 # Page history
 def action_page_history(a):
     wiki = get_wiki(a)
@@ -2381,10 +2421,19 @@ def action_page_history(a):
         return
 
     limit, offset = pagination(a)
+    place, readable = paging_cursor(a)
+    if not readable:
+        a.error.label(400, "errors.invalid_data")
+        return
 
     total_row = mochi.db.row("select count(*) as cnt from revisions where page=?", page["id"])
     total = total_row["cnt"] if total_row else 0
-    revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? order by version desc limit ? offset ?", page["id"], limit, offset)
+    # One row past the page says whether another follows.
+    if place:
+        revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? and (version<? or (version=? and id<?)) order by version desc, id desc limit ?", page["id"], place[0], place[0], place[1], limit + 1)
+    else:
+        revisions = mochi.db.rows("select id, title, author, name, created, version, comment from revisions where page=? order by version desc, id desc limit ? offset ?", page["id"], limit + 1, offset)
+    revisions, following = paging_next(revisions, limit, "version")
     for r in revisions:
         r["comment"] = revision_comment(r["comment"])
 
@@ -2393,7 +2442,11 @@ def action_page_history(a):
         if not rev["name"]:
             rev["name"] = author_name(rev["author"])
 
-    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset, "deleted": page["deleted"] != 0}}
+    # The page's own version, beside whether it is deleted: a delete takes a
+    # version number and saves no revision, so the newest revision is not the
+    # page's version on a deleted page, and a client that took it for one hid
+    # the revert on the text the delete removed.
+    return {"data": {"page": slug, "revisions": revisions, "total": total, "limit": limit, "offset": offset, "next": following, "version": page["version"], "deleted": page["deleted"] != 0}}
 
 # View a specific revision
 def action_page_revision(a):
@@ -2963,20 +3016,37 @@ def action_changes(a):
         return
 
     limit, offset = pagination(a)
+    place, readable = paging_cursor(a)
+    if not readable:
+        a.error.label(400, "errors.invalid_data")
+        return
 
     total_row = mochi.db.row("select count(*) as cnt from revisions r join pages p on p.id=r.page where p.wiki=? and p.deleted=0", wiki["id"])
     total = total_row["cnt"] if total_row else 0
 
-    # Get recent revisions with page info
-    changes = mochi.db.rows("""
-        select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
-               p.page as slug
-        from revisions r
-        join pages p on p.id=r.page
-        where p.wiki=? and p.deleted=0
-        order by r.created desc
-        limit ? offset ?
-    """, wiki["id"], limit, offset)
+    # Get recent revisions with page info, one row past the page to say
+    # whether another follows
+    if place:
+        changes = mochi.db.rows("""
+            select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
+                   p.page as slug
+            from revisions r
+            join pages p on p.id=r.page
+            where p.wiki=? and p.deleted=0 and (r.created<? or (r.created=? and r.id<?))
+            order by r.created desc, r.id desc
+            limit ?
+        """, wiki["id"], place[0], place[0], place[1], limit + 1)
+    else:
+        changes = mochi.db.rows("""
+            select r.id, r.title, r.author, r.name, r.created, r.version, r.comment,
+                   p.page as slug
+            from revisions r
+            join pages p on p.id=r.page
+            where p.wiki=? and p.deleted=0
+            order by r.created desc, r.id desc
+            limit ? offset ?
+        """, wiki["id"], limit + 1, offset)
+    changes, following = paging_next(changes, limit, "created")
 
     # Resolve author names where not stored, and render system comments in the
     # reader's language, as page history does
@@ -2985,7 +3055,7 @@ def action_changes(a):
             change["name"] = author_name(change["author"])
         change["comment"] = revision_comment(change["comment"])
 
-    return {"data": {"changes": changes, "total": total, "limit": limit, "offset": offset}}
+    return {"data": {"changes": changes, "total": total, "limit": limit, "offset": offset, "next": following}}
 
 # The one or two column choice for comparing versions, a preference of the
 # person rather than of a wiki: projects and repositories read and write the
@@ -3039,8 +3109,9 @@ def action_redirect_set(a):
     source = source.strip()
     target = target.strip()
 
-    # A redirect source resolves as a page slug (get_page consults redirects
-    # first), so it takes the page slug rules, not just a length cap -
+    # A redirect source resolves as a page slug (get_page follows a redirect
+    # where no live page holds the slug), so it takes the page slug rules,
+    # not just a length cap -
     # "javascript:alert(1)" is settable with edit access otherwise.
     problem = slug_problem(source)
     if problem:
@@ -4015,9 +4086,10 @@ def event_redirect_set(e):
     if replica:
         pull_touch(mochi.db, wiki, "redirects", source)
 
-    # A redirect must not shadow a live page: get_page consults redirects first,
-    # so one whose source is an existing slug hides that page from every reader.
-    # Same rule as action_redirect_set.
+    # A redirect must not name a live page's slug: the page beats it
+    # (canonical), so it would only hide the page from a client that reads
+    # redirects first, and shadow it should the page move. Same rule as
+    # action_redirect_set.
     if mochi.db.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki, source):
         return
 
@@ -4408,8 +4480,12 @@ def event_deleted(e):
 # Handle refused - the source refused an event this replica sent
 # (replica_refuse). The change is already applied here, so discard the local
 # copy of what it touched and resync: the import restores what the source
-# holds, and a page, tag, redirect or comment it never took goes. A page goes
-# whole, since the import keeps any local version at or above the source's.
+# holds, and a page, tag, redirect or comment it never took goes. A refused
+# edit or delete of a page leaves the page here, so its readers keep it until
+# the pull: the revision the edit wrote goes, the page is put back to the
+# newest revision left, and the pull then takes the source's row, its version
+# included, and drops at its end any revision the source never held. A
+# refused create takes the page away whole, as the source never held it.
 def event_refused(e):
     wiki = e.header("to")
     if not wiki:
@@ -4424,13 +4500,47 @@ def event_refused(e):
     # it, even where an event from the source marked it meanwhile
     # (pull_discard).
     event = e.content("event")
-    if event in ("page/create", "page/update", "page/delete"):
+    # The refused page edit, kept to tell its author (refused_notice): who
+    # wrote it, the page as they named it, and the key of the telling.
+    refused = None
+    if event == "page/create":
         id = e.content("id")
         if type(id) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", id, wiki):
+            page = mochi.db.row("select title, author from pages where id=? and wiki=?", id, wiki)
+            refused = {"author": page["author"], "title": page["title"], "slug": "", "key": id}
             mochi.db.execute("delete from tags where page=?", id)
             mochi.db.execute("delete from revisions where page=?", id)
             mochi.db.execute("delete from pages where id=? and wiki=?", id, wiki)
             pull_discard(wiki, "pages", id)
+    elif event in ("page/update", "page/delete"):
+        id = e.content("id")
+        if type(id) == "string" and mochi.db.exists("select 1 from pages where id=? and wiki=?", id, wiki):
+            # The revision the refused edit wrote, which a source from before
+            # refusals named it does not name: the pull's end drops it then,
+            # as one the source does not hold.
+            revision = e.content("revision")
+            page = mochi.db.row("select page, title, version, deleted from pages where id=? and wiki=?", id, wiki)
+            if event == "page/delete" and page["deleted"]:
+                # A delete keeps no author, and on a replica only its own
+                # person deletes: its rules give no one else edit. One whose
+                # page shows again was taken back already, and told.
+                refused = {"author": "", "title": page["title"], "slug": page["page"], "key": id + ":" + str(page["version"])}
+            if type(revision) == "string" and revision:
+                # An edit is told of only where it names the revision it
+                # wrote, still held: a refusal heard again finds it gone.
+                written = mochi.db.row("select title, author from revisions where id=? and page=?", revision, id)
+                if written and event == "page/update":
+                    refused = {"author": written["author"], "title": written["title"] or page["title"], "slug": page["page"], "key": revision}
+                mochi.db.execute("delete from revisions where id=? and page=?", revision, id)
+            newest = mochi.db.row("select title, content, author, created, version from revisions where page=? order by version desc, rowid desc limit 1", id)
+            if newest:
+                mochi.db.execute("update pages set title=?, content=?, author=?, updated=?, version=?, deleted=0 where id=? and wiki=?",
+                    newest["title"], newest["content"], newest["author"], newest["created"], newest["version"], id, wiki)
+            pull_discard(wiki, "pages", id)
+            for row in mochi.db.rows("select id from revisions where page=?", id) or []:
+                pull_discard(wiki, "revisions", row["id"])
+            for row in mochi.db.rows("select tag from tags where page=?", id) or []:
+                pull_discard(wiki, "tags", pull_tag(id, row["tag"]))
     elif event == "tag/add":
         page = e.content("page")
         tag = e.content("tag")
@@ -4464,6 +4574,28 @@ def event_refused(e):
         mochi.db.execute("update wikis set edit=0 where id=?", wiki)
     request_resync(wiki)
     notify_websocket(wiki)
+    if refused:
+        refused_notice(wikirow, refused, e.content("operation"))
+
+# refused_notice tells the author of a page edit the source refused that it
+# was not kept, and why: the page changed at the source first, another page
+# there has its address, or editing the wiki is no longer open to them. Only
+# where the author is this replica's own person, whom the notification
+# reaches (an author of "" is that person); keyed on the edit, so a refusal
+# delivered again tells no one twice.
+def refused_notice(wikirow, refused, operation):
+    info = mochi.entity.info(wikirow["id"])
+    if not info or (refused["author"] and refused["author"] != info.get("creator")):
+        return
+    name = wikirow.get("name") or ""
+    title = mochi.app.label("notifications.page_refused.title", page=refused["title"], wiki=name)
+    if operation == "version":
+        body = mochi.app.label("notifications.page_refused.version")
+    elif operation == "slug":
+        body = mochi.app.label("notifications.page_refused.slug")
+    else:
+        body = mochi.app.label("notifications.page_refused.access", wiki=name)
+    notify("page/refused", refused["key"], title, body, wiki_path(wikirow["id"], refused["slug"]), refused["title"], event_id="page/refused:" + refused["key"])
 
 # INITIAL SYNC
 
@@ -5484,10 +5616,12 @@ def import_sync_dump(wiki, dump, notify=True):
         if not mochi.text.valid(r.get("author", ""), "entity"):
             continue
         # Revision ids come from the dump, so each distinct id is another
-        # permanent row; cap the strings it carries as the event path does.
-        if len(r.get("title", "")) > 255 or len(r.get("content", "")) > 1000000:
+        # permanent row; cap the strings it carries as the event path does:
+        # the title, name and comment in characters, as the pages above, the
+        # events and the actions count them, and the content in bytes.
+        if text_length(r.get("title", "")) > 255 or len(r.get("content", "")) > 1000000:
             continue
-        if len(r.get("name", "")) > 1000 or len(r.get("comment", "")) > 1000:
+        if text_length(r.get("name", "")) > 1000 or text_length(r.get("comment", "")) > 1000:
             continue
         # This replica's own edit, which the source stored under the version
         # it assigned, is that one row under that version.
@@ -5532,12 +5666,13 @@ def import_sync_dump(wiki, dump, notify=True):
         # rows as well as an unbounded string.
         if text_length(target_slug) > 100:
             continue
-        # Same rules as the live paths: slug charset, and no shadowing of a live
-        # page (get_page consults redirects first, so a shadowed page stops
-        # resolving while nothing is deleted).
+        # Same rules as the live paths: slug charset, and no redirect from a
+        # live page's slug. One held here already goes rather than being left:
+        # it would shadow the page again should the page move.
         if slug_problem(source_slug):
             continue
         if handle.exists("select 1 from pages where wiki=? and page=? and deleted=0", wiki, source_slug):
+            handle.execute("delete from redirects where wiki=? and source=?", wiki, source_slug)
             continue
         handle.execute("replace into redirects (wiki, source, target, created) values (?, ?, ?, ?)", wiki, source_slug, target_slug, dump_number(r.get("created")))
 
@@ -5823,12 +5958,17 @@ def comment_verified(author, id, wiki, page, slug, parent, name, body, created, 
 def comments_adopt(handle, wiki, id, slug):
     handle.execute("update comments set page=? where wiki=? and page='' and slug=?", id, wiki, slug)
 
-# comment_place(wiki, page, slug) -> (page, slug) or None: where a peer's comment
-# is, from its page id and the slug its signature was made over. A sender from
-# before comments were kept by page id names the slug alone, as "page" with no
-# "slug" beside it: its page is the one this wiki holds at that slug, or none
-# yet. None for a value of the wrong shape.
-def comment_place(wiki, page, slug, lookup=None):
+# comment_place(wiki, page, slug, lookup, source) -> (page, slug) or None: where
+# a peer's comment is, from its page id and the slug its signature was made
+# over. A sender from before comments were kept by page id names the slug
+# alone, as "page" with no "slug" beside it: its page is the one this wiki
+# holds at that slug, or none yet. On a source (source True), a comment signed
+# over its slug is placed by that slug in the same way, whatever page id its
+# sender names beside it: the signature binds the slug and not the id, so a
+# replica could otherwise put another author's comment on a page of its
+# choosing. A replica takes the id its source sends. None for a value of the
+# wrong shape.
+def comment_place(wiki, page, slug, lookup=None, source=False):
     if slug == None:
         if type(page) != "string" or not page or slug_problem(page):
             return None
@@ -5838,6 +5978,9 @@ def comment_place(wiki, page, slug, lookup=None):
         return None
     if slug and slug_problem(slug):
         return None
+    if slug and source:
+        row = (lookup or mochi.db.row)("select id from pages where wiki=? and page=?", wiki, slug)
+        return (row["id"] if row else "", slug)
     return (page, slug)
 
 # Helper: what a joining user signs when registering as a replica. `from` on a
@@ -6094,7 +6237,7 @@ def event_comment_create(e):
         return
 
     id = e.content("id")
-    place = comment_place(wiki, e.content("page"), e.content("slug"))
+    place = comment_place(wiki, e.content("page"), e.content("slug"), source=not wikirow.get("source"))
     parent = e.content("parent") or ""
     author = e.content("author")
     name = e.content("name") or ""
@@ -6645,6 +6788,18 @@ def action_groups(a):
 def wiki_path(wiki, page=""):
     return "/" + mochi.app.url() + "/" + wiki + (("/" + page) if page else "")
 
+# The two halves of a feed's query, each a select of the same columns, which
+# a feed narrows to one wiki and orders: each revision of a live page, and
+# each live comment on a live page, under its page's title and address. A
+# comment whose page is deleted, not held here or not yet placed (no page id)
+# is on no page a reader can open, as the page view shows none of them, so it
+# is left out rather than listed with no title and the wiki's own address.
+# created is named outright: the union of the two is ordered by it, and a
+# compound select's order matches only a name a column is given, so the feed
+# of edits and comments failed with no item at all.
+RSS_CHANGES = "select 'change' as type, r.id, r.title, r.name, r.created as created, r.version, r.comment as description, p.page as slug, p.wiki from revisions r join pages p on p.id = r.page where p.deleted = 0"
+RSS_COMMENTS = "select 'comment' as type, c.id, p.title, c.name, c.created as created, 0 as version, c.body as description, p.page as slug, c.wiki from comments c join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0 where c.deleted = 0"
+
 # Escape special XML characters, dropping each character XML 1.0 has no place
 # for (a control character other than tab, newline and carriage return, and
 # U+FFFE and U+FFFF): one in a title or a comment made the whole feed
@@ -6786,30 +6941,11 @@ def action_rss(a):
     a.print('<description>' + escape_xml(mochi.app.label("rss.wiki.description", name=wiki_name)) + '</description>\n')
 
     if mode == "all":
-        rows = mochi.db.rows("""
-            select 'change' as type, r.id, r.title, r.name, r.created, r.version, r.comment as description, p.page as slug
-            from revisions r join pages p on p.id = r.page
-            where p.wiki = ? and p.deleted = 0
-            union all
-            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug
-            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
-            where c.wiki = ? and c.deleted = 0
-            order by created desc limit 100
-        """, wiki["id"], wiki["id"])
+        rows = mochi.db.rows(RSS_CHANGES + " and p.wiki = ? union all " + RSS_COMMENTS + " and c.wiki = ? order by created desc limit 100", wiki["id"], wiki["id"])
     elif mode == "comments":
-        rows = mochi.db.rows("""
-            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug
-            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
-            where c.wiki = ? and c.deleted = 0
-            order by c.created desc limit 50
-        """, wiki["id"])
+        rows = mochi.db.rows(RSS_COMMENTS + " and c.wiki = ? order by c.created desc limit 50", wiki["id"])
     else:
-        rows = mochi.db.rows("""
-            select 'change' as type, r.id, r.title, r.name, r.created, r.version, r.comment as description, p.page as slug
-            from revisions r join pages p on p.id = r.page
-            where p.wiki = ? and p.deleted = 0
-            order by r.created desc limit 50
-        """, wiki["id"])
+        rows = mochi.db.rows(RSS_CHANGES + " and p.wiki = ? order by r.created desc limit 50", wiki["id"])
 
     if rows:
         a.print('<lastBuildDate>' + mochi.time.local(rows[0]["created"], "rfc822") + '</lastBuildDate>\n')
@@ -6874,30 +7010,11 @@ def action_rss_all(a):
             wiki_fps[w["id"]] = fp
 
     if mode == "all":
-        rows = mochi.db.rows("""
-            select 'change' as type, r.id, r.title, r.name, r.created, r.version, r.comment as description, p.page as slug, p.wiki
-            from revisions r join pages p on p.id = r.page
-            where p.deleted = 0
-            union all
-            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug, c.wiki
-            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
-            where c.deleted = 0
-            order by created desc limit 100
-        """)
+        rows = mochi.db.rows(RSS_CHANGES + " union all " + RSS_COMMENTS + " order by created desc limit 100")
     elif mode == "comments":
-        rows = mochi.db.rows("""
-            select 'comment' as type, c.id, coalesce(p.title, c.slug) as title, c.name, c.created, 0 as version, c.body as description, coalesce(p.page, c.slug) as slug, c.wiki
-            from comments c left join pages p on p.wiki = c.wiki and p.id = c.page and p.deleted = 0
-            where c.deleted = 0
-            order by c.created desc limit 50
-        """)
+        rows = mochi.db.rows(RSS_COMMENTS + " order by c.created desc limit 50")
     else:
-        rows = mochi.db.rows("""
-            select 'change' as type, r.id, r.title, r.name, r.created, r.version, r.comment as description, p.page as slug, p.wiki
-            from revisions r join pages p on p.id = r.page
-            where p.deleted = 0
-            order by r.created desc limit 50
-        """)
+        rows = mochi.db.rows(RSS_CHANGES + " order by r.created desc limit 50")
 
     if rows:
         a.print('<lastBuildDate>' + mochi.time.local(rows[0]["created"], "rfc822") + '</lastBuildDate>\n')

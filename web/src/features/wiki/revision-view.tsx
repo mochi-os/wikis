@@ -44,6 +44,9 @@ interface RevisionViewProps {
   slug: string
   revision: RevisionDetail
   currentVersion: number
+  // The reader may edit, so may revert; a reader who may not is offered no
+  // revert, which the server would refuse
+  canRevert?: boolean
   // The wiki segment of a class-context route, for its links
   wikiId?: string
   // The wiki segment the author's avatar is asked for under, in either
@@ -103,6 +106,7 @@ export function RevisionView({
   slug,
   revision,
   currentVersion,
+  canRevert = false,
   wikiId,
   assets: assetsWiki,
 }: RevisionViewProps) {
@@ -221,7 +225,7 @@ export function RevisionView({
                 </Link>
               )}
             </Button>
-            {!isCurrentVersion && (
+            {canRevert && !isCurrentVersion && (
               <Button variant='outline' size='sm' asChild>
                 {wikiId ? (
                   <Link

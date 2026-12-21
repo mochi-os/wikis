@@ -51,17 +51,19 @@ describe('Page history author', () => {
 })
 
 // The history is read fifty revisions at a time; Load more asks for the next
-// fifty and the revisions already read stay.
+// fifty and the revisions already read stay. Whether another page follows is
+// the server's cursor, never a count against the total, which an edit made
+// while the list is read moves.
 describe('Page history load more', () => {
-  it('is offered while revisions remain past every one read', () => {
+  it('is offered while the server names a page after', () => {
     const more = vi.fn()
-    show({ revisions: rows(100), total: 120, onLoadMore: more })
+    show({ revisions: rows(100), hasMore: true, onLoadMore: more })
     fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
     expect(more).toHaveBeenCalledTimes(1)
   })
 
-  it('is not offered once every revision is read', () => {
-    show({ revisions: rows(120), total: 120, onLoadMore: vi.fn() })
+  it('is not offered once the server names none', () => {
+    show({ revisions: rows(100), hasMore: false, onLoadMore: vi.fn() })
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
   })
 
@@ -69,7 +71,7 @@ describe('Page history load more', () => {
     const retry = vi.fn()
     show({
       revisions: rows(50),
-      total: 120,
+      hasMore: true,
       onLoadMore: vi.fn(),
       failure: { response: { status: 500 } },
       retry,
@@ -78,5 +80,48 @@ describe('Page history load more', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(retry).toHaveBeenCalledTimes(1)
+  })
+})
+
+// The revert links, by their icon: the router's Link is a bare anchor here.
+const reverts = () => document.querySelectorAll('svg.lucide-rotate-ccw')
+
+// A revert takes edit, which the server checks: a reader without it is
+// offered none.
+describe('Page history revert', () => {
+  it('is offered on every row but the current one to an editor', () => {
+    show({ revisions: rows(3), currentVersion: 3, canRevert: true })
+    expect(reverts()).toHaveLength(2)
+  })
+
+  it('is not offered to a reader who may not edit', () => {
+    show({ revisions: rows(3), currentVersion: 3, canRevert: false })
+    expect(reverts()).toHaveLength(0)
+  })
+
+  // A delete takes a version and saves no revision, so on a deleted page the
+  // newest revision is the text the delete removed, the one an editor came
+  // to restore.
+  it('is offered on every row of a deleted page, the newest too', () => {
+    show({
+      revisions: rows(3),
+      currentVersion: 0,
+      deleted: true,
+      canRevert: true,
+    })
+    expect(reverts()).toHaveLength(3)
+  })
+})
+
+describe('Page history header', () => {
+  it('names the current version of a live page', () => {
+    show({ revisions: rows(3), currentVersion: 3 })
+    expect(document.body.textContent).toContain('current version 3')
+  })
+
+  it('says a deleted page is deleted, naming no version', () => {
+    show({ revisions: rows(3), currentVersion: 0, deleted: true })
+    expect(document.body.textContent).toContain('which has been deleted')
+    expect(document.body.textContent).not.toContain('current version')
   })
 })

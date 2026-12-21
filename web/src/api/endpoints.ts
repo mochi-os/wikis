@@ -14,7 +14,7 @@ const endpoints = {
   },
   wiki: {
     // Info
-    info: '-/info',
+    info: '-/information',
     create: '-/create',
     probe: '-/probe',
     join: '-/subscribe',

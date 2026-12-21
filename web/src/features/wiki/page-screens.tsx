@@ -4,12 +4,23 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { useEffect } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import type { Revision } from '@/types/wiki'
+import type { PageHistoryResponse, Revision } from '@/types/wiki'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { GeneralError, Main, useAuthStore, usePageTitle } from '@mochi/web'
+import {
+  GeneralError,
+  Main,
+  useAuthStore,
+  useLoadMore,
+  usePageTitle,
+} from '@mochi/web'
 import { useWikiBaseURL } from '@/context/wiki-base-url-context'
-import { useLoadMore } from '@/hooks/use-load-more'
-import { usePage, usePageHistory, usePageRevision } from '@/hooks/use-wiki'
+import {
+  fetchPageHistory,
+  usePage,
+  usePageHistory,
+  usePageRevision,
+  useWikiScope,
+} from '@/hooks/use-wiki'
 import { AttachmentsPage } from '@/features/wiki/attachments-page'
 import { PageComments } from '@/features/wiki/page-comments'
 import { PageEditor, PageEditorSkeleton } from '@/features/wiki/page-editor'
@@ -165,7 +176,9 @@ export function EditScreen({ slug, wikiId }: PageScreenProps) {
     )
   }
 
-  if (error) {
+  // Only with nothing to edit: a refresh that fails under an open editor
+  // leaves the page it already read, and the draft with it, in place.
+  if (error && !data) {
     return (
       <>
         {header}
@@ -207,17 +220,13 @@ export function HistoryScreen({ slug, wikiId }: PageScreenProps) {
   const { t } = useLingui()
   const back = useBackToPage(slug, wikiId)
   const assets = useAssetsWiki(wikiId)
+  const { permissions } = useWikiBaseURL()
   const pageTitle = usePageTitleText(slug)
   usePageTitle(t`History: ${pageTitle}`)
 
-  const pages = useLoadMore<Revision>(HISTORY_LIMIT)
-  const offset = pages.offset
-  const { data, isLoading, isFetching, error, refetch } = usePageHistory(slug, {
+  const { data, isLoading, error, refetch } = usePageHistory(slug, {
     limit: HISTORY_LIMIT,
-    offset,
   })
-  const list = pages.shown(data?.revisions, data?.total)
-  const revisions = list.items
 
   const header = (
     <WikiRouteHeader
@@ -226,7 +235,7 @@ export function HistoryScreen({ slug, wikiId }: PageScreenProps) {
     />
   )
 
-  if (isLoading && offset === 0) {
+  if (isLoading) {
     return (
       <>
         {header}
@@ -237,7 +246,7 @@ export function HistoryScreen({ slug, wikiId }: PageScreenProps) {
     )
   }
 
-  if (error && offset === 0) {
+  if (error && !data) {
     return (
       <>
         {header}
@@ -248,24 +257,17 @@ export function HistoryScreen({ slug, wikiId }: PageScreenProps) {
     )
   }
 
-  if (data || revisions.length > 0) {
-    const currentVersion = revisions[0]?.version ?? 1
+  if (data) {
     return (
       <>
         {header}
         <Main>
-          <PageHistory
+          <HistoryPages
             slug={slug}
-            revisions={revisions}
-            currentVersion={currentVersion}
+            first={data}
             wikiId={wikiId}
             assets={assets}
-            total={list.total}
-            onLoadMore={list.more}
-            loading={offset > 0 && isLoading}
-            failure={offset > 0 ? error : null}
-            retry={() => void refetch()}
-            retrying={isFetching}
+            canRevert={permissions.edit}
           />
         </Main>
       </>
@@ -273,6 +275,65 @@ export function HistoryScreen({ slug, wikiId }: PageScreenProps) {
   }
 
   return null
+}
+
+const NO_REVISIONS: Revision[] = []
+
+// A page of history as the load-more list reads it. `next` is the cursor the
+// server named for the page after, "" once none follows.
+function historyPage(answer: PageHistoryResponse) {
+  return {
+    items: answer.revisions ?? NO_REVISIONS,
+    total: answer.total ?? 0,
+    next: answer.next ?? '',
+  }
+}
+
+// The revisions read so far: the first page as the screen's query holds it,
+// which an edit to the page refreshes, and each page after it by the cursor
+// the page before named.
+function HistoryPages({
+  slug,
+  first,
+  wikiId,
+  assets,
+  canRevert,
+}: PageScreenProps & {
+  first: PageHistoryResponse
+  assets: string
+  canRevert: boolean
+}) {
+  const scope = useWikiScope()
+  const list = useLoadMore<Revision>({
+    fetcher: ({ after }) =>
+      fetchPageHistory(scope, slug, HISTORY_LIMIT, after).then(historyPage),
+    initial: historyPage(first),
+    limit: HISTORY_LIMIT,
+  })
+  // The page's own version, which no row offers a revert to. A delete takes a
+  // version and saves no revision, so on a deleted page every row is one the
+  // page can be restored to.
+  const deleted = first.deleted === true
+  const current = deleted
+    ? 0
+    : (first.version ?? first.revisions?.[0]?.version ?? 1)
+  return (
+    <PageHistory
+      slug={slug}
+      revisions={list.items}
+      currentVersion={current}
+      deleted={deleted}
+      canRevert={canRevert}
+      wikiId={wikiId}
+      assets={assets}
+      hasMore={list.hasMore}
+      onLoadMore={() => void list.loadMore()}
+      loading={list.isLoading}
+      failure={list.error}
+      retry={() => void list.loadMore()}
+      retrying={list.isLoading}
+    />
+  )
 }
 
 export function RevisionScreen({
@@ -283,6 +344,7 @@ export function RevisionScreen({
   const { t } = useLingui()
   const back = useBackToPage(slug, wikiId)
   const assets = useAssetsWiki(wikiId)
+  const { permissions } = useWikiBaseURL()
   usePageTitle(t`${slug} version ${version}`)
   const { data, isLoading, error, refetch } = usePageRevision(slug, version)
 
@@ -324,6 +386,7 @@ export function RevisionScreen({
             slug={slug}
             revision={data.revision}
             currentVersion={data.version.current}
+            canRevert={permissions.edit}
             wikiId={wikiId}
             assets={assets}
           />
@@ -332,7 +395,16 @@ export function RevisionScreen({
     )
   }
 
-  return null
+  // Nothing to ask for: the routes refuse a version that is not a positive
+  // whole number, so this is a page with no name. Never a blank pane.
+  return (
+    <>
+      {header}
+      <Main>
+        <GeneralError error={{ status: 404 }} minimal mode='inline' />
+      </Main>
+    </>
+  )
 }
 
 export function RevertScreen({
@@ -342,6 +414,7 @@ export function RevertScreen({
 }: PageScreenProps & { version: number }) {
   const { t } = useLingui()
   const back = useBackToPage(slug, wikiId)
+  const { permissions } = useWikiBaseURL()
   usePageTitle(t`Revert: ${slug}`)
 
   const header = (
@@ -350,6 +423,19 @@ export function RevertScreen({
       back={{ label: t`Back to page`, onFallback: back }}
     />
   )
+
+  // A revert takes edit, which the server checks; a reader who reaches this
+  // address without it is told so rather than offered a revert it refuses.
+  if (!permissions.edit) {
+    return (
+      <>
+        {header}
+        <Main>
+          <GeneralError error={{ status: 403 }} minimal mode='inline' />
+        </Main>
+      </>
+    )
+  }
 
   if (!version || version < 1) {
     return (

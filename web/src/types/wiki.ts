@@ -31,7 +31,7 @@ export interface WikiInfo {
   moves?: Record<string, string>
 }
 
-// The `-/info` answer, in both routing contexts.
+// The `-/information` answer, in both routing contexts.
 export interface InfoResponse {
   entity: boolean
   wiki?: WikiInfo
@@ -99,6 +99,13 @@ export interface PageHistoryResponse {
   total?: number
   limit?: number
   offset?: number
+  // Where the next page starts, sent back as `cursor`; null when no page
+  // follows
+  next?: string | null
+  // The page's own version, which on a deleted page is past its newest
+  // revision: a delete takes a version and saves no revision
+  version?: number
+  deleted?: boolean
 }
 
 export interface PageRevisionResponse {
@@ -126,6 +133,9 @@ export interface ChangesResponse {
   total?: number
   limit?: number
   offset?: number
+  // Where the next page starts, sent back as `cursor`; null when no page
+  // follows
+  next?: string | null
 }
 
 export interface PageRevertResponse {

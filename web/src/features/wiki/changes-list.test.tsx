@@ -52,17 +52,19 @@ describe('Changes author', () => {
 })
 
 // The changes are read fifty at a time; Load more asks for the next fifty and
-// the rows already read stay.
+// the rows already read stay. Whether another page follows is the server's
+// cursor, never a count against the total, which an edit made while the list
+// is read moves.
 describe('Changes load more', () => {
-  it('is offered while rows remain past every one read', () => {
+  it('is offered while the server names a page after', () => {
     const more = vi.fn()
-    show({ changes: rows(100), total: 120, onLoadMore: more })
+    show({ changes: rows(100), hasMore: true, onLoadMore: more })
     fireEvent.click(screen.getByRole('button', { name: 'Load more' }))
     expect(more).toHaveBeenCalledTimes(1)
   })
 
-  it('is not offered once every row is read', () => {
-    show({ changes: rows(120), total: 120, onLoadMore: vi.fn() })
+  it('is not offered once the server names none', () => {
+    show({ changes: rows(100), hasMore: false, onLoadMore: vi.fn() })
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
   })
 
@@ -70,7 +72,7 @@ describe('Changes load more', () => {
     const retry = vi.fn()
     show({
       changes: rows(50),
-      total: 120,
+      hasMore: true,
       onLoadMore: vi.fn(),
       failure: { response: { status: 500 } },
       retry,

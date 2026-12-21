@@ -55,7 +55,7 @@ import {
   joinWikiWithRetry,
 } from '@/hooks/use-wiki'
 import {
-  setLastLocation,
+  setLastPage,
   getLastLocation,
   clearLastLocation,
 } from '@/hooks/use-wiki-storage'
@@ -226,9 +226,9 @@ function WikiHomePage({
       : t`Home`
   usePageTitle(pageTitle)
 
-  // Store last visited location
+  // The page the wiki reopens at, if it is the wiki the app opens on
   useEffect(() => {
-    setLastLocation(wikiId, homeSlug)
+    void setLastPage([wikiId], homeSlug)
   }, [wikiId, homeSlug])
 
   // Rename dialog state (controlled mode so menu closes when dialog opens)
@@ -304,7 +304,10 @@ function WikiHomePage({
         <WikiRouteHeader title={t`Page not found`} />
         {infoErrorBanner}
         <Main>
-          <PageNotFound slug={homeSlug} wikiId={wikiId} deleted={data.deleted} />
+          {/* No wiki segment: the router's base names the wiki here, so
+              Create and History go through the $page routes, as the found
+              page's links do. */}
+          <PageNotFound slug={homeSlug} deleted={data.deleted} />
         </Main>
       </>
     )
@@ -420,11 +423,6 @@ function WikisListPage({ wikis, infoError, onRetryInfo }: WikisListPageProps) {
   })
 
   const rss = useRssCopy('*')
-
-  // Clear last location when viewing "All wikis"
-  useEffect(() => {
-    clearLastLocation()
-  }, [])
 
   // Combine all wikis into a single list with type indicators
   const allWikis: WikiItem[] = [

@@ -22,6 +22,7 @@ import { SidebarProvider, useSidebarContext } from '@/context/sidebar-context'
 import { WikiProvider, useWikiContext } from '@/context/wiki-context'
 import { useCreateWiki } from '@/hooks/use-wiki'
 import { useWikiWebsocket } from '@/hooks/use-wiki-websocket'
+import { clearLastLocation, setLastLocation } from '@/hooks/use-wiki-storage'
 
 function WikiLayoutInner() {
   const { t } = useLingui()
@@ -52,6 +53,8 @@ function WikiLayoutInner() {
 
   // Handle "All wikis" click - navigate and refresh the list
   const handleAllWikisClick = useCallback(() => {
+    // Picking All wikis makes it what the app opens on.
+    clearLastLocation()
     queryClient.invalidateQueries({ queryKey: ['wiki', 'info'] })
     navigate({ to: '/' })
   }, [queryClient, navigate])
@@ -85,6 +88,9 @@ function WikiLayoutInner() {
       .map((wiki) => ({
         title: wiki.name,
         url: `/${wiki.fingerprint ?? wiki.id}/${wiki.home}` as const,
+        // Picking a wiki here makes it the one the app opens on; opening it
+        // from a notification or a link does not.
+        onSelect: () => setLastLocation(wiki.fingerprint ?? wiki.id),
         icon: BookOpen,
         isActive:
           wiki.id === currentWikiId || wiki.fingerprint === currentWikiId,

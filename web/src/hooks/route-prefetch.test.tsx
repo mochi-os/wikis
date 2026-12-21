@@ -119,11 +119,11 @@ const views = {
     deps: {},
     requests: (base: string) => [
       `${base}${endpoints.wiki.page(slug)}`,
-      `${base}${endpoints.wiki.pageHistory(slug)}?limit=50&offset=0`,
+      `${base}${endpoints.wiki.pageHistory(slug)}?limit=50`,
     ],
     hooks: () => {
       hooks.usePage(slug)
-      hooks.usePageHistory(slug, { limit: 50, offset: 0 })
+      hooks.usePageHistory(slug, { limit: 50 })
     },
   },
   version: {
@@ -156,9 +156,9 @@ const views = {
     params: {},
     deps: {},
     requests: (base: string) => [
-      `${base}${endpoints.wiki.changes}?limit=50&offset=0`,
+      `${base}${endpoints.wiki.changes}?limit=50`,
     ],
-    hooks: () => hooks.useChanges({ limit: 50, offset: 0 }),
+    hooks: () => hooks.useChanges({ limit: 50 }),
   },
   tags: {
     params: {},
