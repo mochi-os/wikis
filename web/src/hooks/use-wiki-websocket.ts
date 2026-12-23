@@ -15,7 +15,13 @@ import {
 } from '@mochi/web'
 import type { PageResponse } from '@/types/wiki'
 
-const WIKI_EVENT_TYPES = new Set(['wiki/update', 'wiki/resynced'])
+// socket/reopen is the manager's own: the socket opened again after a drop, and
+// what was sent meanwhile is lost.
+const WIKI_EVENT_TYPES = new Set([
+  'wiki/update',
+  'wiki/resynced',
+  'socket/reopen',
+])
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -47,8 +53,9 @@ function shownBy(queryClient: QueryClient, slug: string): Set<string> {
  *   every page, since any page's links to missing pages may have changed (a
  *   redirect's slug counts as a page that exists);
  * - an attachment change reloads the pages and comments, which may show it;
- * - anything else - settings, a renamed wiki, a resync, or a frame from an
- *   older wikis app with no kind - reloads everything, as before.
+ * - anything else - settings, a renamed wiki, a resync, a socket opened again,
+ *   or a frame from an older wikis app with no kind - reloads everything, as
+ *   before.
  * The wiki's own info is left alone; the list of wikis, which shows each
  * one's page count and time, is marked stale for its next showing.
  */
@@ -109,7 +116,10 @@ export function useWikiWebsocket(wikiFingerprint?: string) {
   const queryClient = useQueryClient()
   const authReady = useAuthStore((state) => state.isInitialized)
   const signedIn = useAuthStore((state) => state.isAuthenticated)
-  const authToken = useAuthStore((state) => state.token)
+  // The account, not the token: the shell sends a fresh token every ten
+  // minutes, and the manager reads it from the store whenever it connects.
+  // Closing the socket on each refresh lost the events sent in the gap.
+  const identity = useAuthStore((state) => state.identity)
 
   useEffect(() => {
     // Core refuses a socket with no signed-in user, and the manager retries a
@@ -121,5 +131,5 @@ export function useWikiWebsocket(wikiFingerprint?: string) {
         invalidateForWikiEvent(queryClient, event)
       }
     })
-  }, [authReady, signedIn, authToken, wikiFingerprint, queryClient])
+  }, [authReady, signedIn, identity, wikiFingerprint, queryClient])
 }
