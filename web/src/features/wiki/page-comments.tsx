@@ -161,7 +161,9 @@ export function PageComments({
     return <PageCommentsSkeleton />
   }
 
-  if (error) {
+  // A failed refresh keeps the comments held, and with them the form, which
+  // holds the text being typed.
+  if (error && !data) {
     return <GeneralError error={error} minimal mode='inline' reset={refetch} />
   }
 
