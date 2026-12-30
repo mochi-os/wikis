@@ -12,8 +12,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { invalidateForWikiEvent, useWikiWebsocket } from './use-wiki-websocket'
 
 const { subscribe, auth } = vi.hoisted(() => ({
-  subscribe: vi.fn(() => () => {}),
-  auth: { isInitialized: true, isAuthenticated: true, token: 'token' },
+  subscribe: vi.fn<
+    (key: string, handle: (event: { type: string }) => void) => () => void
+  >(() => () => {}),
+  auth: {
+    isInitialized: true,
+    isAuthenticated: true,
+    token: 'token',
+    identity: 'me',
+  },
 }))
 
 vi.mock('@mochi/web', async (importOriginal) => ({
@@ -127,5 +134,56 @@ describe('useWikiWebsocket for a reader who is not signed in', () => {
     Object.assign(auth, { isAuthenticated: true, token: 'token' })
     rerender()
     expect(subscribe).toHaveBeenCalledWith('fp1', expect.any(Function))
+  })
+})
+
+describe('useWikiWebsocket while the page is open', () => {
+  const unsubscribe = vi.fn()
+
+  beforeEach(() => {
+    unsubscribe.mockClear()
+    subscribe.mockClear()
+    subscribe.mockReturnValue(unsubscribe)
+    Object.assign(auth, {
+      isAuthenticated: true,
+      token: 'token',
+      identity: 'me',
+    })
+  })
+
+  function open(client = new QueryClient()) {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children)
+    return renderHook(() => useWikiWebsocket('fp1'), { wrapper })
+  }
+
+  // The shell sends a fresh token every ten minutes: closing the socket on
+  // each lost whatever was sent in the gap.
+  it('keeps the socket through a token refresh', () => {
+    const { rerender } = open()
+    Object.assign(auth, { token: 'token-2' })
+    rerender()
+    expect(unsubscribe).not.toHaveBeenCalled()
+    expect(subscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens another for another account', () => {
+    const { rerender } = open()
+    Object.assign(auth, { identity: 'other', token: 'token-2' })
+    rerender()
+    expect(unsubscribe).toHaveBeenCalledTimes(1)
+    expect(subscribe).toHaveBeenCalledTimes(2)
+  })
+
+  // What was sent while the socket was down is lost, and may be anything.
+  it('reloads everything when the socket reopens', () => {
+    const client = held()
+    open(client)
+    subscribe.mock.calls[0][1]({ type: 'socket/reopen' })
+    expect(
+      Object.values(keys).every(
+        (key) => client.getQueryState(key)?.isInvalidated
+      )
+    ).toBe(true)
   })
 })
