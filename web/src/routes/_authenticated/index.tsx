@@ -39,11 +39,7 @@ import {
 } from '@mochi/web'
 import { BookMarked, BookOpen, Ellipsis, LogOut, Plus, Rss } from 'lucide-react'
 import endpoints from '@/api/endpoints'
-import {
-  wikisRequest,
-  isEntityContext,
-  anonymousRefusal,
-} from '@/api/request'
+import { wikisRequest, isEntityContext, anonymousRefusal } from '@/api/request'
 import { useSidebarContext } from '@/context/sidebar-context'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
 import { usePermissions, useWikiContext } from '@/context/wiki-context'
@@ -143,9 +139,6 @@ export const Route = createFileRoute('/_authenticated/')({
     return info
   },
   component: IndexPage,
-  errorComponent: ({ error, reset }) => (
-    <GeneralError error={error} reset={reset} minimal mode='inline' />
-  ),
 })
 
 // Compute the entity baseURL used for resolving attachment paths in markdown

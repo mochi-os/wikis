@@ -12,6 +12,7 @@ import {
   getApiBasepath,
   getErrorMessage,
   getEntityFingerprint,
+  FullscreenRouteError,
 } from '@mochi/web'
 import { wikiRouted } from '@/lib/wiki-base-url'
 import { WikiBaseURLProvider } from '@/context/wiki-base-url-context'
@@ -42,7 +43,9 @@ export const Route = createFileRoute('/_authenticated/$page')({
     let info: InfoResponse | null = null
     let infoError: string | undefined
     try {
-      info = await requestHelpers.get<InfoResponse>(scoped(baseURL, 'information'))
+      info = await requestHelpers.get<InfoResponse>(
+        scoped(baseURL, 'information')
+      )
       // Seed the query cache so the provider that mounts under this route
       // reads the answer instead of asking for it a second time.
       context.queryClient.setQueryData(wikiInfoKey(), info)
@@ -80,7 +83,7 @@ export const Route = createFileRoute('/_authenticated/$page')({
     }
   },
   component: WikiPageLayout,
-  errorComponent: ({ error }) => <GeneralError error={error} />,
+  errorComponent: FullscreenRouteError,
 })
 
 function WikiPageLayout() {
