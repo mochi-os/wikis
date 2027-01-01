@@ -8,10 +8,10 @@
 // in lib/web; what is guarded here is that this app still passes the option.
 // main.tsx renders on import, so it is read rather than imported. Vitest runs
 // from the package root, so the path is resolved from there.
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter } from '@tanstack/react-router'
+import { readdir, readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { beforeAll, describe, it, expect, vi } from 'vitest'
 
 // The routing context, as the page's metas and address give it.
@@ -29,6 +29,25 @@ vi.mock('@mochi/web', async (importOriginal) => ({
 }))
 
 describe('app router', () => {
+  it('uses a retry-aware error boundary on authenticated routes', async () => {
+    const root = path.resolve(process.cwd(), 'src/routes/_authenticated')
+    const files = await readdir(root, { recursive: true })
+    const routes = files.filter(
+      (file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx')
+    )
+    const overrides = await Promise.all(
+      routes.map(async (route) => {
+        const source = await readFile(path.join(root, route), 'utf8')
+        const override = source.match(/errorComponent:\s*([^,\s]+)/)?.[1]
+        return override &&
+          !['RouteError', 'FullscreenRouteError'].includes(override)
+          ? route
+          : null
+      })
+    )
+    expect(overrides.filter(Boolean)).toEqual([])
+  })
+
   it('gives every route its own error boundary', async () => {
     const source = await readFile(
       path.resolve(process.cwd(), 'src/main.tsx'),
@@ -62,13 +81,21 @@ describe('app router contexts', () => {
   it.each(['history', 'edit', 'comments', 'attachments', 'revert'])(
     'reads /<wiki>/%s on the app path as the page of that name',
     async (page) => {
-      Object.assign(context, { domain: false, fingerprint: null, base: '/wikis/' })
+      Object.assign(context, {
+        domain: false,
+        fingerprint: null,
+        base: '/wikis/',
+      })
       expect(await found(`/w1/${page}`)).toBe('/_authenticated/$wikiId/$page/')
     }
   )
 
   it('reads a page screen on the app path in the $wikiId tree', async () => {
-    Object.assign(context, { domain: false, fingerprint: null, base: '/wikis/' })
+    Object.assign(context, {
+      domain: false,
+      fingerprint: null,
+      base: '/wikis/',
+    })
     expect(await found('/w1/home/history')).toBe(
       '/_authenticated/$wikiId/$page/history/'
     )
